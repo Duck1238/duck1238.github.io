@@ -33,12 +33,15 @@ function silhouette(f) {
 /* ---------- floor grid and paths ---------- */
 const solid = new Uint8Array(R.RW * R.RD), at = (x, y) => y * R.RW + x, free = (x, y) => x >= 0 && y >= 0 && x < R.RW && y < R.RD && !solid[at(x, y)];
 items.forEach(i => { if (!i.rug) { const [x, y, w, d] = i.tiles; for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) solid[at(x + a, y + b)] = 1; } });
+/* low walls between the rooms: nobody steps over them */
+const shut = new Set((R.low || []).flatMap(([o, x, y]) => { const a = o === 'x' ? [x, y - 1] : [x - 1, y]; return [at(...a) + '>' + at(x, y), at(x, y) + '>' + at(...a)]; }));
+const step = (x, y, dx, dy) => free(x + dx, y + dy) && !shut.has(at(x, y) + '>' + at(x + dx, y + dy));
 function path(x, y, tx, ty) {
   const from = new Map([[at(x, y), -1]]), q = [[x, y]]; let best = [x, y], bd = 1e9;
   while (q.length) {
     const [cx, cy] = q.shift(), d = Math.hypot(cx - tx, cy - ty); if (d < bd) { bd = d; best = [cx, cy]; } if (!d) break;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const nx = cx + dx, ny = cy + dy; if (!free(nx, ny) || from.has(at(nx, ny)) || (dx && dy && (!free(cx + dx, cy) || !free(cx, cy + dy)))) continue; from.set(at(nx, ny), at(cx, cy)); q.push([nx, ny]);
+      const nx = cx + dx, ny = cy + dy; if (!free(nx, ny) || from.has(at(nx, ny)) || (dx && dy ? !step(cx, cy, dx, 0) || !step(cx, cy, 0, dy) || !step(cx + dx, cy, 0, dy) || !step(cx, cy + dy, dx, 0) : !step(cx, cy, dx, dy))) continue; from.set(at(nx, ny), at(cx, cy)); q.push([nx, ny]);
     }
   }
   const out = []; let k = at(...best); while (k >= 0 && from.get(k) !== -1) { out.unshift([(k % R.RW + .5) * T, ((k / R.RW | 0) + .5) * T]); k = from.get(k); } return out;
@@ -47,7 +50,7 @@ function path(x, y, tx, ty) {
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
-const cats = [mob(R.cats.orange, 2, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 5, 4, { name: 'Polly', follow: true }), mob(R.cats.brown, 1, 3, { name: 'Olly' })];
+const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 6, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 2, 3, { name: 'Olly' })];
 cats.forEach((c, i) => { c.beat = [.34, .3, .34][i]; c.sp = [21, 20, 19][i]; });
 const PACE = { walk: .065, run: .065, sit: .16, sleep: 1.3 };
 const mobs = [me, ...cats];
@@ -59,8 +62,8 @@ function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0
 /* nobody walks through anybody: a cat stops next to me, and I wait for a cat to move */
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
 function inTheWay(m, dt) {
-  if (!m.me) { if (!closing(m, me, 30)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true; }
-  const c = cats.find(c => closing(me, c, 30)); if (!c) { me.held = 0; return false; }
+  if (!m.me) { if (!closing(m, me, 36)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true; }
+  const c = cats.find(c => closing(me, c, 36)); if (!c) { me.held = 0; return false; }
   me.held = (me.held || 0) + dt; me.mode = 'stand'; if (!c.path.length) send(c, ...anywhere());
   if (me.held > 1.6) { me.held = 0; send(me, ...anywhere()); } return true;
 }
@@ -101,9 +104,9 @@ function drawFrame(now) {
   for (const d of order([...solids, ...mobs])) {
     if (d.set) {
       const md = d.mode === 'walk' && !d.me && zoom5 > 0 ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 12; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
-      if (d.hearts > 0) heart(px, py - 27 - (2 - d.hearts) * 8);
+      if (d.hearts > 0) heart(px, py - 38 - (2 - d.hearts) * 8);
     } else {
       const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
@@ -111,7 +114,7 @@ function drawFrame(now) {
   }
   if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   // markers
-  if (!open) for (const k in spot) { if (hot === k || k === 'about' || k === 'phone') continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
+  if (!open) for (const k in spot) { if (hot === k || k === 'about') continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
 }
 function halo(f, X, Y) { const s = silhouette(f); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(s, X + a, Y + b); }
 function gem(x, y) { const row = (w, dy, c) => { ctx.fillStyle = c; ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }; row(1, -1, '#3a2230'); row(2, 0, '#3a2230'); row(3, 1, '#3a2230'); row(4, 2, '#3a2230'); row(4, 3, '#3a2230'); row(3, 4, '#3a2230'); row(2, 5, '#3a2230'); row(1, 6, '#3a2230'); row(0, 7, '#3a2230'); row(0, 0, '#fff1b8'); row(1, 1, '#ffe08a'); row(2, 2, '#f7c14a'); row(2, 3, '#f7c14a'); row(1, 4, '#e89a3c'); row(0, 5, '#e89a3c'); }
@@ -124,7 +127,7 @@ function makeLight() {
   const lamp = items.find(i => i.lamp), s = spot;
   if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['report-builder'].x + 20, s['report-builder'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
-  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(176, 84, 58, 'rgba(255,120,190,.6)', 1); glow(388, 92, 80, 'rgba(255,220,150,.45)', .5);
+  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(...P(0, 5.5 * T, 82), 58, 'rgba(255,120,190,.6)', 1);
   // keep the light inside the room
   g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
 }
@@ -135,11 +138,11 @@ const cam = { x: spring(0, 7), y: spring(0, 7), z: spring(1, 7) };
 const phone = () => W < 760;
 function home() { cam.x.t = home.x; cam.y.t = home.y; cam.z.t = 1; }
 function layout(first) {
-  W = world.clientWidth; H = world.clientHeight; const top = phone() ? 0 : 0;
+  W = world.clientWidth; H = world.clientHeight; 
   const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight; world.style.setProperty('--dk', H - lo + 'px');
-  base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.4 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (H - 104) / R.BH), 1, 3.5); base = Math.round(base * 20) / 20;
+  base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.4 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
   cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
-  home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : -18; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
+  home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
   if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
 }
 function focusOn(k) {

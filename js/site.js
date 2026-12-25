@@ -4,7 +4,7 @@ const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ?
 
 /* ---------- the room: labels, dock and project card ---------- */
 const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'], personal: ['Personal', 'Personal project'] };
-const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, phone: { name: 'Say hello', kind: 'Message me on LinkedIn' } };
+const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
 const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
