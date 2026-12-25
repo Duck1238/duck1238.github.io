@@ -45,7 +45,7 @@ a,button,[data-zoom]{cursor:var(--cur)}
 .world::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 71% 12%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 43% 8%,#f6cfcf 0 1.4px,transparent 2px),radial-gradient(circle at 88% 38%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 8% 61%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 60% 88%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 30% 80%,#f6cfcf 0 1px,transparent 1.6px),var(--indigo);background-size:420px 380px,510px 440px,630px 520px,470px 410px,560px 480px,390px 460px,610px 390px,auto}
 .world.night::before{opacity:1}
 .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);will-change:transform;opacity:0;transition:opacity .5s}.world.ready .stage{opacity:1}
-.yard{position:absolute;image-rendering:pixelated;pointer-events:none}#room{position:relative;display:block;image-rendering:pixelated;touch-action:pan-y}
+.yard{position:absolute;image-rendering:pixelated;pointer-events:none}#sway{pointer-events:auto;cursor:var(--cur);touch-action:pan-y}#room{position:relative;display:block;image-rendering:pixelated;touch-action:pan-y}
 #air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .win{position:absolute;z-index:4;background:var(--cream);color:var(--plum);box-shadow:var(--edge),inset 0 -5px 0 #e9d5b4;--link:#a93c26}
 .intro{left:var(--g);top:28px;width:min(430px,34vw);padding:22px 24px 26px;transition:transform .5s var(--ease),opacity .3s}

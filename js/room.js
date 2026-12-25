@@ -102,10 +102,10 @@ const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], sum
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
-  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY); if (key === yardAt || !land.ground) return; yardAt = key;
+  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
   const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6, 11]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
-  spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree;   // kept clear of the project bar
+  spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree; if (!i) { sway.x = Math.round(x); sway.y = Math.round(y); }   // kept clear of the project bar
     if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
   if (n > .01) for (const g of [yg, fg]) {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
@@ -115,6 +115,25 @@ function drawYard() {
     g.globalCompositeOperation = 'source-over';
   }
 }
+
+/* ---------- the swing on the front tree: point at it or tap it and it swings. Only for fun, so it has no marker ---------- */
+const sw = $('#sway'), sg = sw.getContext('2d'), SX = 12, SY = 58, sway = { x: 0, y: 0, a: 0, v: 0, on: false, snow: season === 'winter', bits: [], was: '' };   // SX, SY: the foot of the tree inside this little canvas
+sw.width = 62; sw.height = 64;
+function push() { if (calm.matches) return; sway.v += (sway.v || 1) >= 0 ? 2.1 : -2.1; if (sway.snow) { sway.snow = false; for (let i = 0; i < 9; i++) sway.bits.push({ x: SX + 13 + i * 1.6, y: SY - 17 - i * .8, vx: (Math.random() - .3) * 16, vy: -8 - Math.random() * 12 }); } }
+function drawSwing(dt) {
+  if (!land.tree) return; if (sway.on && Math.abs(sway.a) < .02 && Math.abs(sway.v) < 1.5) sway.v += sway.v < 0 ? -.5 : .5;
+  sway.v += (-15 * Math.sin(sway.a) - sway.v * (sway.on ? .4 : 1)) * dt; sway.a = clamp(sway.a + sway.v * dt, -.62, .62); if (Math.abs(sway.v) < .01 && Math.abs(sway.a) < .003) sway.a = sway.v = 0;
+  const n = clamp(night.v, 0, 1), L = 29, d = Math.sin(sway.a) * L, up = L * (1 - Math.cos(sway.a)), dx = Math.round(d * .9), dy = Math.round(d * .45 - up), key = [dx, dy, n.toFixed(2), sway.snow, sway.x, sway.y, base].join(); if (key === sway.was && !sway.bits.length) return; sway.was = key;
+  sw.style.cssText = `left:${(sway.x - SX - YX) * base}px;top:${(sway.y - SY - YY) * base}px;width:${sw.width * base}px;height:${sw.height * base}px`;
+  const tint = c => { const q = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return `rgb(${q.map((v, i) => Math.round(v * (1 - n * [.46, .44, .2][i])))})`; }, dot = (x, y, c) => { sg.fillStyle = c; sg.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  sg.clearRect(0, 0, sw.width, sw.height); sg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.3)' : 'rgba(30,40,50,.26)'; for (let k = -2; k <= 2; k++) { const w = Math.round(9 * Math.sqrt(1 - (k / 2.7) ** 2)); sg.fillRect(SX + 20 + dx - w, SY - 9 + Math.round(dx / 2) + k, w * 2, 1); }
+  const rope = tint('#a87b48'), dark = tint('#6b4630'), wood = tint('#c48a52'), wood2 = tint('#8a5636'), line = tint('#4a2c22'), clip = season === 'winter' ? -99 : -40;
+  const cord = (ax, ay) => { for (let k = 0; k <= L; k++) { const t = k / L, y = ay + (L + dy) * t; if (y > clip) dot(SX + ax + dx * t, SY + y, k % 3 ? rope : dark); } };
+  cord(25, -50.5); const seat = (x, y) => { for (let i = -2; i <= 13; i++) { const px = x + i, py = Math.round(y - i * .5); for (let k = 0; k < 5; k++) dot(px + k, py + (k >> 1), k === 0 || i === -2 || i === 13 ? line : sway.snow && k > 0 && k < 4 && i > -1 && i < 12 ? tint(k === 3 || i === 11 ? '#c9d6ee' : '#fbfdff') : (i + k) % 5 ? wood : wood2); dot(px + 4, py + 3, wood2); dot(px + 3, py + 3, wood2); dot(px + 4, py + 4, line); } for (let k = 0; k < 5; k++) dot(x - 2 + k, y + 2 + (k >> 1), line); };
+  seat(SX + 12 + dx, Math.round(SY - 16 + dy)); cord(14, -45); if (season === 'winter') for (const [ax, ay] of [[14, -45], [25, -50]]) { sg.fillStyle = dark; sg.fillRect(SX + ax - 1, SY + ay - 1, 3, 2); }
+  sway.bits = sway.bits.filter(b => b.y < SY); for (const b of sway.bits) { b.vy += 70 * dt; b.x += b.vx * dt; b.y += b.vy * dt; dot(b.x, b.y, tint('#ffffff')); }
+}
+sw.addEventListener('pointerenter', () => { sway.on = true; push(); }); sw.addEventListener('pointerleave', () => { sway.on = false; }); sw.addEventListener('click', push);
 
 /* ---------- draw order (same rule as the game) ---------- */
 const cmp = (A, B) => { const e = .01; if (A.x1 <= B.x0 + e) return -1; if (B.x1 <= A.x0 + e) return 1; if (A.y1 <= B.y0 + e) return -1; if (B.y1 <= A.y0 + e) return 1; if (A.z1 <= B.z0 + e) return -1; if (B.z1 <= A.z0 + e) return 1; return A.x0 + A.x1 + A.y0 + A.y1 < B.x0 + B.x1 + B.y0 + B.y1 ? -1 : 1; };
@@ -204,7 +223,7 @@ function tick(now) {
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
   if (zoom5 > 0) zoom5 -= dt;
   if (!calm.matches) mobs.forEach(m => stepMob(m, dt)); else mobs.forEach(m => { if (m.path.length) { [m.x, m.y] = m.path.pop(); m.path = []; m.mode = m.me ? 'stand' : 'sit'; } });
-  drawFrame(calm.matches ? 0 : now); drawYard(); petals(dt, now);
+  drawFrame(calm.matches ? 0 : now); drawYard(); drawSwing(dt); petals(dt, now);
   stage.style.transform = `translate(-50%,-50%) translate3d(${cam.x.v.toFixed(2)}px,${cam.y.v.toFixed(2)}px,0) scale(${cam.z.v.toFixed(4)})`; placeTag();
 }
 
