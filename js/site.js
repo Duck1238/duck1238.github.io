@@ -54,15 +54,18 @@ function problem(q) {
 const pairs = rows => `<div class="pairs"><div class="h" aria-hidden="true"><span>What came up</span><span>What I did</span></div>${rows.map(([a, b]) => `<div><p>${a}</p><p>${b}</p></div>`).join('')}</div>`;
 const feats = a => `<div class="feats">${a.map(([t, d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`;
 const voice = ps => `<dl class="vo">${ps.map(([k, a, b]) => `<div><dt>${k}</dt><dd><s>${a}</s></dd><dd class="now">“${b}”</dd></div>`).join('')}</dl>`;
+/* who does what, in order */
+const steps = (src, a) => `<ol class="how">${a.map(([who, t, d], i) => `<li><i class="ic" style="--i:${i};background-image:url(${img(src)})" aria-hidden="true"></i><span class="who ${slug(who)}">${who}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>`;
 const jump = (parts, cat) => `<nav class="jump" aria-label="Sections"><div class="jl">${parts.map(k => `<button type="button" data-to="s-${slug(k)}">${k}</button>`).join('')}<i></i></div><div class="track" aria-hidden="true"><i class="cs" data-row="${cat}"></i></div></nav>`;
 function casePage(p) {
   const idx = PROJECTS.indexOf(p), n = PROJECTS[(idx + 1) % PROJECTS.length], c = p.screens, items = c.items || [];
   const parts = [
-    ['Screens', sec('Screens', c.h, c.p, (c.lead ? lead(c.lead) : '') + (items.length ? `<div class="shots${c.side ? ` tall" style="--ar:${c.side}` : ''}">${items.map(shot).join('')}</div>` : ''), c.side ? '' : 'wide')],
+    [c.label || 'Screens', sec(c.label || 'Screens', c.h, c.p, (c.lead ? lead(c.lead) : '') + (items.length ? `<div class="shots${c.side ? ` tall" style="--ar:${c.side}` : ''}">${items.map(shot).join('')}</div>` : ''), c.side ? '' : 'wide')],
     ['Problem', sec('Problem', p.problem.h, '', problem(p.problem))],
     ['My part', sec('My part', 'My part', '', list(p.part))]];
+  if (p.how) parts.unshift(['How it works', sec('How it works', p.how.h, p.how.p, steps(p.how.src, p.how.steps), 'wide')]);
   if (p.voice) parts.push(['Wording', sec('Wording', p.voice.h, p.voice.p, voice(p.voice.pairs))]);
-  if (p.features) parts.push(['Features', sec('Features', p.features.h, '', feats(p.features.items))]);
+  if (p.features) parts.push([p.features.label || 'Features', sec(p.features.label || 'Features', p.features.h, '', feats(p.features.items))]);
   if (p.changes) parts.push(['Changes', sec('Changes', p.changes.h, '', pairs(p.changes.rows))]);
   return `<article class="case">
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
@@ -77,10 +80,10 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'ai-documents']],
-  ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect', 'nfc-linkerage']],
+  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'ai-documents', 'trend-newsletter']],
+  ['2022 to now', 'Product Designer', 'Client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs']],
   ['2019 to 2025', 'Product Designer', 'AI tools', ['ai-documents', 'recipeat']],
-  ['2025', 'Product Designer', 'Client work', ['thumb-coast-customs']],
+  ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
   ['2017 to 2019', 'Graphic Designer', 'Agency and freelance, including PD Insurance', []]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 const aboutPage = () => `<article class="ab">

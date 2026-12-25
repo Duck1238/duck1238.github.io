@@ -50,7 +50,33 @@ const PROJECTS = [
   part: ['Designed the flow for adding web pages and PDFs, reviewing them and creating reports', 'Designed article previews that show the source, date and relevance', 'Designed AI summaries that people review and edit', 'Designed exports for web pages, PDFs and newsletters']
 },
 {
-  id: 'receipt-wrangler', type: 'open', name: 'Receipt Wrangler', kind: 'Bill splitting app', plate: '#6c63ff', focus: '2%',
+  id: 'trend-newsletter', type: 'job', name: 'Trend Newsletter Agent', short: 'Trend Newsletter', kind: 'Weekly and monthly email', plate: '#e8775f', focus: '30%',
+  line: 'A weekly and monthly newsletter about industry trends. ChatGPT Agent collects the articles and writes it up, and people choose what goes in.',
+  facts: { Role: 'User research, prompts, email design', Timeline: 'About a year', Platform: 'Email, made with ChatGPT Agent' },
+  links: [],
+  hero: { src: 'trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries' },
+  glance: ['Industry news is spread over many sites. Most people don’t have time to follow it all and work out what matters.', 'I set up the agent, wrote its prompts and rules from user research, and designed the email in HTML.', 'It goes out weekly and monthly to the wider group in the company. Reader surveys shape what comes next.'],
+  how: { h: 'How each issue is made', p: 'The agent does the collecting and writing. People choose the sources and the articles.', src: 'trend-steps', steps: [
+    ['Team members', 'Choose the sources', 'They name the credible sites they want to follow.'],
+    ['Agent', 'Collects articles', 'It gathers articles from those sites and sends them to the members.'],
+    ['Team members', 'Pick the best ones', 'They choose the articles worth sharing and send me their picks.'],
+    ['Me', 'Hand over the links', 'I give the agent the chosen links, with my template, prompts and rules.'],
+    ['Agent', 'Writes and sends', 'It fills in the template and emails it to the wider group.'],
+    ['Readers', 'Answer a survey', 'I use their feedback to improve the topics and content.']] },
+  screens: { label: 'Sample issue', h: 'What readers get', p: 'This is a sample for my portfolio. The stories are made up.',
+    lead: { src: 'trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries', ratio: '1427/1000', pins: [
+      [28.6, 31.3, 'Theme', 'Articles about the same thing sit together, so the trend is easy to see.'], [28.6, 44.4, 'Insight', 'What those articles mean when you read them side by side.'], [62.4, 51.9, 'Summary', 'Each article in the agent’s own words, short enough to read in the email.'], [51.5, 58.1, 'Original article', 'Every summary links to the source, for anyone who wants the full story.']] } },
+  problem: { h: 'Too much news, not enough time',
+    p: ['Someone has to find the articles, check that the source is credible, read them, and explain why they matter. That’s a lot to ask of everyone, every week.', 'So I researched what information would help readers most. What I found became the rules the agent follows.'] },
+  part: ['Did the user research with readers', 'Wrote the prompts and rules for themes, insights and summaries', 'Designed the newsletter template in HTML', 'Planned how members, the agent and readers work together', 'Used reader surveys to improve the topics and content'],
+  features: { label: 'Rules', h: 'What I tell the agent', items: [
+    ['Only the chosen articles', 'It writes from the links members picked, and nothing else.'],
+    ['Themes first', 'Group the articles, so readers see the trend before the details.'],
+    ['Say what it means', 'Add an insight to each theme, not just a list of news.'],
+    ['Use your own words', 'Summarize every article. Don’t copy it.']] }
+},
+{
+  id: 'receipt-wrangler', type: 'client', name: 'Receipt Wrangler', kind: 'Bill splitting app', plate: '#6c63ff', focus: '2%',
   line: 'An open-source app for tracking receipts and splitting bills. I designed its first public interface, for web and mobile.',
   facts: { Role: 'Product design, sole designer', Timeline: '2022–2025', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://www.figma.com/proto/Jsjhh0UFxb5xOsjBCLJKiy/V2-Receipt-Wrangler?node-id=204-61670&p=f&viewport=-2186%2C-154%2C0.1&t=PbG0swvT6Oe3UXp7-0&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=43%3A31781&show-proto-sidebar=1'],
@@ -75,26 +101,7 @@ const PROJECTS = [
     ['The navigation was cluttered, with confusing floating buttons.', 'The web app has a sidebar, and mobile has slide-up sheets.']] }
 },
 {
-  id: 'vaultea', type: 'open', name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',
-  line: 'An open-source password manager, designed for people who aren’t technical.',
-  facts: { Role: 'UX/UI design', Timeline: '2021', Platform: 'Web and mobile' }, links: [],
-  hero: { cover: true, alt: 'VaulTea vault on a laptop, login on a tablet and folders on a phone' },
-  glance: ['The security was strong, but the app was hard to approach if you weren’t technical.', 'I designed onboarding, the vault, adding a password, the generator and the dashboard, for web and mobile.', 'Warnings use plain words and say what to do next. You see who gets access before you share.'],
-  screens: { h: 'From paper to wireframe', p: 'I sketched the main flows on paper first, then worked out the layout in gray before adding any color.',
-    lead: { src: 'vaultea-lofi', alt: 'Grayscale wireframe of creating a vault item with a password generator', pins: [
-      [18.8, 20.5, 'Folders', 'Everything in the vault, always in reach.'], [98, 31.6, 'Pick a type', 'Password, note, payment card or ID. The form changes to match.'], [98, 73, 'Password generator', 'Make a strong password without leaving the form.']] },
-    items: [{ src: 'vaultea-sketch', w: 'full', paper: true, alt: 'Hand-drawn wireframes covering home, sign-in, vault, cards, sidebar and profile', t: 'Paper sketches', d: 'Navigation, page structure and how a password opens on mobile and web.' }] },
-  problem: { h: 'Safe, but not easy to use',
-    p: ['VaulTea is for people who want control over their own passwords. It’s open source, and you can host it yourself.', 'I compared 1Password, LastPass, Bitwarden, KeePass and NordPass before I started.'], link: 'https://docs.google.com/spreadsheets/d/1heOqPH774v1UDgAX-25VuxjEVKYSoRIi/edit?usp=sharing&ouid=112147369712065988706&rtpof=true&sd=true' },
-  part: ['Designed onboarding, the vault, password entry, the generator and the dashboard', 'Made the security steps clear, so people know what they’re doing and why', 'Led the design across web and mobile'],
-  changes: { h: 'What changed after testing', rows: [
-    ['Security warnings worried people, because there was no next step.', 'Each warning is in plain words and says what to do.'],
-    ['The generator was hidden inside the password field.', 'It has its own button.'],
-    ['The navigation was cluttered.', 'There’s less in it, and items are easier to find.'],
-    ['Sharing needed to be clearer.', 'You see who can view, edit or use an item before you send it.']] }
-},
-{
-  id: 'retrospect', type: 'open', name: 'Retrospect.gg', short: 'Retrospect', kind: 'Gaming journal', plate: '#ffd93b', focus: '2%',
+  id: 'retrospect', type: 'client', name: 'Retrospect.gg', short: 'Retrospect', kind: 'Gaming journal', plate: '#ffd93b', focus: '2%',
   line: 'A library and journal for the games you’ve played, on web and mobile.',
   facts: { Role: 'Product design', Timeline: '2025–now', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://laurel-matrix-32494874.figma.site']],
@@ -115,7 +122,7 @@ const PROJECTS = [
     ['The feed needed better filters.', 'Posts, journals, reviews and notes are easier to filter.']] }
 },
 {
-  id: 'nfc-linkerage', type: 'open', name: 'NFC Linkerage', kind: 'NFC tag manager', plate: '#2cc9e0', focus: '67%',
+  id: 'nfc-linkerage', type: 'client', name: 'NFC Linkerage', kind: 'NFC tag manager', plate: '#2cc9e0', focus: '67%',
   line: 'An app for setting up NFC tags and changing what they do later.',
   facts: { Role: 'UX/UI design', Timeline: '2025', Platform: 'Mobile' },
   links: [['Open the prototype', 'https://nfclinkerage.lovable.app/']],
@@ -183,6 +190,25 @@ const PROJECTS = [
     ['The text “sounded like every other contractor.”', 'I rewrote it the way he talks.'],
     ['Contact was the first thing people looked for, and it was buried.', 'It has its own page, linked from the header and footer.'],
     ['Saying “quality” didn’t prove much.', 'It names the towns he serves and the Michigan wood he uses.']] }
+},
+{
+  id: 'vaultea', type: 'open', name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',
+  line: 'An open-source password manager, designed for people who aren’t technical.',
+  facts: { Role: 'UX/UI design', Timeline: '2021', Platform: 'Web and mobile' }, links: [],
+  hero: { cover: true, alt: 'VaulTea vault on a laptop, login on a tablet and folders on a phone' },
+  glance: ['The security was strong, but the app was hard to approach if you weren’t technical.', 'I designed onboarding, the vault, adding a password, the generator and the dashboard, for web and mobile.', 'Warnings use plain words and say what to do next. You see who gets access before you share.'],
+  screens: { h: 'From paper to wireframe', p: 'I sketched the main flows on paper first, then worked out the layout in gray before adding any color.',
+    lead: { src: 'vaultea-lofi', alt: 'Grayscale wireframe of creating a vault item with a password generator', pins: [
+      [18.8, 20.5, 'Folders', 'Everything in the vault, always in reach.'], [98, 31.6, 'Pick a type', 'Password, note, payment card or ID. The form changes to match.'], [98, 73, 'Password generator', 'Make a strong password without leaving the form.']] },
+    items: [{ src: 'vaultea-sketch', w: 'full', paper: true, alt: 'Hand-drawn wireframes covering home, sign-in, vault, cards, sidebar and profile', t: 'Paper sketches', d: 'Navigation, page structure and how a password opens on mobile and web.' }] },
+  problem: { h: 'Safe, but not easy to use',
+    p: ['VaulTea is for people who want control over their own passwords. It’s open source, and you can host it yourself.', 'I compared 1Password, LastPass, Bitwarden, KeePass and NordPass before I started.'], link: 'https://docs.google.com/spreadsheets/d/1heOqPH774v1UDgAX-25VuxjEVKYSoRIi/edit?usp=sharing&ouid=112147369712065988706&rtpof=true&sd=true' },
+  part: ['Designed onboarding, the vault, password entry, the generator and the dashboard', 'Made the security steps clear, so people know what they’re doing and why', 'Led the design across web and mobile'],
+  changes: { h: 'What changed after testing', rows: [
+    ['Security warnings worried people, because there was no next step.', 'Each warning is in plain words and says what to do.'],
+    ['The generator was hidden inside the password field.', 'It has its own button.'],
+    ['The navigation was cluttered.', 'There’s less in it, and items are easier to find.'],
+    ['Sharing needed to be clearer.', 'You see who can view, edit or use an item before you send it.']] }
 },
 {
   id: 'mobicare', type: 'concept', name: 'MobiCare', kind: 'In-car passenger comfort', plate: '#1f7a74', focus: '50%',

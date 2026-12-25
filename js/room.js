@@ -124,7 +124,7 @@ function makeLight() {
   const lamp = items.find(i => i.lamp), s = spot;
   if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['ai-documents'].x + 20, s['ai-documents'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
-  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(176, 84, 58, 'rgba(255,120,190,.6)', 1); glow(388, 92, 80, 'rgba(255,220,150,.45)', .5);
+  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(176, 84, 58, 'rgba(255,120,190,.6)', 1); glow(388, 92, 80, 'rgba(255,220,150,.45)', .5);
   // keep the light inside the room
   g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
 }
