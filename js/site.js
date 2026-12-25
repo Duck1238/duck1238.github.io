@@ -133,16 +133,6 @@ const aboutPage = () => `<article class="ab">
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
 </article>`;
-/* pixel Gloria waves when you arrive, point at her or tap her */
-function waver(b) {
-  const g = b.querySelector('canvas').getContext('2d'); let until = 0, run = 0, shown = null;
-  const pose = f => { if (f !== shown) { shown = f; g.clearRect(0, 0, 27, 55); Room.sprite(g, f); } };
-  const step = t => { const on = t < until; pose(on ? ROOM.me.wave0[(t / 190 | 0) % 2] : ROOM.me.stand0[0]); run = on ? requestAnimationFrame(step) : 0; };
-  const hi = ms => { if (still.matches) return pose(ROOM.me.stand0[0]); until = performance.now() + ms; if (!run) run = requestAnimationFrame(step); };
-  pose(ROOM.me.stand0[0]); b.addEventListener('click', () => hi(2400)); b.addEventListener('pointerenter', () => hi(1500));
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { hi(2600); o.disconnect(); } }, { threshold: .6 }).observe(b);
-}
-Room.ready.then(() => waver($('.close .ava')));
 /* pixel Gloria reads in a rocking chair by the fire, and waves when you arrive, point at her or tap her */
 /* img/about-chair.png: 9 leans across; reading, blinking, waving, waving */
 function fireside(m) {

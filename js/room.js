@@ -259,7 +259,7 @@ new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(world
 addEventListener('resize', () => layout());
 
 const api = {
-  spot, zoomies, cats, me,
+  spot, zoomies, cats, me, season, month,
   walk: (x, y) => { me.wait = 9; send(me, x, y); },
   open(k) {
     open = k; setHot(null); if (!k) return home();
