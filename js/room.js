@@ -48,20 +48,20 @@ function path(x, y, tx, ty) {
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
 const cats = [mob(R.cats.orange, 2, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 5, 4, { name: 'Polly', follow: true }), mob(R.cats.brown, 1, 3, { name: 'Olly' })];
-cats.forEach((c, i) => { c.beat = [.7, .26, .23][i]; });
+cats.forEach((c, i) => { c.beat = [.9, .55, .9][i]; });
 const PACE = { walk: .13, run: .08, sit: .17, sleep: .9 };
 const mobs = [me, ...cats];
 const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)];
 const send = (m, x, y) => { m.path = path(...tileOf(m), x, y); if (m.path.length) m.mode = 'walk'; };
 const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
 let zoom5 = 0;
-function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0; c.hop = 1; }); }
+function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0; }); }
 /* nobody walks through anybody: a cat stops next to me, and I wait for a cat to move */
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
 function inTheWay(m, dt) {
   if (!m.me) { if (!closing(m, me, 30)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true; }
   const c = cats.find(c => closing(me, c, 30)); if (!c) { me.held = 0; return false; }
-  me.held = (me.held || 0) + dt; me.mode = 'stand'; if (!c.path.length && !c.hop) { c.hop = 1; send(c, ...anywhere()); }
+  me.held = (me.held || 0) + dt; me.mode = 'stand'; if (!c.path.length) send(c, ...anywhere());
   if (me.held > 1.6) { me.held = 0; send(me, ...anywhere()); } return true;
 }
 function stepMob(m, dt) {
@@ -77,7 +77,7 @@ function stepMob(m, dt) {
   m.wait -= dt; if (m.wait > 0) return;
   if (mad) return send(m, ...anywhere());
   if (m.me) { if (!open) send(m, ...anywhere()); m.wait = 9; return; }
-  if (m.mode === 'sit' && Math.random() < .6) { m.mode = m.name === 'Rolly' && Math.random() < .5 ? 'sleep' : 'trick'; m.wait = m.mode === 'sleep' ? 8 + Math.random() * 10 : 3 + Math.random() * 3; m.t = 0; return; }
+  if (m.mode === 'sit' && Math.random() < .6) { m.mode = Math.random() < .55 ? 'sleep' : 'trick'; m.wait = m.mode === 'sleep' ? 8 + Math.random() * 10 : 2.5 + Math.random() * 2; m.t = 0; return; }
   if (m.follow && Math.random() < .6) { const [x, y] = tileOf(me); return send(m, clamp(x + (Math.random() < .5 ? 1 : -1), 0, R.RW - 1), y); }
   send(m, ...anywhere()); m.wait = 2;
 }
@@ -101,9 +101,9 @@ function drawFrame(now) {
   for (const d of order([...solids, ...mobs])) {
     if (d.set) {
       const md = d.mode === 'walk' && !d.me && zoom5 > 0 ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 8; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 11; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
-      if (d.hearts > 0) heart(px, py - 20 - (2 - d.hearts) * 8);
+      if (d.hearts > 0) heart(px, py - 27 - (2 - d.hearts) * 8);
     } else {
       const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
@@ -226,7 +226,7 @@ const api = {
 };
 api.ready = Promise.all([load('img/room-atlas.png'), load(`img/room-${skyKey}.png`)]).then(([a, b]) => {
   atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }
-  makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } if (hour === 5) zoomies(12); requestAnimationFrame(tick); world.classList.add('ready');
+  makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } requestAnimationFrame(tick); world.classList.add('ready');
 });
 return api;
 })();

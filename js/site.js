@@ -122,15 +122,15 @@ function waver(b) {
 Room.ready.then(() => waver($('.close .ava')));
 /* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
 const blink = t => (t / 170 | 0) % 20 === 0 ? 7 : 6;
-const ACT = { sleep: t => 8 + (t / 900 & 1), stretch: t => 10 + (t / 700 & 1), roll: t => t % 2800 < 1900 ? 12 + (t / 260 & 1) : 12, wave: t => t % 3000 < 1700 ? 14 + (t / 230 & 1) : blink(t) };
-const HABIT = [{ acts: ['stretch', 'sleep'], pace: 40, rest: 6 }, { acts: ['roll'], pace: 32, rest: 9 }, { acts: ['wave'], pace: 190, rest: 3.4, runs: 1 }];
+const ACT = { sleep: t => 8 + (t / 900 & 1), stretch: t => 10 + (t / 700 & 1), roll: t => t % 6400 < 1900 ? 12 + (t / 460 & 1) : 12, wave: t => t % 7000 < 1700 ? 14 + (t / 420 & 1) : blink(t) };
+const HABIT = [{ acts: ['stretch', 'sleep'], pace: 40, rest: 6 }, { acts: ['roll'], pace: 32, rest: 9 }, { acts: ['wave', 'sleep'], pace: 36, rest: 8 }];
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
     waver(m.querySelector('.ava')); const G = m.querySelector('.ground'); let last = performance.now();
-    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.22, .5, .75] : [.05, .47, .87])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 2.6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
+    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.22, .5, .75] : [.05, .47, .87])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
     cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
     cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
     const tick = t => {

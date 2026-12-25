@@ -20,14 +20,14 @@ const Moves = (() => {
     if (box) { const p = [box[1], innerWidth - box[2], innerHeight - box[3], box[0]].map(v => Math.max(0, Math.round(v)) + 'px'); d.style.setProperty('--box', p.join(' ')); }
     d.dataset.vt = kind; const v = document.startViewTransition(swap), end = () => { delete d.dataset.vt; }; v.finished.then(end, end);
   }
-  const run = (row, i, px, py, k, flip) => { x.save(); x.translate(px, py); if (flip) x.scale(-1, 1); x.drawImage(cats, i * 24, row * 18, 24, 18, -12 * k, -18 * k, 24 * k, 18 * k); x.restore(); };
+  const run = (row, i, px, py, k, flip) => { x.save(); x.translate(px, py); if (flip) x.scale(-1, 1); x.drawImage(cats, i * 36, row * 27, 36, 27, -18 * k, -27 * k, 36 * k, 27 * k); x.restore(); };
 
   const LIST = {
     squares: ['Squares', 'What you have now', swap => { const s = Math.max(36, Math.round(innerWidth / 26)), cols = Math.ceil(innerWidth / s), rows = Math.ceil(innerHeight / s), C = [INK, INK, INK, INK2, INK2, PINK, CORAL], cells = [];
       for (let b = 0; b < rows; b++) for (let a = 0; a < cols; a++) cells.push([a, b, a / cols * .5 + b / rows * .3 + Math.random() * .2, C[Math.random() * C.length | 0]]);
       cover(swap, 300, 380, (k, h) => { for (const [a, b, d, c] of cells) { let q = out3(lim((k - d * .55) / .45, 0, 1)); if (h) q = 1 - q; if (q <= 0) continue; const n = Math.ceil(s * q), o = (s - n) / 2; x.fillStyle = c; x.fillRect(a * s + o, b * s + o, n + 1, n + 1); } }); }],
     grow: ['Open up', 'The page opens from what you clicked and closes back into it', (swap, home) => { const m = 46, b = from.r || [from.x - m, from.y - m, from.x + m, from.y + m]; if (home) view(swap, 'shrink', homeBox || b); else { homeBox = b; view(swap, 'grow', b); } }],
-    cat: ['Cat chase', 'Rolly pulls the page across, Olly runs after him', swap => { const s = 12, K = innerWidth < 700 ? 5 : 7, pad = 24 * K; const jag = y => ((y / s * 7) % 5 | 0) * s * .5;
+    cat: ['Cat chase', 'Rolly pulls the page across, Olly runs after him', swap => { const s = 12, K = innerWidth < 700 ? 3 : 5, pad = 36 * K; const jag = y => ((y / s * 7) % 5 | 0) * s * .5;
       cover(swap, 520, 520, (k, h, W, H) => { const e = (h ? out3(k) * .35 + k * .65 : in2(k) * .35 + k * .65) * (W + pad * 1.4) - pad * .4, f = 4 + (performance.now() / 85 | 0) % 2, fy = H * .72, hop = Math.abs(Math.sin(performance.now() / 85 * Math.PI / 2)) * K * 2;
         for (let y = 0; y < H; y += s) { const q = Math.round((e + jag(y)) / s) * s; x.fillStyle = INK; h ? x.fillRect(q, y, W - q + s, s) : x.fillRect(0, y, q, s); x.fillStyle = CORAL; x.fillRect(h ? q - s : q, y, s, s); }
         run(h ? 2 : 0, f, e + (h ? -pad * .55 : pad * .5), fy - hop, K); }); }],
