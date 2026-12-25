@@ -37,8 +37,8 @@ a,button,[data-zoom]{cursor:var(--cur)}
 .id{display:flex;align-items:center;gap:12px;text-decoration:none;font:700 24px/1 var(--pxl);white-space:nowrap}
 .bar nav{display:flex;gap:14px;font-size:16px;margin-right:-12px}
 .bar nav a{padding:6px 12px 7px;transition:color .12s;text-decoration:none;color:var(--silver)}
-.bar nav a:hover{color:#fff;background:#2c3563;box-shadow:0 -3px #f3dfc4,0 3px #f3dfc4,-3px 0 #f3dfc4,3px 0 #f3dfc4}
-.bar nav a[aria-current]{background:#fdf1dc;color:#3a2230;font-weight:700;box-shadow:inset 0 -3px #e9d5b4,0 -3px #3a2230,0 3px #3a2230,-3px 0 #3a2230,3px 0 #3a2230,-3px -3px #fdf1dc,3px -3px #fdf1dc,-3px 3px #fdf1dc,3px 3px #fdf1dc,0 -6px #fdf1dc,0 6px #fdf1dc,-6px 0 #fdf1dc,6px 0 #fdf1dc}
+.bar nav a:hover,.bar nav a[aria-current]{--l:#8f97bd;color:#fff;box-shadow:0 -2px var(--l),0 2px var(--l),-2px 0 var(--l),2px 0 var(--l);background:conic-gradient(var(--l) 0 0) 0 0/2px 2px,conic-gradient(var(--l) 0 0) 100% 0/2px 2px,conic-gradient(var(--l) 0 0) 0 100%/2px 2px,conic-gradient(var(--l) 0 0) 100% 100%/2px 2px;background-repeat:no-repeat}
+.bar nav a[aria-current]{--l:#f3dfc4;background-color:#2c3563;font-weight:500}
 
 /* the room */
 .world{position:relative;overflow:hidden;height:calc(100svh - 152px);min-height:510px;max-height:1050px;background:linear-gradient(#aebfe6,#dcd3ec 46%,#f3d8dc);color:var(--plum);touch-action:pan-y;user-select:none;-webkit-user-select:none}
