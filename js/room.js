@@ -219,7 +219,7 @@ function setHot(k) { if (hot === k) return; if (hot && lift[hot]) lift[hot].t = 
 let last = 0, sleepAt = 0;
 function tick(now) {
   requestAnimationFrame(tick); if (!visible || !atlas) { last = now; return; }
-  let dt = Math.min(.05, (now - last) / 1000); last = now; if (dt <= 0) return;
+  let dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (dt <= 0) return;
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
   if (zoom5 > 0) zoom5 -= dt;
   if (!calm.matches) mobs.forEach(m => stepMob(m, dt)); else mobs.forEach(m => { if (m.path.length) { [m.x, m.y] = m.path.pop(); m.path = []; m.mode = m.me ? 'stand' : 'sit'; } });

@@ -50,7 +50,7 @@ function breathe(dt, i) {
   }
 }
 function frame(t) {
-  const dt = Math.min(.05, (t - last) / 1000) || 0; last = t; if (!back) return; g.clearRect(0, 0, W, H); g.drawImage(back, 0, 0); const still = calm.matches;
+  const dt = Math.max(0, Math.min(.05, (t - last) / 1000)) || 0; last = t; if (!back) return; g.clearRect(0, 0, W, H); g.drawImage(back, 0, 0); const still = calm.matches;
   phase += dt * 1.75; push = Math.max(0, push - dt * .12); const i = still ? 10 : Math.round(10 + 10 * Math.min(1, .7 + push) * Math.sin(phase)), row = !still && t < wave ? 2 + (t / 200 & 1) : !still && t % 4100 < 140 ? 1 : 0;
   if (sheet) shadow(g, cx - 1, G + 1 + Math.round((i - 10) * .75), 13 + (i - 10) * .15), g.drawImage(sheet, i * SW.w, row * SW.h, SW.w, SW.h, cx - SW.ax, G - DROP - SW.ay, SW.w, SW.h);
   if (season === 'winter' && !still) breathe(dt, i);

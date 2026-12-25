@@ -105,8 +105,21 @@ const PATH = [
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 /* the left wall turns the corner here: its floor line drops one pixel for every two across */
 const cornerLine = o => { const n = 36, p = ['0 0', 'calc(var(--s)*72) 0']; for (let k = 0; k <= n; k++) p.push(`calc(var(--s)*${72 - 2 * k}) calc(var(--s)*${o + k})`, `calc(var(--s)*${Math.max(0, 70 - 2 * k)}) calc(var(--s)*${o + k})`); return `polygon(${p.join(',')})`; };
-const aboutPage = () => `<article class="ab">
-<section class="meet" aria-labelledby="who">
+/* winter is by the fireplace; the rest of the year is outside: a patio garden in spring, the beach in summer, a campfire in fall */
+/* each scene is layered: far strip, things behind her, her, things in front, then the middle and the right-hand side */
+const layers = (k, her) => `<img class="px lay left" src="img/about-${k}-left.png" alt=""><i class="px lay right"></i><i class="px lay mid"></i>${her}<img class="px lay front" src="img/about-${k}-front.png" alt="">`;
+const indoors = () => `    <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
+    <img class="px rug" src="img/about-rug.png" alt="">
+    <i class="px fire"></i><i class="glow"></i>
+    ${layers('winter', '<button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>')}
+    <i class="px lay right ${Room.month === 12 ? 'xtree' : 'tower'}"></i><i class="lampglow"></i>
+`;
+const SEAT = { spring: 'holding a seedling in the patio garden', summer: 'on a beach chair under an umbrella', fall: 'roasting a marshmallow by a campfire' };
+const outdoors = k => `    <i class="px back"></i>${k === 'summer' ? '<i class="px foam"></i>' : ''}${k === 'fall' ? '<i class="glow"></i>' : ''}
+    ${layers(k, `${k === 'fall' ? '<i class="px flame"></i>' : ''}<button type="button" class="px rock seat" aria-label="Pixel Gloria ${SEAT[k]}. Wave to her"></button>`)}
+`;
+const aboutPage = (S = Room.season) => `<article class="ab">
+<section class="meet ${S}${S === 'winter' ? '' : ' out'}" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
     <p>I’m Gloria, a UX/UI and product designer in Michigan.</p>
     <p>I used to do graphic design and game concept art. Now I work on enterprise software and mobile apps, and I still paint.</p>
@@ -123,12 +136,7 @@ const aboutPage = () => `<article class="ab">
     ${hang('p5', 'cats-photo', 'Three cats side by side: Rolly, an orange tabby; Polly, a gray tabby; and Olly, a brown tabby', 'Rolly, Polly and Olly')}
   </div>
   <div class="ground">
-    <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
-    <img class="px rug" src="img/about-rug.png" alt=""><img class="px plant" src="img/about-plant.png" alt="">
-    <i class="px fire"></i><i class="glow"></i>
-    <div class="cozy" aria-hidden="true"><i class="sofa"></i><i class="${Room.season === 'winter' && Room.month === 12 ? 'xtree' : 'tower'}"></i><i class="shelf"></i></div>
-    <button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>
-    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
+${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
   </div>
 </section>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
@@ -136,6 +144,20 @@ const aboutPage = () => `<article class="ab">
 </article>`;
 /* pixel Gloria reads in a rocking chair by the fire, and waves when you arrive, point at her or tap her */
 /* img/about-chair.png: 9 leans across; reading, blinking, waving, waving */
+/* outside she sits in a chair: resting, blinking, waving, waving. Petals or leaves drift past */
+function outside(m) {
+  const g = m.querySelector('.seat'), k = Room.season; let until = 0, was = -1; const pose = f => { if (f !== was) { was = f; g.style.backgroundPosition = `${f / 3 * 100}% 0`; } };
+  const hi = ms => { until = performance.now() + ms; if (still.matches) { pose(2); setTimeout(() => pose(0), ms); } }; g.addEventListener('click', () => hi(2600)); g.addEventListener('pointerenter', () => hi(1600));
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !still.matches) { setTimeout(() => hi(2600), 500); o.disconnect(); } }, { threshold: .6 }).observe(g); pose(0); if (still.matches) return;
+  const C = { spring: ['#f6b3c8', '#fde3ea', '#ec8ea6'], fall: ['#d97a34', '#c44f3c', '#eac052'] }[k], c = document.createElement('canvas'), x = c.getContext('2d'); let bits = [], last = performance.now(); if (C) { c.className = 'drift'; c.setAttribute('aria-hidden', 'true'); m.append(c); }
+  const SHAPE = k === 'fall' ? [[[1, 0, 1], [0, 1, 3], [1, 2, 1]], [[0, 0, 3], [1, 1, 2]], [[0, 1, 3]]] : [[[0, 0, 2], [0, 1, 2]], [[0, 0, 3]], [[1, 0, 1], [0, 1, 2]]], one = any => ({ x: Math.random() * c.width * 1.1, y: any ? Math.random() * c.height : -4, v: 9 + Math.random() * 9, t: Math.random() * 9, c: C[Math.random() * 3 | 0] });
+  const tick = t => {
+    if (!m.isConnected) return; requestAnimationFrame(tick); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; pose(t < until ? 2 + (t / 200 & 1) : t % 4300 < 140 ? 1 : 0); if (!C) return;
+    const q = m.clientWidth < 760 ? 2 : 3, W = Math.ceil(m.clientWidth / q), H = Math.ceil(m.clientHeight / q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; bits = Array.from({ length: W < 260 ? 12 : 26 }, () => one(true)); } x.clearRect(0, 0, W, H);
+    for (const p of bits) { p.t += dt; p.y += p.v * dt; p.x += (Math.sin(p.t * 1.2) * 7 - 5) * dt; if (p.y > H - 6 || p.x < -5) Object.assign(p, one()); x.fillStyle = p.c; for (const [a, b, w] of SHAPE[Math.floor(p.t * 2.4) % 3]) x.fillRect(Math.round(p.x) + a, Math.round(p.y) + b, w, 1); }
+  };
+  requestAnimationFrame(tick);
+}
 function fireside(m) {
   const g = m.querySelector('.rock'), f = m.querySelector('.fire'), w = m.querySelector('.glow'); let until = 0, was = '';
   const pose = (a, r) => { const k = a + ',' + r; if (k !== was) { was = k; g.style.backgroundPosition = `${a * 12.5}% ${r / 3 * 100}%`; } };
@@ -162,18 +184,18 @@ const HABIT = [{ acts: ['stretch', 'sleep', 'sit'], pace: 40, rest: 7 }, { acts:
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
-  fireside(m);
+  (m.classList.contains('out') ? outside : fireside)(m);
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
-    const G = m.querySelector('.ground'), S = parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, fx = +getComputedStyle(G).getPropertyValue('--fx') || 10, X0 = S * 36, small = G.clientWidth < 700; let last = performance.now();
-    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: [X0 + S * 4, G.clientWidth * (small ? .74 : .56), G.clientWidth * (small ? .54 : .84)][i], y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
+    const G = m.querySelector('.ground'), S = parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, fx = +getComputedStyle(G).getPropertyValue('--fx') || 10, X0 = S * (Room.season === 'winter' ? 36 : 6), small = G.clientWidth < 700, KEEP = { winter: [90, 138], summer: [78, 128], fall: [46, 156], spring: [74, 122] }[Room.season], AT = { winter: 40, summer: 10, fall: 156, spring: 128 }[Room.season], GW = G.clientWidth, MID = Math.max(S * (fx + 191), (GW - 99 * S) / 2), /* resting spots that keep clear of the flower bed, the sandcastle, the picnic and the pumpkins */ P2 = small ? GW * .74 : ({ summer: MID + 34 * S, spring: MID + 10 * S }[Room.season] ?? GW * .5), P3 = small ? GW * .54 : GW < 1360 ? GW * .86 : GW - ({ summer: 154, fall: 94 }[Room.season] ?? GW * .14 / S) * S; let last = performance.now();
+    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: [S * (AT + fx - 10), P2, P3][i], y: [6, 22, 10][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
     cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
     cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
     const tick = t => {
-      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), cw = cats[0].el.offsetWidth, W = G.clientWidth - cw; last = t;
+      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)), cw = cats[0].el.offsetWidth, W = G.clientWidth - cw; last = t;
       for (const c of cats) {
         c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = X0 + Math.random() * (W - X0); const mid = (c.to + cw / 2) / S - fx; if (mid > 84 && mid < 126) continue; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
+        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = X0 + Math.random() * (W - X0); const mid = (c.to + cw / 2) / S - fx + 10; if (mid > KEEP[0] && mid < KEEP[1]) continue; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
         else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; c.t0 = null; f = c.run ? runF(c.t * 14) : walkF(c.t * 8); }
         c.x = clamp(c.x, X0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
       }
@@ -202,7 +224,7 @@ function setBar() {
 }
 let bl = 0;
 function runBar(t) {
-  if (!bar) { walk = 0; return; } walk = requestAnimationFrame(runBar); const dt = Math.min(.05, (t - bl) / 1000); bl = t;
+  if (!bar) { walk = 0; return; } walk = requestAnimationFrame(runBar); const dt = Math.max(0, Math.min(.05, (t - bl) / 1000)); bl = t;
   let a = 0; bar.secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 220) a = i; });
   if (a !== bar.act) { bar.act = a; bar.btns.forEach((b, i) => i === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); const b = bar.btns[a]; bar.ind.style.transform = `translateX(${b.offsetLeft}px)`; bar.ind.style.width = b.offsetWidth + 'px'; const L = b.parentNode; if (L.scrollWidth > L.clientWidth) L.scrollTo({ left: b.offsetLeft - 40, behavior: 'smooth' }); }
   const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight + parseFloat(getComputedStyle(bar.j).marginTop), end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 90), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
