@@ -197,10 +197,10 @@ const PROJECTS = [
   facts: { Role: 'Concept, UX and visual design', Timeline: 'Dec 2026, ongoing', Platform: 'Web, desktop and phone' },
   links: [],
   hero: { src: 'diary-clock', alt: 'Pixel Diary open on today’s page, with a plan, a clock ring of the day and the pixel house behind it' },
-  glance: ['Diaries are easy to start and hard to keep. People fall behind, and then they stop.', 'I put the diary inside a small house you want to come back to, and made a day quick to log.', 'It runs in the browser on desktop and phone. I’m still building it, and I haven’t tested it with other people yet.'],
-  order: ['Research', 'Screens', 'Changes', 'My part'],
+  glance: ['Diaries are easy to start and hard to keep. People fall behind, and then they stop.', 'I put the diary inside a small house you want to come back to, and made a day quick to log. After a hard feeling, it does something small with you.', 'It runs in the browser on desktop and phone. I’m still building it, and I haven’t tested it with other people yet.'],
+  order: ['Research', 'Screens', 'Part 1', 'Part 2', 'My part'],
   problem: { label: 'Research', h: 'Easy to start, hard to keep',
-    p: ['I read published studies on diaries, mood apps and tracking apps. The same reasons for stopping kept coming up.'],
+    p: ['I read published studies on diaries, mood apps and tracking apps. The same reasons for stopping kept coming up.', 'It’s still the case. A <a href="https://www.jmir.org/2026/1/e71960">2026 survey of 536 people who use meditation apps</a> found that most who download one barely use it.'],
     stats: [
       ['11%', 'of paper diary entries were made on time in a study of patients. They reported 90%.', 'Stone et al., BMJ, 2002', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC111114'],
       ['3.9%', 'of people still use a typical mental health app after 15 days. That’s the middle result for 93 apps.', 'Baumel et al., JMIR, 2019', 'https://www.jmir.org/2019/9/e14567']],
@@ -218,11 +218,11 @@ const PROJECTS = [
       [93.4, 22.6, 'Plan', 'What you want to do today. Tick it off, or start a timer.'], [93.4, 36, 'One line', 'Write as much or as little as you like.'], [93.4, 45, 'Three ways to log', 'A checklist, typing or a clock. Pick the one that suits you.'], [21, 56, 'Clock', 'Drag around the ring to show when things happened.']] },
     items: [
       { src: 'diary-night', alt: 'Evening check-in asking what you did today, with items from the plan ready to tap', t: 'Evening', d: 'It starts from your plan, so most of the day is already there.' },
-      { src: 'diary-care', alt: 'After choosing Stressed, the diary suggests slow breathing, stretching, a window or a warm drink', t: 'After a hard feeling', d: 'It offers one thing to try first. Plans can wait.' },
+      { src: 'diary-mood', alt: 'Mood page with six faces to choose from and a row of small faces for the last two weeks', t: 'Mood', d: 'Six faces for a quick answer, or a longer list if you want to be exact. The last two weeks sit below.' },
       { src: 'diary-type', alt: 'Typing the day as plain lines, which turn into time blocks and to-dos', t: 'Type it', d: 'Plain lines like “9-12 work” turn into blocks and to-dos.' },
       { src: 'diary-plan', alt: 'Week view with colored blocks for each day', t: 'Plan the week', d: 'Tap any day to plan ahead, or copy last week.' },
       { src: 'diary-home', w: 'full', ratio: '1240/775', alt: 'The pixel house seen from above, with a character, kitchen, bedroom and living room', t: 'Home', d: 'The house is yours to build and furnish. Your character does what you log.' }] },
-  changes: { h: 'How the design changed', p: 'The daily check-in changed the most.', cols: ['Before', 'Now'],
+  changes: { label: 'Part 1', h: 'Part 1: A quicker check-in', p: 'The first round was about getting a day down without much effort.', cols: ['Before', 'Now'],
     shots: [['diary-before', 'Earlier version', '32 feelings and 11 activities on one screen.', 'Earlier check-in: a grid of 32 feelings above a list of 11 activities'], ['diary-after', 'Now', 'Pick a group, then the word. The plan comes next.', 'Current check-in: five feeling groups, with ten calm feelings open below']],
     rows: [
       ['It started as a house to build and decorate.', 'The diary comes first. The house reflects your real day.'],
@@ -230,7 +230,21 @@ const PROJECTS = [
       ['Buttons sat in three corners of the screen.', 'One bar at the bottom, and a switch between Diary and Home.'],
       ['The same check-in showed at any hour.', 'It asks for plans in the daytime, and what you did in the evening.'],
       ['The mood you logged changed your character’s face.', 'Your character keeps the face you chose.']] },
-  part: ['Came up with the idea and decided what it’s for', 'Designed the check-in, diary, mood and planning screens', 'Set the look: isometric rooms, soft colors and a Korean pixel font', 'Built it with Claude, reviewing and correcting each version']
+  guide: { label: 'Part 2', h: 'Part 2: The app does it with you', p: 'Part 1 made a feeling quick to log, but nothing came after it. Now you pick something small, and your character does it along with you.',
+    lead: { src: 'diary-care', alt: 'After choosing Stressed, the diary suggests two-breath sighs first, with three other choices, a way to skip and a small link to keep planning', ratio: '1400/875', pins: [
+      [26.3, 41, 'One to try first', 'Matched to the feeling you picked, so there’s nothing to work out.'], [26.3, 61.5, 'Three other choices', 'If the first one isn’t right today. It only offers things that are in your house.'], [73.4, 73.4, 'A way out', '“Not now, just be” closes it and asks nothing else.'], [37.6, 79.4, 'Plans can wait', 'You can still plan the day, from a small link.']] },
+    play: { h: 'Pick one to see it', items: [
+      ['sigh', 'Two-breath sighs', 'You breathe together for a minute. The circle grows and shrinks to show when.', 'The character breathes slowly with a hand on the chest while a circle grows and shrinks next to the words breathe in and slowly out'],
+      ['ground', '5-4-3-2-1', 'Name five things you can see, then four you can touch. It waits for you to tap each one.', 'A card asks for five things you can see. Five dots fill in one by one, then it asks for four things you can touch'],
+      ['window', 'Open a window', 'Your character walks over and lets some air in. You can do the same where you are.', 'The character walks to the living room window, opens it and stands in the fresh air'],
+      ['pet', 'Time with your pet', 'If a pet lives in your house, it’s one of the choices.', 'The character laughs and plays with an orange tabby cat']] },
+    quote: ['something you could follow along with instead of instructions you need to remember', 'What one person asked for after trying one-minute health prompts', 'Hassanzadeh et al., 2025', 'https://arxiv.org/html/2508.09312'],
+    pairs: { cols: ['What recent studies found', 'What Pixel Diary does'], rows: [
+      ['16 teens were interviewed about mental health apps. Some wanted a mood check that leads straight to something that helps right then. <a href="https://formative.jmir.org/2025/1/e67454">Knapp et al., 2025</a>', 'A hard feeling opens something to try, before any planning.'],
+      ['In a study of 290 adults, people who chose from a menu of gratitude exercises did better than people who only kept a journal. <a href="https://doi.org/10.1007/s10902-025-00882-8">Deichman and Warren, 2025</a>', 'One suggestion, three other choices and a way to skip.'],
+      ['In a study of 80 adults, anxiety dropped right after slow breathing. The longer-term results were mixed. <a href="https://doi.org/10.1007/s10484-025-09760-8">Lachowicz et al., 2026</a>', 'Breathing comes first when you’re stressed or anxious, and it takes a minute.'],
+      ['In a trial of 665 young adults, the effect of journaling on anxiety was small and uncertain. <a href="https://www.medrxiv.org/content/10.64898/2026.04.04.26349881v2">Preprint, 2026</a>', 'It doesn’t promise to treat anything. It’s a diary.']] } },
+  part: ['Came up with the idea and decided what it’s for', 'Designed the check-in, the guided choices, and the diary, mood and planning screens', 'Set the look: isometric rooms, soft colors and a Korean pixel font', 'Built it with Claude, reviewing and correcting each version']
 },
 {
   id: 'vaultea', type: 'open', name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',

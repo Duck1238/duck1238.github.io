@@ -56,6 +56,14 @@ const feats = a => `<div class="feats">${a.map(([t, d]) => `<div><h3>${t}</h3><p
 const voice = ps => `<dl class="vo">${ps.map(([k, a, b]) => `<div><dt>${k}</dt><dd><s>${a}</s></dd><dd class="now">“${b}”</dd></div>`).join('')}</dl>`;
 /* who does what, in order */
 const steps = (src, a) => `<ol class="how">${a.map(([who, t, d], i) => `<li><i class="ic" style="--i:${i};background-image:url(${img(src)})" aria-hidden="true"></i><span class="who ${slug(who)}">${who}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>`;
+/* short clips from the game: pick an option, watch the character do it */
+const player = q => `<div class="play"><h3 id="ph">${q.h}</h3><div class="opts" role="group" aria-labelledby="ph">${q.items.map(([id, t, d], i) => `<button type="button" data-clip="${id}" aria-pressed="${!i}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="scr"><video muted loop playsinline preload="none" width="1200" height="696" src="video/care-${q.items[0][0]}.mp4" poster="${img('care-' + q.items[0][0])}" aria-label="${q.items[0][3]}"></video><button type="button" class="pp">Play</button></div></div>`;
+function playClips(q) {
+  const el = page.querySelector('.play'); if (!el) return; const v = el.querySelector('video'), b = el.querySelector('.pp'); let on = !still.matches, seen = false;
+  const go = () => { if (on && seen) v.play().catch(() => {}); else v.pause(); b.textContent = on ? 'Pause' : 'Play'; };
+  el.addEventListener('click', e => { const o = e.target.closest('[data-clip]'); if (o) { const c = q.items.find(x => x[0] === o.dataset.clip); el.querySelectorAll('[data-clip]').forEach(x => x.setAttribute('aria-pressed', x === o)); v.poster = img('care-' + c[0]); v.src = `video/care-${c[0]}.mp4`; v.setAttribute('aria-label', c[3]); on = seen = true; go(); } else if (e.target.closest('.pp')) { on = !on; if (on) seen = true; go(); } });
+  new IntersectionObserver(a => { seen = a[0].isIntersecting; go(); }, { threshold: .35 }).observe(v); go();
+}
 const jump = (parts, cat) => `<nav class="jump" aria-label="Sections"><div class="jl">${parts.map(k => `<button type="button" data-to="s-${slug(k)}">${k}</button>`).join('')}<i></i></div><div class="track" aria-hidden="true"><i class="cs" data-row="${cat}"></i></div></nav>`;
 function casePage(p) {
   const idx = PROJECTS.indexOf(p), n = PROJECTS[(idx + 1) % PROJECTS.length], c = p.screens, items = c.items || [];
@@ -66,7 +74,8 @@ function casePage(p) {
   if (p.how) parts.unshift(['How it works', sec('How it works', p.how.h, p.how.p, steps(p.how.src, p.how.steps), 'wide')]);
   if (p.voice) parts.push(['Wording', sec('Wording', p.voice.h, p.voice.p, voice(p.voice.pairs))]);
   if (p.features) parts.push([p.features.label || 'Features', sec(p.features.label || 'Features', p.features.h, '', feats(p.features.items))]);
-  if (p.changes) parts.push(['Changes', sec('Changes', p.changes.h, p.changes.p || '', (p.changes.shots ? `<div class="shots ba">${p.changes.shots.map(([s, t, d, a]) => shot({ src: s, t, d, alt: a, w: 'half', ratio: '1170/1062' }, 0, [])).join('')}</div>` : '') + pairs(p.changes.rows, p.changes.cols))]);
+  if (p.changes) parts.push([p.changes.label || 'Changes', sec(p.changes.label || 'Changes', p.changes.h, p.changes.p || '', (p.changes.shots ? `<div class="shots ba">${p.changes.shots.map(([s, t, d, a]) => shot({ src: s, t, d, alt: a, w: 'half', ratio: '1170/1062' }, 0, [])).join('')}</div>` : '') + pairs(p.changes.rows, p.changes.cols))]);
+  if (p.guide) { const g = p.guide; parts.push([g.label, sec(g.label, g.h, g.p, lead(g.lead) + player(g.play) + `<div class="ev"><div class="quotes q1"><blockquote><p>“${g.quote[0]}”</p><footer>${g.quote[1]}<br><a href="${g.quote[3]}">${g.quote[2]}</a></footer></blockquote></div>${pairs(g.pairs.rows, g.pairs.cols)}</div>`, 'wide')]); }
   if (p.order) parts.sort((a, b) => p.order.indexOf(a[0]) - p.order.indexOf(b[0]));
   return `<article class="case">
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
@@ -187,7 +196,7 @@ function runBar(t) {
 /* ---------- routing: #project-id, #about, anything else is home ---------- */
 function show(id) {
   const p = byId(id), isHome = !p && id !== 'about'; if (!home.hidden) homeY = scrollY; if (openKey) pick(null);
-  home.hidden = !isHome; page.hidden = isHome; page.innerHTML = p ? casePage(p) : id === 'about' ? aboutPage() : '';
+  home.hidden = !isHome; page.hidden = isHome; page.innerHTML = p ? casePage(p) : id === 'about' ? aboutPage() : ''; if (p && p.guide) playClips(p.guide.play);
   document.title = p ? `${p.name}, a case study by Gloria Goh` : id === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer';
   $$('[data-nav]').forEach(a => a.dataset.nav === (id === 'about' ? 'about' : 'work') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, isHome ? homeY : 0); if (isHome) Room.layout(); setBar();
