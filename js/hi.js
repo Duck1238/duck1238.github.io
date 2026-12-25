@@ -4,9 +4,9 @@ const box = document.querySelector('.close'), cv = document.querySelector('#swin
 const { season, month } = Room, CATS = season === 'winter' && month === 12 ? 'xmas' : season;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, rnd = (a, b) => a + Math.random() * (b - a);
 const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `img/hi-${n}.webp`; });
-/* sprite sizes: the swing sheet is 21 leans across; holding on, blinking, waving, waving */
-const SW = { w: 71, h: 100, ax: 35, ay: 73 }, TREE = { ax: 75, ay: 127 }, CW = 56, CH = 56, DROP = 24;
-const MOUTH = [[9, -19], [8, -18], [7, -18], [6, -17], [5, -16], [4, -16], [4, -15], [3, -15], [2, -14], [1, -14], [0, -13], [-1, -13], [-2, -12], [-3, -12], [-4, -11], [-5, -11], [-6, -11], [-7, -10], [-8, -10], [-9, -9], [-10, -9]];
+/* sprite sizes: the swing sheet goes from far back to right in front, 21 steps across; holding on, blinking, waving, waving */
+const SW = { w: 62, h: 112, ax: 32, ay: 84 }, TREE = { ax: 75, ay: 127 + 24 }, CW = 56, CH = 56, DROP = 22;
+const MOUTH = [[-7, -26], [-7, -25], [-7, -23], [-7, -22], [-7, -20], [-7, -19], [-7, -18], [-7, -18], [-7, -17], [-7, -16], [-7, -15], [-7, -14], [-7, -13], [-7, -13], [-7, -13], [-7, -12], [-7, -12], [-7, -11], [-7, -11], [-7, -11], [-7, -11]];
 const LOOK = {
   winter: { land: ['#aebbe0', '#c3cfec', '#d8e1f5', '#f0f4fd'], pine: ['#2b356a', '#5a659c'] },
   spring: { land: ['#4d8052', '#5f955c', '#74a968', '#8fc07a'], pine: ['#273262', '#2f3c70'] },
@@ -19,9 +19,10 @@ function layout() {
   const cw = box.clientWidth, ch = box.clientHeight; if (!cw) return; const small = cw <= 760; s = small ? 2 : 3; W = Math.ceil(cw / s); H = Math.ceil(ch / s); cv.width = W; cv.height = H; cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
   const left = small ? 0 : (text.offsetLeft + text.offsetWidth) / s; G = H - 14; cx = Math.round(small ? W * .44 : left + Math.min((W - left) * .42, W - left - 88));
   const edge = cx + 67, room = W - edge; cats[0].x = cx - (small ? 60 : 68); cats[0].y = 4; cats[1].x = edge + (room >= 84 ? 22 : Math.max(15, room / 2 - 4)); cats[1].y = 3; cats[2].x = room >= 84 ? edge + 66 : cx + 34; cats[2].y = 8;
-  btn.style.cssText = `left:${(cx - 22) * s}px;top:${(G - DROP - 48) * s}px;width:${46 * s}px;height:${70 * s}px`;
+  btn.style.cssText = `left:${(cx - 21) * s}px;top:${(G - DROP - 46) * s}px;width:${40 * s}px;height:${66 * s}px`;
   scenery(); if (calm.matches) frame(0);
 }
+function shadow(b, x, y, w) { b.fillStyle = season === 'winter' ? 'rgba(92,108,166,.42)' : 'rgba(20,28,58,.34)'; for (let k = -2; k <= 2; k++) { const q = Math.round(w * Math.sqrt(1 - (k / 2.7) ** 2)); b.fillRect(Math.round(x) - q, Math.round(y) + k, q * 2, 1); } }
 /* the still part: far trees, the ground, the tree */
 function scenery() {
   back = mk(W, H); const b = back.getContext('2d'), top = x => Math.round(G - 8 + Math.sin(x * .045) * 2.2 + Math.sin(x * .11 + 2) * 1.3); let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -30,9 +31,9 @@ function scenery() {
   for (let i = 0; i < W * 1.1; i++) { const x = r() * W | 0, y = top(x) + 4 + r() * (H - top(x) - 4) | 0; b.fillStyle = L[r() * 4 | 0]; if (season === 'winter') b.fillRect(x, y, 2 + r() * 7, 1); else { b.fillRect(x, y, 1, 2); b.fillRect(x + (r() < .5 ? 1 : -1), y, 1, 1); } }
   if (season !== 'winter') for (let x = 0; x < W; x += 1 + r() * 3 | 0 || 1) { b.fillStyle = L[2 + (r() * 2 | 0)]; b.fillRect(x, top(x) - 1 - (r() * 2 | 0), 1, 3); }
   const strew = { spring: ['#f6b3c8', '#fde3ea', '#f3a0b8'], fall: ['#d97a34', '#c44f3c', '#eac052', '#ec9a45'] }[season]; if (strew) for (let i = 0; i < 150; i++) { const x = cx + 30 + (r() + r() + r() - 1.5) * 90 | 0, y = top(x) + 3 + r() * 14 | 0; b.fillStyle = strew[r() * strew.length | 0]; b.fillRect(x, y, 2, 1); }
-  const shade = (x, y, w) => { b.fillStyle = season === 'winter' ? 'rgba(92,108,166,.42)' : 'rgba(20,28,58,.34)'; for (let k = -2; k <= 2; k++) { const q = Math.round(w * Math.sqrt(1 - (k / 2.7) ** 2)); b.fillRect(Math.round(x) - q, Math.round(y) + k, q * 2, 1); } };
-  shade(cx + 60, G, 19); shade(cx - 3, G + 1, 15); cats.forEach(c => shade(c.x + (c.flip ? -3 : 3), G + c.y - 1, 14));
-  if (tree) b.drawImage(tree, cx - TREE.ax, G - DROP - TREE.ay);
+  const shade = (x, y, w) => shadow(b, x, y, w);
+  shade(cx + 60, G, 19); cats.forEach(c => shade(c.x + (c.flip ? -3 : 3), G + c.y - 1, 14));
+  if (tree) b.drawImage(tree, cx - TREE.ax, G - TREE.ay);
 }
 const PETAL = [[[0, 0, 2], [0, 1, 2]], [[0, 0, 3]], [[1, 0, 1], [0, 1, 2]]], LEAF = [[[1, 0, 1], [0, 1, 3], [1, 2, 1]], [[0, 0, 3], [1, 1, 2]], [[0, 1, 3]]], DOT = [[[0, 0, 1]]], FLAKE = [[[1, 0, 1], [0, 1, 3], [1, 2, 1]]];
 const AIR = { winter: [70, 9, 15, ['#ffffff', '#dfe7fa'], () => Math.random() < .16 ? FLAKE : DOT], spring: [22, 7, 13, ['#f6b3c8', '#fde3ea', '#ec8ea6'], () => PETAL], summer: [9, 0, 0, ['#ffe878'], () => DOT], fall: [18, 9, 17, ['#d97a34', '#c44f3c', '#eac052'], () => LEAF] }[season];
@@ -40,7 +41,7 @@ const bit = any => ({ f: AIR[4](), x: rnd(0, W * 1.1), y: any ? rnd(0, H) : -4, 
 function heart(x, y) { g.fillStyle = '#e8607a'; for (const [a, b, w] of [[1, 0, 1], [3, 0, 1], [0, 1, 5], [1, 2, 3], [2, 3, 1]]) g.fillRect(Math.round(x) + a, Math.round(y) + b, w, 1); }
 /* a breath: three soft pixel puffs that grow, drift and thin out */
 function breathe(dt, i) {
-  nextPuff -= dt; const [mx, my] = MOUTH[i]; if (nextPuff <= 0) { nextPuff = rnd(2.5, 3.2); for (let k = 0; k < 5; k++) puffs.push({ x: 0, y: 0, t: -k * .11, vx: rnd(-13, -9), vy: rnd(-4, -.5), r: rnd(2.2, 3.4) }); }
+  nextPuff -= dt; const [mx, my] = MOUTH[i]; if (nextPuff <= 0) { nextPuff = rnd(2.5, 3.2); for (let k = 0; k < 5; k++) puffs.push({ x: 0, y: 0, t: -k * .11, vx: rnd(-13, -9), vy: rnd(-9, -5), r: rnd(2, 3.2) }); }
   puffs = puffs.filter(p => p.t < 1.9);
   for (const p of puffs) {
     p.t += dt; if (p.t < 0) { p.x = cx + mx - 2; p.y = G - DROP + my; continue; } p.x += p.vx * dt * Math.max(.25, 1 - p.t * .5); p.y += p.vy * dt;
@@ -50,8 +51,8 @@ function breathe(dt, i) {
 }
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000) || 0; last = t; if (!back) return; g.clearRect(0, 0, W, H); g.drawImage(back, 0, 0); const still = calm.matches;
-  phase += dt * 1.75; push = Math.max(0, push - dt * .12); const i = still ? 8 : Math.round(10 + 10 * Math.min(1, .62 + push) * Math.sin(phase)), row = !still && t < wave ? 2 + (t / 200 & 1) : !still && t % 4100 < 140 ? 1 : 0;
-  if (sheet) g.drawImage(sheet, i * SW.w, row * SW.h, SW.w, SW.h, cx - SW.ax, G - DROP - SW.ay, SW.w, SW.h);
+  phase += dt * 1.75; push = Math.max(0, push - dt * .12); const i = still ? 10 : Math.round(10 + 10 * Math.min(1, .7 + push) * Math.sin(phase)), row = !still && t < wave ? 2 + (t / 200 & 1) : !still && t % 4100 < 140 ? 1 : 0;
+  if (sheet) shadow(g, cx - 1, G + 1 + Math.round((i - 10) * .75), 13 + (i - 10) * .15), g.drawImage(sheet, i * SW.w, row * SW.h, SW.w, SW.h, cx - SW.ax, G - DROP - SW.ay, SW.w, SW.h);
   if (season === 'winter' && !still) breathe(dt, i);
   if (wear) for (const c of cats) {
     c.t += dt * 1000; c.hop = Math.max(0, c.hop - dt * 2.4); const q = c.t % 7200, f = still ? 0 : (c.waves || c.hop > 0) && q > 4200 && q < 6600 ? (q < 4340 ? 7 : q < 4480 ? 8 : q > 6460 ? 7 : 9 + (q / 210 | 0) % 4) : c.t % 4700 > 4540 ? 6 : (c.t / 300 | 0) % 6;
