@@ -77,7 +77,7 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX/UI Designer', 'Main job, at a global automotive supplier', ['fleet']],
+  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'ai-documents']],
   ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect', 'nfc-linkerage']],
   ['2019 to 2025', 'Product Designer', 'AI tools', ['ai-documents', 'recipeat']],
   ['2025', 'Product Designer', 'Client work', ['thumb-coast-customs']],
