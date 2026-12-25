@@ -173,19 +173,6 @@ function runBar(t) {
   const di = page.querySelector('.dino i'); if (di) { const r = di.parentNode.getBoundingClientRect(); di.style.height = Math.round(clamp((innerHeight * .8 - r.top) / 5, 6, 88) / 4) * 4 + 24 + 'px'; }
 }
 
-/* ---------- pixel dissolve between pages ---------- */
-const wc = $('#wipe'), wx = wc.getContext('2d');
-function dissolve(swap) {
-  if (still.matches) return swap();
-  const W = wc.width = innerWidth, H = wc.height = innerHeight, s = Math.max(36, Math.round(W / 26)), cols = Math.ceil(W / s), rows = Math.ceil(H / s), cells = [], C = ['#1d2445', '#1d2445', '#1d2445', '#262e58', '#262e58', '#f6cfcf', '#e8775f'];
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push([x, y, (x / cols * .5 + y / rows * .3 + Math.random() * .2), C[Math.random() * C.length | 0]]);
-  wc.style.display = 'block'; const t0 = performance.now(), A = 300, B = 380; let did = false; const ease = t => 1 - (1 - t) ** 3;
-  const draw = t => { t = performance.now() - t0; wx.clearRect(0, 0, W, H); const out = t > A + 40; if (out && !did) { did = true; swap(); }
-    for (const [x, y, d, c] of cells) { let k = out ? 1 - ease(clamp(((t - A - 40) / B - d * .55) / .45, 0, 1)) : ease(clamp((t / A - d * .55) / .45, 0, 1)); if (k <= 0) continue; const q = Math.ceil(s * k), o = (s - q) / 2; wx.fillStyle = c; wx.fillRect(x * s + o, y * s + o, q + 1, q + 1); }
-    if (t < A + B + 60) requestAnimationFrame(draw); else wc.style.display = 'none'; };
-  requestAnimationFrame(draw);
-}
-
 /* ---------- routing: #project-id, #about, anything else is home ---------- */
 function show(id) {
   const p = byId(id), isHome = !p && id !== 'about'; if (!home.hidden) homeY = scrollY; if (openKey) pick(null);
@@ -197,7 +184,7 @@ function show(id) {
 }
 function route() {
   const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
-  if (first) return show(id); dissolve(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
+  if (first) return show(id); Moves.play(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); }, key(id) === 'work');
 }
 addEventListener('hashchange', route); route();
 $$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));
