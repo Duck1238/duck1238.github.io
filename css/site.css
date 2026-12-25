@@ -177,6 +177,15 @@ s{text-decoration-thickness:1px;opacity:.75}
 .plant{width:calc(var(--s)*59);left:calc(var(--s)*(var(--fx) + 124));top:calc(var(--s)*-52)}
 .rock{width:calc(var(--s)*50);height:calc(var(--s)*65);left:calc(var(--s)*(var(--fx) + 80));top:calc(var(--s)*-29);padding:0;border:0;background-color:transparent;background-image:url(../img/about-chair.png);background-size:900% 400%;z-index:2}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .glow{position:absolute;z-index:2;pointer-events:none;left:calc(var(--s)*(var(--fx) - 26));top:calc(var(--s)*-44);width:calc(var(--s)*146);height:calc(var(--s)*110);background:radial-gradient(closest-side,rgba(255,186,96,.34),rgba(255,160,80,.16) 45%,transparent);mix-blend-mode:soft-light}
+/* the reading corner fills the wall under the photos; pieces drop out as the wall gets shorter */
+.cozy{position:absolute;z-index:1;top:calc(var(--s)*-52);left:calc(var(--s)*(var(--fx) + 186));right:max(var(--g) - 12px,0px);display:flex;justify-content:space-evenly;pointer-events:none}
+.cozy i{flex:none;position:relative;display:block;height:calc(var(--s)*86);background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.sofa{width:calc(var(--s)*142);background-image:url(../img/about-sofa.png)}.shelf{width:calc(var(--s)*84);background-image:url(../img/about-shelf.png)}.tower{width:calc(var(--s)*54);background-image:url(../img/about-tower.png)}
+.cozy .xtree{width:calc(var(--s)*54);background-image:url(../img/about-tree.png);background-size:400% 100%;animation:lights 2.8s steps(4,jump-none) infinite}@keyframes lights{to{background-position:100% 0}}
+.sofa::after,.shelf::after{content:"";position:absolute;left:calc(var(--s)*-34);top:calc(var(--s)*-26);width:calc(var(--s)*92);height:calc(var(--s)*92);background:radial-gradient(closest-side,rgba(255,214,130,.62),rgba(255,200,110,.26) 45%,transparent);mix-blend-mode:soft-light}.shelf::after{left:calc(var(--s)*-14);top:calc(var(--s)*-6);width:calc(var(--s)*62);height:calc(var(--s)*50)}
+.night .sofa::after,.night .shelf::after{mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,190,105,.72),rgba(255,160,85,.3) 45%,transparent)}.night .cozy i{filter:brightness(.88)}
+.cozy .xtree{margin-top:calc(var(--s)*4)}.xtree,.tower,.shelf{margin-left:calc(var(--s)*-3)}
+@media(max-width:1439px){.cozy .xtree,.cozy .tower{display:none}}@media(max-width:1239px){.cozy .shelf{display:none}}@media(max-width:1060px){.cozy .sofa{display:none}.cozy .xtree,.cozy .tower{display:block}}@media(max-width:800px){.cozy{display:none}}
 .night .glow{mix-blend-mode:normal;background:radial-gradient(closest-side,rgba(255,176,90,.4),rgba(255,150,80,.16) 50%,transparent)}
 .night .c1,.night .c2{filter:brightness(.74)}.night .plant,.night .rug{filter:brightness(.74)}.night .rock{filter:brightness(.93)}
 .night .ground::before{content:"";position:absolute;inset:calc(var(--s)*-6) 0 0;background:rgba(24,18,52,.36)}

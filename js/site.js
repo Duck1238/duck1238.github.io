@@ -126,6 +126,7 @@ const aboutPage = () => `<article class="ab">
     <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
     <img class="px rug" src="img/about-rug.png" alt=""><img class="px plant" src="img/about-plant.png" alt="">
     <i class="px fire"></i><i class="glow"></i>
+    <div class="cozy" aria-hidden="true"><i class="sofa"></i><i class="${Room.season === 'winter' && Room.month === 12 ? 'xtree' : 'tower'}"></i><i class="shelf"></i></div>
     <button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>
     <i class="cs"></i><i class="cs"></i><i class="cs"></i>
   </div>
