@@ -81,9 +81,9 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'ai-documents', 'trend-newsletter']],
+  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
   ['2022 to now', 'Product Designer', 'Client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs']],
-  ['2019 to 2025', 'Product Designer', 'AI tools', ['ai-documents', 'recipeat']],
+  ['2019 to 2025', 'Product Designer', 'AI tools', ['report-builder', 'recipeat']],
   ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
   ['2017 to 2019', 'Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
@@ -169,7 +169,7 @@ let bl = 0;
 function runBar(t) {
   if (!bar) { walk = 0; return; } walk = requestAnimationFrame(runBar); const dt = Math.min(.05, (t - bl) / 1000); bl = t;
   let a = 0; bar.secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 220) a = i; });
-  if (a !== bar.act) { bar.act = a; bar.btns.forEach((b, i) => i === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); const b = bar.btns[a]; bar.ind.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`; const L = b.parentNode; if (L.scrollWidth > L.clientWidth) L.scrollTo({ left: b.offsetLeft - 40, behavior: 'smooth' }); }
+  if (a !== bar.act) { bar.act = a; bar.btns.forEach((b, i) => i === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); const b = bar.btns[a]; bar.ind.style.transform = `translateX(${b.offsetLeft}px)`; bar.ind.style.width = b.offsetWidth + 'px'; const L = b.parentNode; if (L.scrollWidth > L.clientWidth) L.scrollTo({ left: b.offsetLeft - 40, behavior: 'smooth' }); }
   const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight, end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 74), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
   const v = Math.abs(d); if (v > 1.5) { bar.dir = Math.sign(d); bar.rest = 0; bar.t += dt * (v > 90 ? 13 : 8); } else bar.rest += dt;
   const f = v > 90 ? 4 + (bar.t | 0) % 2 : v > 1.5 ? (bar.t | 0) % 4 : pr > .985 ? (t / 900 & 1 ? 8 : 9) : bar.rest < .3 ? 1 : (t / 160 | 0) % 22 === 0 ? 7 : 6;
@@ -187,6 +187,7 @@ function show(id) {
   page.querySelectorAll('.cats img').forEach(dots); meet();
 }
 function route() {
+  if (location.hash === '#ai-documents') return location.replace('#report-builder');   // old address
   const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
   if (first) return show(id); Moves.play(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); }, key(id) === 'work');
 }

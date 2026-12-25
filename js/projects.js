@@ -26,7 +26,7 @@ const PROJECTS = [
     ['Technical alerts confused drivers.', 'Drivers no longer see system data that isn’t critical.']] }
 },
 {
-  id: 'ai-documents', type: 'job', name: 'Report Builder', kind: 'Research and reports', plate: '#2f62f0', focus: '44%',
+  id: 'report-builder', type: 'job', name: 'Report Builder', kind: 'Research and reports', plate: '#2f62f0', focus: '44%',
   line: 'Collects articles and PDFs in one place, then helps a team turn them into reviewed reports.',
   facts: { Role: 'UX/UI design', Timeline: '2024', Platform: 'Web' },
   links: [['Open the prototype', 'https://sculpt-clad-88838427.figma.site/']],
