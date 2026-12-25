@@ -11,8 +11,8 @@ Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
 dock.innerHTML = PROJECTS.map(p => p.id).map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
 let openKey = null, opener = null;
 function cardHTML(k) {
-  const p = byId(k), x = `<button type="button" class="x" aria-label="Close">x</button>`;
-  const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z' : 'M5 0H4v1H3v1H2v1H1v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
+  const p = byId(k), x = `<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 5 5" width="15" height="15" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg></button>`;
+  const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 4 7" width="12" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' : 'M4 0H3v1H2v1H1v1H0v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
   if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
   if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
   return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>`;
@@ -88,13 +88,20 @@ function casePage(p) {
   </article><a class="next" href="#${n.id}"><div><small>Next project</small><h2>${n.name}</h2><p>${n.line}</p></div><img src="${img('cover-' + n.id)}" alt="" loading="lazy" style="object-position:${n.focus} 40%"></a>`;
 }
 
+/* on small screens two markers can land on each other: slide the later one along until it is clear */
+function spread() {
+  page.querySelectorAll('.pic').forEach(c => { const W = c.clientWidth, a = [...c.querySelectorAll('.pin')]; a.forEach(p => { p.style.translate = ''; }); const im = c.querySelector('img'); if (im && !im.complete) return im.addEventListener('load', spread, { once: true }); if (c.clientHeight < 80) return;
+    const at = a.map(p => ({ p, x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth + 5 }));
+    at.forEach((q, i) => { let d = 0; const hit = x => at.slice(0, i).some(o => Math.abs(o.x - x) < q.w && Math.abs(o.y - q.y) < q.w); if (!hit(q.x)) return; let ok = 0;
+      for (d = 1; d < 90; d++) { if (q.x + d + q.w < W && !hit(q.x + d)) { ok = d; break; } if (q.x - d > 0 && !hit(q.x - d)) { ok = -d; break; } } q.x += ok; if (ok) q.p.style.translate = ok + 'px 0'; }); });
+}
+addEventListener('resize', spread);
+
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
-  ['2022 to now', 'Product Designer', 'Client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs']],
-  ['2019 to 2025', 'Product Designer', 'AI tools', ['recipeat']],
-  ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
-  ['2017 to 2019', 'Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
+  ['UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
+  ['Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs', 'recipeat', 'vaultea']],
+  ['Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 /* the left wall turns the corner here: its floor line drops one pixel for every two across */
 const cornerLine = o => { const n = 36, p = ['0 0', 'calc(var(--s)*72) 0']; for (let k = 0; k <= n; k++) p.push(`calc(var(--s)*${72 - 2 * k}) calc(var(--s)*${o + k})`, `calc(var(--s)*${Math.max(0, 70 - 2 * k)}) calc(var(--s)*${o + k})`); return `polygon(${p.join(',')})`; };
@@ -123,7 +130,7 @@ const aboutPage = () => `<article class="ab">
     <i class="cs"></i><i class="cs"></i><i class="cs"></i>
   </div>
 </section>
-<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps, js]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
+<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
 </article>`;
 /* pixel Gloria waves when you arrive, point at her or tap her */
@@ -220,7 +227,7 @@ function show(id) {
   home.hidden = !isHome; page.hidden = isHome; page.innerHTML = p ? casePage(p) : id === 'about' ? aboutPage() : ''; if (p && p.guide) playClips(p.guide.play);
   document.title = p ? `${p.name}, a case study by Gloria Goh` : id === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer';
   $$('[data-nav]').forEach(a => a.dataset.nav === (id === 'about' ? 'about' : 'work') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  scrollTo(0, isHome ? homeY : 0); if (isHome) Room.layout(); setBar();
+  scrollTo(0, isHome ? homeY : 0); if (isHome) Room.layout(); setBar(); spread();
   page.querySelectorAll('.cats img').forEach(dots); meet();
 }
 function route() {
