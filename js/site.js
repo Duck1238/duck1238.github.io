@@ -101,16 +101,16 @@ const aboutPage = () => `<article class="ab">
     <p>I’m Gloria, a UX/UI and product designer in Michigan.</p>
     <p>I used to do graphic design and game concept art. Now I work on enterprise software and mobile apps, and I still paint.</p>
     <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
-    <p>Lately I’ve been designing useful things to 3D print and making a diary game called Pixel Home.</p>
+    <p>Lately I’ve been designing useful things to 3D print and making a game called Pixel Diary.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
   <div class="hung">
-    ${hang('p1', 'pixel-home', 'Isometric pixel-art house with a bedroom, study, living room and kitchen', 'Pixel Home, my diary game')}
+    ${hang('p1', 'pixel-diary', 'Isometric pixel-art house with a bedroom, study, living room and kitchen', 'Pixel Diary, a game I’m making')}
     ${hang('p7', 'me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
     ${hang('p2', 'keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
-    ${hang('p3', 'print-phone', '3D model of a phone held on a pole by a folding arm', 'Phone holder')}
+    ${hang('p3', '3d-models', 'Three 3D renders: a phone holder clamped to a pole, a photo box with a pink lid, and the same box opened to show its dividers', '3D modeling/printing')}
     ${hang('p4', 'garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
-    ${hang('p6', 'print-box', '3D model of a photo box with a pink lid and a daisy on the tab', 'Photo box')}
+    ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
     <figure class="p5"><div class="fr cats"><img src="${img('cat-orange')}" width="465" height="780" alt="Orange tabby lying down"><img src="${img('cat-gray')}" width="629" height="579" alt="Gray tabby rolling on its back"><img src="${img('cat-brown')}" width="394" height="421" alt="Brown tabby with front paws stretched out"></div><figcaption>Rolly, Polly and Olly</figcaption></figure>
   </div>
   <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i></div>
