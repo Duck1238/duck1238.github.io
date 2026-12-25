@@ -59,20 +59,29 @@ const send = (m, x, y) => { m.path = path(...tileOf(m), x, y); if (m.path.length
 const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
 let zoom5 = 0;
 function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0; }); }
-/* nobody walks through anybody: a cat stops next to me, and I wait for a cat to move */
+/* a cat stops when it comes up to me */
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
+/* I never get stuck behind a cat: whoever is in my way gets up and trots aside */
+function dodge(c) {
+  if (c.scoot > 0) return; const [cx, cy] = tileOf(c), way = [[me.x, me.y], ...me.path]; let best = null, bs = -1e9;
+  for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++) {
+    if (!free(x, y) || (x === cx && y === cy)) continue; const p = path(cx, cy, x, y), e = p[p.length - 1]; if (!e || (e[0] / T | 0) !== x || (e[1] / T | 0) !== y) continue;
+    const X = e[0], Y = e[1]; let near = 1e9; way.forEach(([ax, ay], i) => { const [bx, by] = way[i + 1] || [ax, ay], L = Math.hypot(bx - ax, by - ay) || 1, k = clamp(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / L / L, 0, 1); near = Math.min(near, Math.hypot(ax + (bx - ax) * k - X, ay + (by - ay) * k - Y)); });
+    const v = Math.min(near, 44) - p.length * 7 - (cats.some(o => o !== c && Math.hypot(o.x - X, o.y - Y) < 26) ? 20 : 0); if (v > bs) { bs = v; best = p; }
+  }
+  c.scoot = 1.4; if (best) { c.path = best; c.mode = 'walk'; c.t = 0; }
+}
 function inTheWay(m, dt) {
-  if (!m.me) { if (!closing(m, me, 36)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true; }
-  const c = cats.find(c => closing(me, c, 36)); if (!c) { me.held = 0; return false; }
-  me.held = (me.held || 0) + dt; me.mode = 'stand'; if (!c.path.length) send(c, ...anywhere());
-  if (me.held > 1.6) { me.held = 0; send(me, ...anywhere()); } return true;
+  if (m.me) { cats.forEach(c => { if (closing(me, c, 58)) dodge(c); }); return false; }
+  if (m.scoot > 0) return false;
+  if (!closing(m, me, 36)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true;
 }
 function stepMob(m, dt) {
-  m.t += dt; if (m.hop > 0) m.hop = Math.max(0, m.hop - dt * 2.4); if (m.hearts > 0) m.hearts -= dt;
+  m.t += dt; if (m.hop > 0) m.hop = Math.max(0, m.hop - dt * 2.4); if (m.hearts > 0) m.hearts -= dt; if (m.scoot > 0) m.scoot -= dt;
   const mad = zoom5 > 0 && !m.me;
   if (m.path.length) {
     if (inTheWay(m, dt)) return;
-    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad ? 110 : m.sp) * dt;
+    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad || m.scoot > 0 ? 110 : m.sp) * dt;
     if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.mode = m.me ? 'stand' : 'sit'; m.wait = m.me ? 8 + Math.random() * 8 : 2 + Math.random() * 7; if (m.face != null) { m.dir = m.face; m.face = null; } } }
     else { m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); m.mode = 'walk'; }
     return;
@@ -88,13 +97,13 @@ function stepMob(m, dt) {
 /* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
 const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const asked = new URLSearchParams(location.search).get('season'), season = SEASONS.includes(asked) ? asked : SEASONS[Math.floor(month % 12 / 3)];
-const YW = 1040, YH = 600, YX = 226, YY = 38, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
+const YW = 1160, YH = 640, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
 const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], summer: [[45, 108], [25, 59]], fall: [[45, 108], [38, 31]] }[season];
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
   const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY); if (key === yardAt || !land.ground) return; yardAt = key;
-  const spots = near ? [[7.4, 11.4], [12.2, 6.5]] : [[1, 10.7], [5.2, 10]];
+  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6, 11]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
   spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree;   // kept clear of the project bar
     if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
@@ -102,7 +111,7 @@ function drawYard() {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
     // warm light from the open side of the room
-    for (const [x, y] of [[2.5, 8.6], [6, 8.8], [10.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
+    for (const [x, y] of [[2.5, 9.6], [7.5, 9.8], [12.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
     g.globalCompositeOperation = 'source-over';
   }
 }
@@ -125,7 +134,7 @@ function drawFrame(now) {
   drawn = [];
   for (const d of order([...solids, ...mobs])) {
     if (d.set) {
-      const md = d.mode === 'walk' && !d.me && zoom5 > 0 ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
+      const md = d.mode === 'walk' && !d.me && (zoom5 > 0 || d.scoot > 0) ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
       const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
       if (d.hearts > 0) heart(px, py - 38 - (2 - d.hearts) * 8);
@@ -149,7 +158,7 @@ function makeLight() {
   const lamp = items.find(i => i.lamp), s = spot;
   if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['report-builder'].x + 20, s['report-builder'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
-  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(...P(0, 5.5 * T, 82), 58, 'rgba(255,120,190,.6)', 1);
+  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.r + 6, s.mobicare.b - 8, 58, 'rgba(255,230,160,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(...P(0, 6.5 * T, 82), 58, 'rgba(255,120,190,.6)', 1);
   // keep the light inside the room
   g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
 }
@@ -162,14 +171,14 @@ function home() { cam.x.t = home.x; cam.y.t = home.y; cam.z.t = 1; }
 function layout(first) {
   W = world.clientWidth; H = world.clientHeight; 
   const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight; world.style.setProperty('--dk', H - lo + 'px');
-  base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.4 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
+  base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.5 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
   cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
   for (const c of [yard, front]) { c.style.width = YW * base + 'px'; c.style.height = YH * base + 'px'; c.style.left = -YX * base + 'px'; c.style.top = -YY * base + 'px'; }
   home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
   if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
 }
 function focusOn(k) {
-  const s = spot[k], z = phone() ? 1.5 : clamp(1.75 - (s.r - s.l) / 420, 1.3, 1.6), ox = (s.x - R.BW / 2) * base * z, oy = (s.y - R.BH / 2) * base * z;
+  const s = spot[k], z = phone() ? 1.65 : clamp(2 - (s.r - s.l) / 420, 1.45, 1.85), ox = (s.x - R.BW / 2) * base * z, oy = (s.y - R.BH / 2) * base * z;
   cam.z.t = z; cam.x.t = (phone() ? 0 : -Math.min(230, W * .17)) - ox; cam.y.t = (phone() ? $('#card').offsetTop / 2 - H / 2 : -10) - oy;
 }
 const toRoom = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * R.BW, (e.clientY - b.top) / b.height * R.BH]; };
@@ -251,6 +260,7 @@ addEventListener('resize', () => layout());
 
 const api = {
   spot, zoomies, cats, me,
+  walk: (x, y) => { me.wait = 9; send(me, x, y); },
   open(k) {
     open = k; setHot(null); if (!k) return home();
     focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
