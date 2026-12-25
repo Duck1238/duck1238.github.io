@@ -92,7 +92,7 @@ function casePage(p) {
 const PATH = [
   ['2022 to now', 'UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
   ['2022 to now', 'Product Designer', 'Client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs']],
-  ['2019 to 2025', 'Product Designer', 'AI tools', ['report-builder', 'recipeat']],
+  ['2019 to 2025', 'Product Designer', 'AI tools', ['recipeat']],
   ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
   ['2017 to 2019', 'Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
@@ -205,7 +205,7 @@ function show(id) {
 function route() {
   if (location.hash === '#ai-documents') return location.replace('#report-builder');   // old address
   const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
-  if (first) return show(id); Moves.play(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); }, key(id) === 'work');
+  if (first) return show(id); Moves.play(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
 }
 addEventListener('hashchange', route); route();
 $$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));

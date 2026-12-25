@@ -262,19 +262,3 @@ dialog img{max-width:94vw;max-height:calc(94vh - 48px);width:auto}
 .how h3{font-size:18px;line-height:1.3;margin:0}.how p{margin:6px 0 0;color:var(--ink2)}
 @media(max-width:1080px){.how{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px}}
 @media(max-width:640px){.how{grid-template-columns:minmax(0,1fr);row-gap:0}.how li{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}.how li:last-child{border-bottom:0}.how .ic{--k:1.7333;grid-row:1/4;margin:0;align-self:center}.how .ic::after{content:none}.who{justify-self:start;margin:0 0 6px}.how p{margin-top:3px}}
-/* page changes (js/moves.js) */
-[data-vt] .bar{view-transition-name:bar}
-[data-vt]::view-transition-group(root){animation:none}[data-vt]::view-transition-image-pair(root){isolation:auto}
-[data-vt]::view-transition-old(root),[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation:none}
-[data-vt=grow]::view-transition-new(root){animation:vt-grow .52s cubic-bezier(.3,.7,.1,1) both}
-[data-vt=grow]::view-transition-old(root){animation:vt-dim .52s ease-out both}
-[data-vt=shrink]::view-transition-old(root){z-index:1;animation:vt-grow .44s cubic-bezier(.5,0,.3,1) reverse both}
-[data-vt=fade]::view-transition-old(root){animation:vt-out .14s ease-in both}
-[data-vt=fade]::view-transition-new(root){animation:vt-in .34s .1s cubic-bezier(.2,.7,.2,1) both}
-@keyframes vt-grow{from{clip-path:inset(var(--box))}to{clip-path:inset(0 0 0 0)}}
-@keyframes vt-dim{to{filter:brightness(.55)}}@keyframes vt-out{to{opacity:0}}@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
-/* only with ?try in the address */
-.try{position:fixed;z-index:40;right:16px;top:80px;width:216px;background:var(--cream);color:var(--plum);box-shadow:var(--edge),inset 0 -5px 0 #e9d5b4;padding:14px 12px 17px;max-height:calc(100vh - 100px);overflow:auto}
-.try p{margin:0 4px 10px;font:400 14px/1.4 var(--text)}.try p b{display:block;margin-bottom:2px;font:700 18px/1.3 var(--pxl)}.try>div{display:grid;gap:4px}
-.try button{display:block;text-align:left;background:none;border:0;color:inherit;padding:7px 10px 8px;font:400 14px/1.35 var(--text);cursor:var(--cur)}.try button b{display:block;font-size:15px}.try button:not([aria-pressed=true]) span{display:none}.try button:hover{background:#f6e3c6}.try button[aria-pressed=true]{background:var(--gold)}.try button:focus-visible{outline:3px solid var(--coral)}
-@media(max-width:760px){.try{left:12px;right:12px;top:auto;bottom:12px;width:auto;padding:10px 8px 14px}.try p{margin:0 4px 6px}.try p span{display:none}.try>div{display:flex;overflow-x:auto}.try button{flex:none;padding:9px 12px}.try button[aria-pressed] span{display:none}}
