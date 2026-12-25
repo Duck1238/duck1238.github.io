@@ -93,10 +93,11 @@ const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], sum
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
-  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, key = n.toFixed(2) + near; if (key === yardAt || !land.ground) return; yardAt = key;
+  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY); if (key === yardAt || !land.ground) return; yardAt = key;
   const spots = near ? [[7.4, 11.4], [12.2, 6.5]] : [[1, 10.7], [5.2, 10]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
-  spots.forEach((q, i) => { const [x, y] = onLawn(...q), im = i ? land.thing : land.tree; if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
+  spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree;   // kept clear of the project bar
+    if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
   if (n > .01) for (const g of [yg, fg]) {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
