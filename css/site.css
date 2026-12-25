@@ -76,16 +76,12 @@ a,button,[data-zoom]{cursor:var(--cur)}
 
 /* home sections */
 .band{padding:34px var(--g) clamp(48px,6.5vw,104px)}
-.ledger{margin-top:clamp(24px,3vw,44px);border-top:1px solid var(--ink)}
-.ledger a{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 190px;gap:clamp(18px,3vw,56px);align-items:baseline;padding:22px 0;border-bottom:1px solid var(--rule);text-decoration:none}
-.ledger q,.ledger em{font:400 clamp(20px,1.75vw,26px)/1.35 var(--disp);quotes:"“" "”"}.ledger em{font-style:normal}
-.ledger span:last-child{color:var(--link);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
-.ledger a{position:relative;z-index:0;transition:padding .35s var(--ease)}.ledger a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--tint);transform:scaleX(0);transform-origin:0 0;transition:transform .45s var(--ease)}.ledger a:hover{padding-left:18px}.ledger a:hover::before,.ledger a:focus-visible::before{transform:none}
 .vo dt{font-size:15px}
 .vo dd{margin:6px 0 0}
 s{text-decoration:none;opacity:.8;background:linear-gradient(currentColor,currentColor) 0 54%/100% 1.5px no-repeat}@supports(animation-timeline:view()){s{animation:strike linear both;animation-timeline:view();animation-range:entry 90% cover 34%}@keyframes strike{from{background-size:0 1.5px}}}
 .vo .now{font:500 clamp(20px,1.9vw,28px)/1.3 var(--disp);text-wrap:balance}
 .close{display:grid;grid-template-columns:minmax(0,440px) auto;justify-content:start;gap:clamp(28px,7vw,120px);align-items:end;background:var(--indigo);color:#fff;padding:clamp(48px,6vw,96px) var(--g) 0;--link:var(--petal)}
+.world+.close{border-top:3px solid var(--plum);box-shadow:inset 0 3px 0 var(--fold)}
 .close>div{padding-bottom:clamp(48px,6vw,96px)}.close p{color:#d9dbe6}.close h2+p{margin-top:16px}.close .ava{margin-bottom:-4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin-top:26px}
 .cs{display:block;width:66px;height:48px;background:url(../img/cats.png) 0 0/660px 144px;image-rendering:pixelated}
@@ -201,7 +197,6 @@ dialog img{max-width:94vw;max-height:calc(94vh - 48px);width:auto}
 
 @media(max-width:1180px){.intro{width:330px;padding:18px 20px 24px}.intro p{font-size:15px}.slot span{font-size:12px}.slot{width:clamp(70px,8.6vw,96px)}}
 @media(max-width:1020px){
-  .ledger a{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.ledger span:last-child{grid-column:1/-1}
   .track{margin-left:20px;min-width:90px}
 }
 @media(max-width:900px){
@@ -243,7 +238,7 @@ dialog img{max-width:94vw;max-height:calc(94vh - 48px);width:auto}
 @media(max-width:560px){
   body{font-size:16px}h1{font-size:30px}h2{font-size:24px}
   .bar nav{gap:15px;font-size:15px}.id{font-size:18px;gap:9px}.id svg{width:30px}
-  .ledger a,.quotes,.fc,.vo,.six,.pairs>div{grid-template-columns:minmax(0,1fr)}
+  .quotes,.fc,.vo,.six,.pairs>div{grid-template-columns:minmax(0,1fr)}
   .quotes blockquote:nth-child(even),.vo div:nth-child(even),.fc>div+div{border-left:0;padding-left:0}.vo div:nth-child(even){padding-left:18px}.vo div:nth-last-child(2){border-bottom:1px solid rgba(29,36,69,.3)}
   .six>div:nth-child(n){border-left:0;padding-inline:0}.six>div:last-child,.stack tbody tr:last-child,.pairs>div:last-child{border-bottom:0}
   .pairs .h{display:none}.pairs>div:not(.h)>:last-child{margin-top:6px}

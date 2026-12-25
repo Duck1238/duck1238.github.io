@@ -158,7 +158,7 @@ const PROJECTS = [
     { src: 'mobicare-alerts', w: 'third', alt: 'Live heart rates chart with recent alerts below', t: 'Alerts', d: 'A real-time trend across the cabin, with recent alerts below it.' }] }
 },
 {
-  id: 'ai-documents', glance: ['Research lived in SharePoint, Outlook and personal files, and every report was assembled by hand.', 'Designed the whole flow: scrape or upload, review sources, summarize with AI, export.', 'One workflow that keeps human review at the center and every source traceable.'],
+  id: 'ai-documents', type: 'job', glance: ['Research lived in SharePoint, Outlook and personal files, and every report was assembled by hand.', 'Designed the whole flow: scrape or upload, review sources, summarize with AI, export.', 'One workflow that keeps human review at the center and every source traceable.'],
   name: 'AI Document Scrape & Generate', short: 'AI Document Tool', kind: 'Research automation', plate: '#2f62f0', focus: '44%',
   line: 'Selected websites and uploaded PDFs in. Clean, reviewed reports out.',
   facts: { Role: 'UX/UI design', Timeline: '2024', Platform: 'Web' },
@@ -219,7 +219,7 @@ const PROJECTS = [
     { src: 'vaultea-lofi', w: 'full', alt: 'Grayscale wireframe of creating a vault item with a password generator', t: 'Low-fidelity', d: 'Pick a type, fill in contextual fields, and generate a password inline. The same flow works on mobile and in this three-panel desktop layout.' }] }
 },
 {
-  id: 'nfc-linkerage', glance: ['Setting up NFC tags meant thinking about URLs, redirects and tag writing.', 'Designed tag creation, a scannable dashboard, detail views and settings for mobile.', 'Clearer setup steps, stronger status badges, and a check before anything goes live.'],
+  id: 'nfc-linkerage', type: 'open', glance: ['Setting up NFC tags meant thinking about URLs, redirects and tag writing.', 'Designed tag creation, a scannable dashboard, detail views and settings for mobile.', 'Clearer setup steps, stronger status badges, and a check before anything goes live.'],
   name: 'NFC Linkerage', kind: 'NFC tag manager', plate: '#2cc9e0', focus: '67%',
   line: 'Turning fragmented NFC tag management into a connected, editable system.',
   facts: { Role: 'UX/UI design', Timeline: '2025', Platform: 'Mobile' },
@@ -252,8 +252,8 @@ const PROJECTS = [
     { src: 'nfc-create', w: 'third', alt: 'Create Tag form with name, destination, folder and password protection', t: 'Create a tag', d: 'Name it, point it somewhere, write it.' }] }
 },
 {
-  id: 'recipeat', type: 'concept', glance: ['People buy fresh food with good intentions, then order takeout while it wilts.', 'Ran the desk research, reframed the product, and designed web, mobile and in-kitchen screens.', 'A recipe list became a planning workspace that starts from what is about to expire.'],
-  name: 'RecipEat!', kind: 'Recipes and pantry', plate: '#4c7a3f', focus: '82%',
+  id: 'recipeat', type: 'client', project: 'Client work, for an AI refrigerator', glance: ['People buy fresh food with good intentions, then order takeout while it wilts.', 'Ran the desk research, reframed the product, and designed web, mobile and in-kitchen screens.', 'A recipe list became a planning workspace that starts from what is about to expire.'],
+  name: 'RecipEat!', kind: 'AI refrigerator app', plate: '#4c7a3f', focus: '82%',
   line: 'Recipes that start with what is already in your fridge.',
   facts: { Role: 'Product design, research', Timeline: '2024', Platform: 'Web and mobile' }, links: [],
   hero: { cover: true, alt: 'RecipEat! cooking mode running on a refrigerator touchscreen in a kitchen' },

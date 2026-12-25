@@ -6,7 +6,7 @@ const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ?
 const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'] };
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, phone: { name: 'Say hello', kind: 'Message me on LinkedIn' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
-const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: (p.type ? TYPE[p.type][0] + ': ' : '') + p.kind.replace(/^./, c => p.type ? c.toLowerCase() : c), type: p.type && TYPE[p.type][0] } : EXTRA[k]; };
+const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: (p.type ? TYPE[p.type][0] + ': ' : '') + p.kind.replace(/^[A-Z](?=[a-z])/, c => p.type ? c.toLowerCase() : c), type: p.type && TYPE[p.type][0] } : EXTRA[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
 dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span>${what(k).type ? `<em>${what(k).type}</em>` : ''}</button>`).join('');
 let openKey = null, opener = null;
@@ -34,12 +34,6 @@ card.addEventListener('click', e => { if (e.target.closest('.x')) pick(null); co
 $('#lights').addEventListener('click', () => Room.lights());
 addEventListener('keydown', e => { if (!openKey) return; if (e.key === 'Escape') pick(null); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
-$('#ledger').innerHTML = [
-  ['q', 'Switching filters resets everything. It wastes time every day.', 'Dashboard filters now stay put when people switch between fleets.', 'fleet'],
-  ['em', 'The draft “sounded like every other contractor.”', 'I rewrote the site the way the owner actually talks.', 'thumb-coast-customs'],
-  ['em', 'Icon-only filters slowed people down.', 'Clearer labels and hierarchy, so nobody relies on icons alone.', 'receipt-wrangler'],
-  ['em', 'A security warning without a next step felt alarming.', 'Every warning now says what to do next, in plain language.', 'vaultea']
-].map(([t, a, b, id]) => `<a href="#${id}"><${t}>${a}</${t}><span>${b}</span><span>${byId(id).name}</span></a>`).join('');
 const voice = ps => ps.map(([k, a, b]) => `<div><dt>${k}</dt><dd><s>${a}</s></dd><dd class="now">“${b}”</dd></div>`).join('');
 
 /* ---------- case study ---------- */
@@ -79,7 +73,7 @@ function casePage(p) {
   parts.push(['Screens', sec('Screens', p.screens.h, `<div class="shots">${p.screens.items.map(shot).join('')}</div>`)]);
   return `<article>
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
-    <dl class="facts">${Object.entries(p.type ? { Project: TYPE[p.type][1], ...p.facts } : p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <dl class="facts">${Object.entries(p.type ? { Project: p.project || TYPE[p.type][1], ...p.facts } : p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${p.links.length ? `<p class="links">${p.links.map(([t, u], j) => `<a class="${j || /Watch/.test(t) ? 'go' : 'btn'}" href="${u}">${t}</a>`).join('')}</p>` : ''}</div>
   <div class="field ${p.hero.cover ? 'cover' : 'shot'}" style="--plate:${p.plate}"><img src="${img(p.hero.cover ? 'cover-' + p.id : p.hero.src)}" alt="${p.hero.alt}"></div></header>
   <div class="glance"><div><h2>The problem</h2><p>${p.glance[0]}</p></div><div><h2>What I did</h2><p>${p.glance[1]}</p></div><div><h2>What changed</h2><p>${p.glance[2]}</p></div></div>
@@ -90,10 +84,10 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX Designer', 'Main job, enterprise and B2B', ['fleet']],
-  ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect']],
-  ['2019 to 2025', 'Product Designer', 'Fintech and AI tools', ['ai-documents']],
-  ['2017 to 2019', 'Graphic Designer', 'Agency and freelance', []]];
+  ['2022 to now', 'UX/UI Designer', 'Main job, at a global automotive supplier', ['fleet', 'ai-documents']],
+  ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect', 'nfc-linkerage']],
+  ['2024 to 2025', 'Product Designer', 'Client work', ['recipeat', 'thumb-coast-customs']],
+  ['2017 to 2019', 'Graphic Designer', 'Agency and freelance, including PD Insurance', []]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 const aboutPage = () => `<article class="ab">
 <section class="meet" aria-labelledby="who">
