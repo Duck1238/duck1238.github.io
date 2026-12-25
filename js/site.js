@@ -3,17 +3,18 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- the room: labels, dock and project card ---------- */
+const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'] };
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, phone: { name: 'Say hello', kind: 'Message me on LinkedIn' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
-const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
+const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: (p.type ? TYPE[p.type][0] + ': ' : '') + p.kind.replace(/^./, c => p.type ? c.toLowerCase() : c), type: p.type && TYPE[p.type][0] } : EXTRA[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
-dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
+dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span>${what(k).type ? `<em>${what(k).type}</em>` : ''}</button>`).join('');
 let openKey = null, opener = null;
 function cardHTML(k) {
   const p = byId(k), x = `<button type="button" class="x" aria-label="Close">x</button>`;
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z' : 'M5 0H4v1H3v1H2v1H1v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
-  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in"><p class="k">${p.kind}</p><h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><dl>${Object.entries(p.facts).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
-  if (k === 'about') return `${x}<img src="${img('plum')}" width="1200" height="600" alt="Ink painting of a plum branch in pink blossom"><div class="in"><h2 tabindex="-1">Hi, I’m Gloria</h2><p>I started in graphic design and game concept art. I paint, garden on a small patio, make resin keycaps, and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
+  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<p class="k">${p.kind}</p><h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><dl>${Object.entries(p.facts).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
+  if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">Hi, I’m Gloria</h2><p>I started in graphic design and game concept art. I paint, garden on a small patio, make resin keycaps, and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
   return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>LinkedIn is the best place to reach me about product and UX design work.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>`;
 }
 function pick(k, from) {
@@ -78,7 +79,7 @@ function casePage(p) {
   parts.push(['Screens', sec('Screens', p.screens.h, `<div class="shots">${p.screens.items.map(shot).join('')}</div>`)]);
   return `<article>
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
-    <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <dl class="facts">${Object.entries(p.type ? { Project: TYPE[p.type][1], ...p.facts } : p.facts).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${p.links.length ? `<p class="links">${p.links.map(([t, u], j) => `<a class="${j || /Watch/.test(t) ? 'go' : 'btn'}" href="${u}">${t}</a>`).join('')}</p>` : ''}</div>
   <div class="field ${p.hero.cover ? 'cover' : 'shot'}" style="--plate:${p.plate}"><img src="${img(p.hero.cover ? 'cover-' + p.id : p.hero.src)}" alt="${p.hero.alt}"></div></header>
   <div class="glance"><div><h2>The problem</h2><p>${p.glance[0]}</p></div><div><h2>What I did</h2><p>${p.glance[1]}</p></div><div><h2>What changed</h2><p>${p.glance[2]}</p></div></div>
@@ -89,30 +90,32 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX Designer', 'Enterprise and B2B', 'I design enterprise tools, including a fleet platform with real-time tracking and over-the-air vehicle updates. A big part of the job is figuring out what stakeholders need and what’s technically possible.', ['fleet']],
-  ['2021 to now', 'Product UX Designer', 'Open source', 'I designed the first public interface for Receipt Wrangler, then redesigned it for web and mobile as more people started using it. I’m also working on Retrospect, a journal for gaming history.', ['receipt-wrangler', 'retrospect']],
-  ['2019 to 2025', 'Product Designer', 'Fintech and AI tools', 'I worked on a password manager and a tool that helps research teams collect and summarize articles.', ['vaultea', 'ai-documents']],
-  ['2017 to 2019', 'Graphic Designer', 'Agency and freelance', 'Visual identity, information architecture and interaction design for digital products.', []]];
+  ['2022 to now', 'UX Designer', 'Main job, enterprise and B2B', ['fleet']],
+  ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect']],
+  ['2019 to 2025', 'Product Designer', 'Fintech and AI tools', ['ai-documents']],
+  ['2017 to 2019', 'Graphic Designer', 'Agency and freelance', []]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 const aboutPage = () => `<article class="ab">
 <section class="meet" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
     <p>I’m Gloria, a UX/UI and product designer in Michigan.</p>
     <p>I used to do graphic design and game concept art. Now I work on enterprise software and mobile apps, and I still paint.</p>
-    <p>I live with three cats, play games, and grow vegetables on my patio every summer.</p>
+    <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
+    <p>Lately I’ve been designing useful things to 3D print and making a diary game called Pixel Home.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
   <div class="hung">
-    ${hang('p1', 'plum', 'Ink painting of a plum branch in pink blossom', 'My plum painting')}
+    ${hang('p1', 'pixel-home', 'Isometric pixel-art house with a bedroom, study, living room and kitchen', 'Pixel Home, my diary game')}
+    ${hang('p7', 'me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
     ${hang('p2', 'keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
-    ${hang('p3', 'retrospect-cartridge', 'Harvest Moon cartridge in a clear Game Boy Advance', 'Harvest Moon')}
+    ${hang('p3', 'print-phone', '3D model of a phone held on a pole by a folding arm', 'Phone holder')}
     ${hang('p4', 'garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
+    ${hang('p6', 'print-box', '3D model of a photo box with a pink lid and a daisy on the tab', 'Photo box')}
     <figure class="p5"><div class="fr cats"><img src="${img('cat-orange')}" width="465" height="780" alt="Orange tabby lying down"><img src="${img('cat-gray')}" width="629" height="579" alt="Gray tabby rolling on its back"><img src="${img('cat-brown')}" width="394" height="421" alt="Brown tabby with front paws stretched out"></div><figcaption>Rolly, Polly and Olly</figcaption></figure>
-    ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
   </div>
   <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i></div>
 </section>
-<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, d, ps]) => `<li><p class="yr">${y}</p><div><h3>${t}<span>${o}</span></h3><p>${d}</p></div><div class="made">${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
+<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made">${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
 </article>`;
 /* pixel Gloria waves when you arrive, point at her or tap her */

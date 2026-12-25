@@ -1,8 +1,8 @@
 // All case-study content lives here. Edit text in this file; js/site.js lays it out.
 const PROJECTS = [
 {
-  id: 'receipt-wrangler', glance: ['People could not use a powerful receipt tracker without technical know-how: it had no approachable interface.', 'Designed the first public interface as sole designer, then led a full redesign across web and mobile.', 'Shipped publicly as open source, with a mobile Early Access release and a review in Android Authority.'],
-  name: 'Receipt Wrangler', kind: 'Open-source bill splitting', plate: '#6c63ff', focus: '2%',
+  id: 'receipt-wrangler', type: 'open', glance: ['People could not use a powerful receipt tracker without technical know-how: it had no approachable interface.', 'Designed the first public interface as sole designer, then led a full redesign across web and mobile.', 'Shipped publicly as open source, with a mobile Early Access release and a review in Android Authority.'],
+  name: 'Receipt Wrangler', kind: 'Bill splitting app', plate: '#6c63ff', focus: '2%',
   line: 'Open-source, self-hosted receipt tracking built around splitting a bill.',
   facts: { Role: 'Product design, sole designer', Timeline: '2022–2025', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://www.figma.com/proto/Jsjhh0UFxb5xOsjBCLJKiy/V2-Receipt-Wrangler?node-id=204-61670&p=f&viewport=-2186%2C-154%2C0.1&t=PbG0swvT6Oe3UXp7-0&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=43%3A31781&show-proto-sidebar=1'],
@@ -41,7 +41,7 @@ const PROJECTS = [
     { src: 'receipt-add-web', w: 'half', alt: 'Web form for adding a receipt with an image panel on the right', t: 'Add receipt', d: 'Details, image, itemization and categories side by side.' }] }
 },
 {
-  id: 'fleet', glance: ['Dense operational data treated every user the same, so managers of several fleets could not see what needed action.', 'Redesigned filtering, alerts, OTA updates and vehicle detail inside an existing product and design library.', 'Filters that persist, visible OTA states with retry, and separate views for managers, operators and drivers.'],
+  id: 'fleet', type: 'job', glance: ['Dense operational data treated every user the same, so managers of several fleets could not see what needed action.', 'Redesigned filtering, alerts, OTA updates and vehicle detail inside an existing product and design library.', 'Filters that persist, visible OTA states with retry, and separate views for managers, operators and drivers.'],
   name: 'Fleet Management', short: 'Fleet Manager', kind: 'Enterprise fleet operations', plate: '#c0392b', focus: '64%',
   line: 'Real-time fleet operations, made clear for people running several fleets at once.',
   facts: { Role: 'UX/UI design, research', Timeline: '2024', Platform: 'Web and tablet' },
@@ -81,7 +81,7 @@ const PROJECTS = [
     { src: 'fleet-list', w: 'full', alt: 'Vehicle list across fleets with status, alert and OTA tags', t: 'Vehicle list', d: 'Fleet tabs filter the list. Status, alert and OTA tags show what needs action, row by row.' }] }
 },
 {
-  id: 'retrospect', glance: ['Gaming history was scattered across notebooks, spreadsheets, storefronts and memory.', 'Designed discovery, library, journal and profile as one system for web and mobile.', 'Four writing paths, clearer save actions, and a feed people can filter.'],
+  id: 'retrospect', type: 'open', glance: ['Gaming history was scattered across notebooks, spreadsheets, storefronts and memory.', 'Designed discovery, library, journal and profile as one system for web and mobile.', 'Four writing paths, clearer save actions, and a feed people can filter.'],
   name: 'Retrospect.gg', short: 'Retrospect', kind: 'Gaming journal', plate: '#ffd93b', focus: '2%',
   line: 'Turning fragmented gaming history into a connected home for memories.',
   facts: { Role: 'Product design', Timeline: '2025–now', Platform: 'Web and mobile' },
@@ -117,10 +117,10 @@ const PROJECTS = [
     { src: 'retrospect-contents', w: 'full', alt: 'My Contents page grouping journal entries by game', t: 'My contents', d: 'Journals and posts together, grouped by game, with filters for recency, type, genre, platform and more.' }] }
 },
 {
-  id: 'mobicare', glance: ['Cars understand the road and the driver, but not how passengers physically feel.', 'Turned desk research on sensing and wearables into a comfort assistant concept, with flows, alerts and tone.', 'A softer model that observes, asks, then offers, and never claims to diagnose.'],
+  id: 'mobicare', type: 'concept', glance: ['Cars understand the road and the driver, but not how passengers physically feel.', 'Turned desk research on sensing and wearables into a comfort assistant concept, with flows, alerts and tone.', 'A softer model that observes, asks, then offers, and never claims to diagnose.'],
   name: 'MobiCare', kind: 'In-car passenger comfort', plate: '#1f7a74', focus: '50%',
   line: 'A comfort assistant for passengers who feel not quite fine, but not clearly unwell.',
-  facts: { Role: 'Product design, concept', Timeline: '2024', Platform: 'Mobile' },
+  facts: { Role: 'Product design', Timeline: '2024', Platform: 'Mobile' },
   links: [['Open the prototype', 'https://mobi-care.lovable.app/']],
   hero: { cover: true, alt: 'Three MobiCare screens: cabin overview, one passenger’s signals, and recent alerts' },
   background: { h: 'What if the car could notice discomfort sooner?',
@@ -189,7 +189,7 @@ const PROJECTS = [
     { src: 'aidoc-reports', w: 'half', alt: 'Generated Reports screen', t: 'Generated reports', d: 'Turn selected articles and prompts into structured outputs.' }] }
 },
 {
-  id: 'vaultea', glance: ['A secure, self-hosted password manager that everyday people found hard to approach.', 'Designed onboarding, vault, credential entry, generator and dashboard for web and mobile.', 'A visible generator, plain-language warnings with a next step, and permissions shown before sharing.'],
+  id: 'vaultea', type: 'open', glance: ['A secure, self-hosted password manager that everyday people found hard to approach.', 'Designed onboarding, vault, credential entry, generator and dashboard for web and mobile.', 'A visible generator, plain-language warnings with a next step, and permissions shown before sharing.'],
   name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',
   line: 'An open-source, self-hosted password manager with strong security that is simple to use.',
   facts: { Role: 'UX/UI design', Timeline: '2021', Platform: 'Web and mobile' }, links: [],
@@ -252,7 +252,7 @@ const PROJECTS = [
     { src: 'nfc-create', w: 'third', alt: 'Create Tag form with name, destination, folder and password protection', t: 'Create a tag', d: 'Name it, point it somewhere, write it.' }] }
 },
 {
-  id: 'recipeat', glance: ['People buy fresh food with good intentions, then order takeout while it wilts.', 'Ran the desk research, reframed the product, and designed web, mobile and in-kitchen screens.', 'A recipe list became a planning workspace that starts from what is about to expire.'],
+  id: 'recipeat', type: 'concept', glance: ['People buy fresh food with good intentions, then order takeout while it wilts.', 'Ran the desk research, reframed the product, and designed web, mobile and in-kitchen screens.', 'A recipe list became a planning workspace that starts from what is about to expire.'],
   name: 'RecipEat!', kind: 'Recipes and pantry', plate: '#4c7a3f', focus: '82%',
   line: 'Recipes that start with what is already in your fridge.',
   facts: { Role: 'Product design, research', Timeline: '2024', Platform: 'Web and mobile' }, links: [],
@@ -291,7 +291,7 @@ const PROJECTS = [
     { src: 'recipeat-recipes', w: 'full', alt: 'My Recipes page with category filters and recipe cards', t: 'My recipes', d: 'Filter by meal, diet or time, build collections, and import a recipe from a link.' }] }
 },
 {
-  id: 'thumb-coast-customs', glance: ['A trusted local builder had a website that did not show what he could do.', 'Defined the site around craft and trust, then designed and built it.', 'His own photos, his own voice, and a contact page people can find.'],
+  id: 'thumb-coast-customs', type: 'client', glance: ['A trusted local builder had a website that did not show what he could do.', 'Defined the site around craft and trust, then designed and built it.', 'His own photos, his own voice, and a contact page people can find.'],
   name: 'Thumb Coast Customs', kind: 'Website for a craft builder', plate: '#e0900f', focus: '19%',
   line: 'A brand and website built to win new projects for a Southeast Michigan renovation shop.',
   facts: { Role: 'Website design', Timeline: '2025', Platform: 'Web and mobile' },
