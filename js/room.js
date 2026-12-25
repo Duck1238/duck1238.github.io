@@ -101,9 +101,9 @@ function drawFrame(now) {
   for (const d of order([...solids, ...mobs])) {
     if (d.set) {
       const md = d.mode === 'walk' && !d.me && zoom5 > 0 ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 12; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 8; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
-      if (d.hearts > 0) heart(px, py - 34 - (2 - d.hearts) * 8);
+      if (d.hearts > 0) heart(px, py - 20 - (2 - d.hearts) * 8);
     } else {
       const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
