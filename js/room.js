@@ -1,0 +1,221 @@
+/* The room: a small isometric world. Every marked object opens a project. */
+const Room = (() => {
+const R = ROOM, T = 32, $ = s => document.querySelector(s);
+const world = $('#world'), stage = $('#stage'), cv = $('#room'), ctx = cv.getContext('2d'), tag = $('#tag');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(i); i.src = src; });
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+cv.width = R.BW; cv.height = R.BH; ctx.imageSmoothingEnabled = false;
+
+/* a critically damped spring: smooth, never overshoots into jitter */
+const spring = (v, w = 9) => ({ v, t: v, s: 0, w, step(dt) { const a = -2 * this.w * this.s - this.w * this.w * (this.v - this.t); this.s += a * dt; this.v += this.s * dt; return this.v; }, snap(x) { this.v = this.t = x; this.s = 0; } });
+
+let atlas, sky = {}, alpha, night = spring(0, 5), lampOn = true, light;
+const hour = new Date().getHours(), isNight = hour < 6 || hour >= 18, skyKey = hour < 6 || hour >= 20 ? 'night' : hour >= 17 || hour < 8 ? 'dusk' : 'day';
+const P = (x, y, z = 0) => [x - y - R.X0, (x + y) / 2 - z - R.Y0];
+
+/* ---------- objects ---------- */
+const items = R.items.map(i => { const [x0, x1, y0, y1, z0, z1] = i.box; const [px, py] = P(i.ax, i.ay, i.z); return { ...i, box: { x0, x1, y0, y1, z0, z1 }, px: Math.round(px), py: Math.round(py) }; });
+const groups = {}; items.forEach(i => { if (i.go) (groups[i.go] ||= []).push(i); });
+const spot = {}, lift = {};
+for (const [k, g] of Object.entries(groups)) {
+  let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
+  for (const i of g) { const [, , w, h, ox, oy] = i.frames[0]; a = Math.min(a, i.px + ox); b = Math.max(b, i.px + ox + w); t = Math.min(t, i.py + oy); u = Math.max(u, i.py + oy + h); }
+  spot[k] = { x: (a + b) / 2, top: t, y: (t + u) / 2, l: a, r: b, b: u }; lift[k] = spring(0, 22);
+}
+const sil = new Map();
+function silhouette(f) {
+  const k = f.join(); if (sil.has(k)) return sil.get(k);
+  const c = mk(f[2], f[3]), g = c.getContext('2d'); g.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff1b8'; g.fillRect(0, 0, f[2], f[3]); sil.set(k, c); return c;
+}
+
+/* ---------- floor grid and paths ---------- */
+const solid = new Uint8Array(R.RW * R.RD), at = (x, y) => y * R.RW + x, free = (x, y) => x >= 0 && y >= 0 && x < R.RW && y < R.RD && !solid[at(x, y)];
+items.forEach(i => { if (!i.rug) { const [x, y, w, d] = i.tiles; for (let a = 0; a < w; a++) for (let b = 0; b < d; b++) solid[at(x + a, y + b)] = 1; } });
+function path(x, y, tx, ty) {
+  const from = new Map([[at(x, y), -1]]), q = [[x, y]]; let best = [x, y], bd = 1e9;
+  while (q.length) {
+    const [cx, cy] = q.shift(), d = Math.hypot(cx - tx, cy - ty); if (d < bd) { bd = d; best = [cx, cy]; } if (!d) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const nx = cx + dx, ny = cy + dy; if (!free(nx, ny) || from.has(at(nx, ny)) || (dx && dy && (!free(cx + dx, cy) || !free(cx, cy + dy)))) continue; from.set(at(nx, ny), at(cx, cy)); q.push([nx, ny]);
+    }
+  }
+  const out = []; let k = at(...best); while (k >= 0 && from.get(k) !== -1) { out.unshift([(k % R.RW + .5) * T, ((k / R.RW | 0) + .5) * T]); k = from.get(k); } return out;
+}
+
+/* ---------- people and cats ---------- */
+const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
+const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
+const cats = [mob(R.cats.orange, 2, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 5, 4, { name: 'Polly', follow: true }), mob(R.cats.brown, 1, 3, { name: 'Olly' })];
+const mobs = [me, ...cats];
+const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)];
+const send = (m, x, y) => { m.path = path(...tileOf(m), x, y); if (m.path.length) m.mode = 'walk'; };
+const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
+let zoom5 = 0;
+function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0; c.hop = 1; }); }
+function stepMob(m, dt) {
+  m.t += dt; if (m.hop > 0) m.hop = Math.max(0, m.hop - dt * 2.4); if (m.hearts > 0) m.hearts -= dt;
+  const mad = zoom5 > 0 && !m.me;
+  if (m.path.length) {
+    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad ? 190 : m.sp) * dt;
+    if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.mode = m.me ? 'stand' : 'sit'; m.wait = m.me ? 8 + Math.random() * 8 : 2 + Math.random() * 7; if (m.face != null) { m.dir = m.face; m.face = null; } } }
+    else { m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); m.mode = 'walk'; }
+    return;
+  }
+  m.wait -= dt; if (m.wait > 0) return;
+  if (mad) return send(m, ...anywhere());
+  if (m.me) { if (!open) send(m, ...anywhere()); m.wait = 9; return; }
+  if (m.mode === 'sit' && Math.random() < .3) { m.mode = 'sleep'; m.wait = 8 + Math.random() * 10; return; }
+  if (m.follow && Math.random() < .6) { const [x, y] = tileOf(me); return send(m, clamp(x + (Math.random() < .5 ? 1 : -1), 0, R.RW - 1), y); }
+  send(m, ...anywhere()); m.wait = 2;
+}
+
+/* ---------- draw order (same rule as the game) ---------- */
+const cmp = (A, B) => { const e = .01; if (A.x1 <= B.x0 + e) return -1; if (B.x1 <= A.x0 + e) return 1; if (A.y1 <= B.y0 + e) return -1; if (B.y1 <= A.y0 + e) return 1; if (A.z1 <= B.z0 + e) return -1; if (B.z1 <= A.z0 + e) return 1; return A.x0 + A.x1 + A.y0 + A.y1 < B.x0 + B.x1 + B.y0 + B.y1 ? -1 : 1; };
+const sb = b => [b.x0 - b.y1, b.x1 - b.y0, (b.x0 + b.y0) / 2 - b.z1, (b.x1 + b.y1) / 2 - b.z0];
+function order(L) {
+  for (const d of L) { d.sb = sb(d.box); d.beh = []; d.vis = 0; }
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.sb[1] <= b.sb[0] || b.sb[1] <= a.sb[0] || a.sb[3] <= b.sb[2] || b.sb[3] <= a.sb[2]) continue; cmp(a.box, b.box) < 0 ? b.beh.push(a) : a.beh.push(b); }
+  const out = [], go = d => { if (d.vis) return; d.vis = 1; d.beh.forEach(go); out.push(d); }; [...L].sort((a, b) => a.box.x0 + a.box.y0 - b.box.x0 - b.box.y0).forEach(go); return out;
+}
+const rugs = items.filter(i => i.rug), solids = items.filter(i => !i.rug);
+let drawn = [], hot = null, open = null, hotCat = null;
+
+function drawFrame(now) {
+  ctx.drawImage(sky[skyKey], 0, 0);
+  for (const i of rugs) { const [x, y, w, h, ox, oy] = i.frames[0]; ctx.drawImage(atlas, x, y, w, h, i.px + ox, i.py + oy, w, h); }
+  for (const m of mobs) { const r = m.me ? 7 : 6; m.box = { x0: m.x - r, x1: m.x + r, y0: m.y - r, y1: m.y + r, z0: 0, z1: m.me ? 46 : 16 }; }
+  drawn = [];
+  for (const d of order([...solids, ...mobs])) {
+    if (d.set) {
+      const fr = d.set[d.mode + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : zoom5 > 0 ? .07 : .14)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 7; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
+      if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
+      if (d.hearts > 0) heart(px, py - 24 - (2 - d.hearts) * 8);
+    } else {
+      const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
+      if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
+    }
+  }
+  if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  // markers
+  if (!open) for (const k in spot) { if (hot === k) continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
+}
+function halo(f, X, Y) { const s = silhouette(f); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(s, X + a, Y + b); }
+function gem(x, y) { const row = (w, dy, c) => { ctx.fillStyle = c; ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }; row(1, -1, '#3a2230'); row(2, 0, '#3a2230'); row(3, 1, '#3a2230'); row(4, 2, '#3a2230'); row(4, 3, '#3a2230'); row(3, 4, '#3a2230'); row(2, 5, '#3a2230'); row(1, 6, '#3a2230'); row(0, 7, '#3a2230'); row(0, 0, '#fff1b8'); row(1, 1, '#ffe08a'); row(2, 2, '#f7c14a'); row(2, 3, '#f7c14a'); row(1, 4, '#e89a3c'); row(0, 5, '#e89a3c'); }
+function heart(x, y) { x = Math.round(x) - 3; y = Math.round(y); ctx.fillStyle = '#e8607a'; for (const [a, b, w] of [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]]) ctx.fillRect(x + a, y + b, w, 1); }
+
+function makeLight() {
+  light = mk(R.BW, R.BH); const mask = mk(R.BW, R.BH), g = light.getContext('2d'), mg = mask.getContext('2d'); g.drawImage(sky[skyKey], 0, 0); items.forEach(i => { const f = i.frames[0]; g.drawImage(atlas, f[0], f[1], f[2], f[3], i.px + f[4], i.py + f[5], f[2], f[3]); });
+  mg.drawImage(light, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#aaa6d6'; g.fillRect(0, 0, R.BW, R.BH); g.globalCompositeOperation = 'lighter';
+  const glow = (x, y, r, c, sq = .62) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+  const lamp = items.find(i => i.lamp), s = spot;
+  if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
+  glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['ai-documents'].x + 20, s['ai-documents'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
+  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s.mobicare.x + 10, s.mobicare.y + 10, 46, 'rgba(120,255,210,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(176, 84, 58, 'rgba(255,120,190,.6)', 1); glow(388, 92, 80, 'rgba(255,220,150,.45)', .5);
+  // keep the light inside the room
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
+}
+
+/* ---------- camera ---------- */
+let W = 1, H = 1, base = 2, drag = null, panLimit = 0, visible = true;
+const cam = { x: spring(0, 7), y: spring(0, 7), z: spring(1, 7) };
+const phone = () => W < 760;
+function home() { cam.x.t = home.x; cam.y.t = home.y; cam.z.t = 1; }
+function layout(first) {
+  W = world.clientWidth; H = world.clientHeight; const top = phone() ? 0 : 0;
+  const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight; world.style.setProperty('--dk', H - lo + 'px');
+  base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.4 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (H - 104) / R.BH), 1, 3.5); base = Math.round(base * 20) / 20;
+  cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
+  home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : -18; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
+  if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
+}
+function focusOn(k) {
+  const s = spot[k], z = phone() ? 1.5 : clamp(1.75 - (s.r - s.l) / 420, 1.3, 1.6), ox = (s.x - R.BW / 2) * base * z, oy = (s.y - R.BH / 2) * base * z;
+  cam.z.t = z; cam.x.t = (phone() ? 0 : -Math.min(230, W * .17)) - ox; cam.y.t = (phone() ? $('#card').offsetTop / 2 - H / 2 : -10) - oy;
+}
+const toRoom = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * R.BW, (e.clientY - b.top) / b.height * R.BH]; };
+function pick(x, y, near) {
+  // the marker itself is a target too
+  if (!open) for (const k in spot) if (Math.abs(x - spot[k].x) <= 9 && Math.abs(y - spot[k].top + 10) <= 10) return { i: groups[k][0] };
+  for (let i = drawn.length - 1; i >= 0; i--) { const d = drawn[i], px = x - d.X | 0, py = y - d.Y | 0; if (px < 0 || py < 0 || px >= d.f[2] || py >= d.f[3]) continue; if (alpha[((d.f[1] + py) * atlas.width + d.f[0] + px)] > 40) return d; }
+  if (near) { let best = null, bd = 18; for (const k in spot) { const s = spot[k], d = Math.hypot(Math.max(s.l - x, 0, x - s.r), Math.max(s.top - y, 0, y - s.b)); if (d < bd) { bd = d; best = k; } } if (best) return { i: groups[best][0] }; }
+  return null;
+}
+function placeTag() {
+  const k = hot; if (!k || open) { tag.classList.remove('on'); return; }
+  const s = spot[k], b = cv.getBoundingClientRect(), w = world.getBoundingClientRect(), x = b.left - w.left + s.x / R.BW * b.width, y = b.top - w.top + (s.top - 6) / R.BH * b.height;
+  tag.style.transform = `translate(${clamp(x, 110, W - 110)}px,${Math.max(y, 60)}px) translate(-50%,-100%)`; tag.classList.add('on');
+}
+function setHot(k) { if (hot === k) return; if (hot && lift[hot]) lift[hot].t = 0; hot = k; if (k) { lift[k].t = 4; tag.innerHTML = Room.label(k); } Room.onHot?.(k); }
+
+/* ---------- frame ---------- */
+let last = 0, sleepAt = 0;
+function tick(now) {
+  requestAnimationFrame(tick); if (!visible || !atlas) { last = now; return; }
+  let dt = Math.min(.05, (now - last) / 1000); last = now; if (dt <= 0) return;
+  for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
+  if (zoom5 > 0) zoom5 -= dt;
+  if (!calm.matches) mobs.forEach(m => stepMob(m, dt)); else mobs.forEach(m => { if (m.path.length) { [m.x, m.y] = m.path.pop(); m.path = []; m.mode = m.me ? 'stand' : 'sit'; } });
+  drawFrame(calm.matches ? 0 : now); petals(dt, now);
+  stage.style.transform = `translate(-50%,-50%) translate3d(${cam.x.v.toFixed(2)}px,${cam.y.v.toFixed(2)}px,0) scale(${cam.z.v.toFixed(4)})`; placeTag();
+}
+
+/* ---------- petals and stars ---------- */
+const air = $('#air'), ag = air.getContext('2d'), wind = { x: -999, y: 0, vx: 0, vy: 0 }; let ps = [];
+const SH = [[[0, 0, 2], [0, 1, 3], [1, 2, 2]], [[1, 0, 2], [0, 1, 3], [0, 2, 2]], [[0, 0, 3], [0, 1, 3]], [[1, 0, 1], [0, 1, 3], [1, 2, 1]]];
+function newPetal(any) { return { x: Math.random() * W * 1.1, y: any ? Math.random() * H : -14, vx: 0, vy: 0, t: Math.random() * 9, s: 2 + (Math.random() * 2 | 0), g: 17 + Math.random() * 16, c: ['#f6c6cc', '#f3a9b6', '#fbe0e0'][Math.random() * 3 | 0] }; }
+function petals(dt) {
+  if (air.width !== W || air.height !== H) { air.width = W; air.height = H; } ag.clearRect(0, 0, W, H); if (calm.matches) return;
+  if (ps.length < (phone() ? 10 : 22)) ps.push(newPetal(ps.length < 14)); wind.vx *= .92; wind.vy *= .92;
+  for (const p of ps) {
+    p.t += dt; const dx = p.x - wind.x, dy = p.y - wind.y, d = Math.hypot(dx, dy); if (d < 130) { const f = (1 - d / 130) * 9 * dt; p.vx += wind.vx * f; p.vy += wind.vy * f; }
+    p.vx += (Math.sin(p.t * 1.3) * 16 - 12 - p.vx) * dt * 1.4; p.vy += (p.g - p.vy) * dt * 1.4; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > H + 14 || p.x < -30 || p.x > W + 60) Object.assign(p, newPetal());
+    ag.fillStyle = p.c; for (const [a, b, w] of SH[Math.floor(p.t * 3) % 4]) ag.fillRect(Math.round(p.x) + a * p.s, Math.round(p.y) + b * p.s, w * p.s, p.s);
+  }
+}
+
+/* ---------- input ---------- */
+world.addEventListener('pointermove', e => {
+  const b = world.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (wind.x > -900) { wind.vx = clamp((x - wind.x) * 22, -900, 900); wind.vy = clamp((y - wind.y) * 22, -900, 900); } wind.x = x; wind.y = y;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) > 7) { drag.on = true; } if (drag.on && !open) { cam.x.t = clamp(drag.cx + dx, home.x - panLimit - 80, home.x + panLimit + 80); if (!phone()) cam.y.t = clamp(drag.cy + dy, home.y - 90, home.y + 90); cam.x.v += (cam.x.t - cam.x.v) * .5; } return; }
+  if (e.pointerType === 'touch' || !alpha || e.target !== cv) { if (e.target !== cv && e.pointerType === 'mouse' && !e.target.closest?.('[data-slot]')) setHot(null); return; }
+  const d = pick(...toRoom(e)); hotCat = d?.m && !d.m.me ? d.m : null; setHot(open ? null : d?.i?.go || null); cv.style.cursor = d?.i?.go || hotCat || d?.i?.lamp ? 'var(--cur)' : open ? 'default' : 'grab';
+});
+world.addEventListener('pointerleave', () => { setHot(null); hotCat = null; wind.x = -999; });
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x.t, cy: cam.y.t, on: false }; });
+addEventListener('pointerup', () => { setTimeout(() => drag = null); });
+addEventListener('pointercancel', () => drag = null);
+cv.addEventListener('click', e => {
+  if (drag?.on) return; const p = toRoom(e), d = pick(...p, e.pointerType === 'touch');
+  if (d?.m && !d.m.me) { d.m.hop = 1; d.m.hearts = 2; if (d.m.mode === 'sleep') d.m.mode = 'sit'; d.m.pets = (d.m.pets || 0) + 1; if (d.m.pets % 3 === 0) zoomies(); return; }
+  if (d?.m?.me) { me.path = []; me.mode = 'wave'; me.dir = 0; me.wait = 2.4; setTimeout(() => { if (me.mode === 'wave') me.mode = 'stand'; }, 1700); return; }
+  if (d?.i?.lamp) return api.lights();
+  if (d?.i?.go) return Room.onPick?.(d.i.go);
+  if (open) return Room.onPick?.(null);
+  const sx = p[0] + R.X0, sy = p[1] + R.Y0, x = (sy * 2 + sx) / 2 / T | 0, y = (sy * 2 - sx) / 2 / T | 0; if (x >= 0 && y >= 0 && x < R.RW && y < R.RD) send(me, x, y);
+});
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(world);
+addEventListener('resize', () => layout());
+
+const api = {
+  spot, zoomies, cats,
+  open(k) {
+    open = k; setHot(null); if (!k) return home();
+    focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
+    for (let a = x - 1; a <= x + w; a++) for (let b = y - 1; b <= y + d; b++) if (free(a, b)) { const q = Math.hypot(a - x - w / 2 + .5 - .4, b - y - d / 2 + .5 - .4) - (a >= x + w || b >= y + d ? .6 : 0); if (q < bd) { bd = q; best = [a, b]; } }
+    if (best) { me.face = best[0] >= x + w ? 1 : best[1] >= y + d ? 2 : best[0] < x ? 3 : 0; send(me, ...best); if (!me.path.length) me.dir = me.face; }
+  },
+  hot: k => setHot(k && !open ? k : null),
+  lights(on) { const n = on ?? night.t < .5; night.t = n ? 1 : 0; world.classList.toggle('night', n); Room.onLight?.(n); },
+  thumb(k, c) { const s = spot[k], w = s.r - s.l, h = s.b - s.top, z = Math.min(1, c.width / w, c.height / h), g = c.getContext('2d'); g.imageSmoothingEnabled = z < 1; g.setTransform(z, 0, 0, z, (c.width - w * z) / 2 - s.l * z, (c.height - h * z) / 2 - s.top * z); for (const i of order([...groups[k]])) { const f = i.frames[0]; g.drawImage(atlas, f[0], f[1], f[2], f[3], i.px + f[4], i.py + f[5], f[2], f[3]); } },
+  sprite: (g, f) => g.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]),
+  layout, home
+};
+api.ready = Promise.all([load('img/room-atlas.png'), load(`img/room-${skyKey}.png`)]).then(([a, b]) => {
+  atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }
+  makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } if (hour === 5) zoomies(12); requestAnimationFrame(tick); world.classList.add('ready');
+});
+return api;
+})();

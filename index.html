@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gloria Goh, UX/UI and product designer</title>
+<meta name="description" content="Portfolio of Gloria Goh, a UX/UI and product designer in Michigan. Click around her pixel-art room to see the projects.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="fonts/Galmuri11-Bold-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gloria Goh, UX/UI and product designer">
+<meta property="og:description" content="Portfolio of Gloria Goh, a UX/UI and product designer in Michigan. Click around her pixel-art room to see the projects.">
+<meta property="og:url" content="https://gloriagoh.com/">
+<meta property="og:image" content="https://gloriagoh.com/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gloriagoh.com/">
+<link rel="stylesheet" href="css/site.css?v=9">
+</head>
+<body>
+<a class="skip" href="#work" id="skip">Skip to content</a>
+<header class="bar">
+  <a class="id" href="#work">
+    <svg viewBox="0 0 9 9" width="36" height="36" aria-hidden="true" shape-rendering="crispEdges"><path fill="var(--seal)" d="M0 0h9v9H0z"/><path fill="#fff" d="M3 2h4v1H3zM2 3h1v3H2zM4 4h3v1H4zM6 5h1v1H6zM3 6h3v1H3z"/></svg>
+    <span>Gloria Goh</span>
+  </a>
+  <nav aria-label="Main"><a href="#work" data-nav="work">Work</a><a href="#about" data-nav="about">About</a><a href="https://www.linkedin.com/in/ggbaesy/">LinkedIn</a></nav>
+</header>
+
+<main id="main" tabindex="-1">
+<div id="home">
+  <section class="world" id="world" aria-labelledby="hello">
+    <div class="stage" id="stage"><canvas id="room" role="img" aria-label="Pixel-art room with a dinosaur eating a receipt, a delivery van, a TV, a desk, a tea safe, a fridge, a workbench, a car seat and three cats. The same projects are in the list below."></canvas></div>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <div class="win intro" id="intro">
+      <h1 id="hello">Hi, I’m Gloria.<br>Welcome to my room.</h1>
+      <p>I’m a UX/UI designer focused on product. The dinosaur, the van and the fridge are all projects I’ve worked on. The cats are just cats.</p>
+    </div>
+    <div class="tools"><button type="button" class="tool" id="lights" aria-pressed="true"><i aria-hidden="true"></i><span>Lights</span></button></div>
+    <div class="tag" id="tag" aria-hidden="true"></div>
+    <nav class="dock" id="dock" aria-label="Projects"></nav>
+    <aside class="win card" id="card" aria-label="Selected project" hidden></aside>
+  </section>
+
+  <section class="band">
+    <h2>What people said, and what I changed</h2>
+    <div class="ledger" id="ledger"></div>
+  </section>
+
+  <section class="close">
+    <div>
+      <h2>Say hi</h2>
+      <p>I came to product design from graphic design and game concept art. LinkedIn is the easiest way to reach me.</p>
+      <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#about">More about me</a></p>
+    </div>
+    <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
+  </section>
+</div>
+<div id="page" hidden></div>
+</main>
+
+<footer class="foot">
+  <p>Gloria Goh, UX/UI and product designer, Michigan</p>
+  <nav aria-label="Footer"><a href="#work">Work</a><a href="#about">About</a><a href="https://www.linkedin.com/in/ggbaesy/">LinkedIn</a></nav>
+  <span class="nap" aria-hidden="true"><i class="cs" data-cat="0"></i><i class="cs" data-cat="1"></i><i class="cs" data-cat="2"></i></span>
+</footer>
+
+<canvas id="wipe" aria-hidden="true"></canvas>
+<dialog id="zoom" aria-label="Enlarged screen"><form method="dialog"><button>Close</button></form><img alt=""></dialog>
+
+<script src="js/projects.js?v=9"></script>
+<script src="js/room-data.js?v=9"></script>
+<script src="js/room.js?v=9"></script>
+<script src="js/site.js?v=9"></script>
+</body>
+</html>
