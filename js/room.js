@@ -85,6 +85,27 @@ function stepMob(m, dt) {
   send(m, ...anywhere()); m.wait = 2;
 }
 
+/* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
+const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
+const asked = new URLSearchParams(location.search).get('season'), season = SEASONS.includes(asked) ? asked : SEASONS[Math.floor(month % 12 / 3)];
+const YW = 1040, YH = 600, YX = 226, YY = 38, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
+const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], summer: [[45, 108], [25, 59]], fall: [[45, 108], [38, 31]] }[season];
+yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
+const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
+function drawYard() {
+  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, key = n.toFixed(2) + near; if (key === yardAt || !land.ground) return; yardAt = key;
+  const spots = near ? [[7.4, 11.4], [12.2, 6.5]] : [[1, 10.7], [5.2, 10]];
+  yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
+  spots.forEach((q, i) => { const [x, y] = onLawn(...q), im = i ? land.thing : land.tree; if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
+  if (n > .01) for (const g of [yg, fg]) {
+    g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
+    // warm light from the open side of the room
+    for (const [x, y] of [[2.5, 8.6], [6, 8.8], [10.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
+    g.globalCompositeOperation = 'source-over';
+  }
+}
+
 /* ---------- draw order (same rule as the game) ---------- */
 const cmp = (A, B) => { const e = .01; if (A.x1 <= B.x0 + e) return -1; if (B.x1 <= A.x0 + e) return 1; if (A.y1 <= B.y0 + e) return -1; if (B.y1 <= A.y0 + e) return 1; if (A.z1 <= B.z0 + e) return -1; if (B.z1 <= A.z0 + e) return 1; return A.x0 + A.x1 + A.y0 + A.y1 < B.x0 + B.x1 + B.y0 + B.y1 ? -1 : 1; };
 const sb = b => [b.x0 - b.y1, b.x1 - b.y0, (b.x0 + b.y0) / 2 - b.z1, (b.x1 + b.y1) / 2 - b.z0];
@@ -97,7 +118,7 @@ const rugs = items.filter(i => i.rug), solids = items.filter(i => !i.rug);
 let drawn = [], hot = null, open = null, hotCat = null;
 
 function drawFrame(now) {
-  ctx.drawImage(sky[skyKey], 0, 0);
+  ctx.drawImage(sky[skyKey], 0, 0); if (land.cap) ctx.drawImage(land.cap, 0, 0);
   for (const i of rugs) { const [x, y, w, h, ox, oy] = i.frames[0]; ctx.drawImage(atlas, x, y, w, h, i.px + ox, i.py + oy, w, h); }
   for (const m of mobs) { const r = m.me ? 7 : 8; m.box = { x0: m.x - r, x1: m.x + r, y0: m.y - r, y1: m.y + r, z0: 0, z1: m.me ? 46 : 26 }; }
   drawn = [];
@@ -121,7 +142,7 @@ function gem(x, y) { const row = (w, dy, c) => { ctx.fillStyle = c; ctx.fillRect
 function heart(x, y) { x = Math.round(x) - 3; y = Math.round(y); ctx.fillStyle = '#e8607a'; for (const [a, b, w] of [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]]) ctx.fillRect(x + a, y + b, w, 1); }
 
 function makeLight() {
-  light = mk(R.BW, R.BH); const mask = mk(R.BW, R.BH), g = light.getContext('2d'), mg = mask.getContext('2d'); g.drawImage(sky[skyKey], 0, 0); items.forEach(i => { const f = i.frames[0]; g.drawImage(atlas, f[0], f[1], f[2], f[3], i.px + f[4], i.py + f[5], f[2], f[3]); });
+  light = mk(R.BW, R.BH); const mask = mk(R.BW, R.BH), g = light.getContext('2d'), mg = mask.getContext('2d'); g.drawImage(sky[skyKey], 0, 0); if (land.cap) g.drawImage(land.cap, 0, 0); items.forEach(i => { const f = i.frames[0]; g.drawImage(atlas, f[0], f[1], f[2], f[3], i.px + f[4], i.py + f[5], f[2], f[3]); });
   mg.drawImage(light, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#aaa6d6'; g.fillRect(0, 0, R.BW, R.BH); g.globalCompositeOperation = 'lighter';
   const glow = (x, y, r, c, sq = .62) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
   const lamp = items.find(i => i.lamp), s = spot;
@@ -142,6 +163,7 @@ function layout(first) {
   const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight; world.style.setProperty('--dk', H - lo + 'px');
   base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.4 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
   cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
+  for (const c of [yard, front]) { c.style.width = YW * base + 'px'; c.style.height = YH * base + 'px'; c.style.left = -YX * base + 'px'; c.style.top = -YY * base + 'px'; }
   home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
   if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
 }
@@ -172,21 +194,34 @@ function tick(now) {
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
   if (zoom5 > 0) zoom5 -= dt;
   if (!calm.matches) mobs.forEach(m => stepMob(m, dt)); else mobs.forEach(m => { if (m.path.length) { [m.x, m.y] = m.path.pop(); m.path = []; m.mode = m.me ? 'stand' : 'sit'; } });
-  drawFrame(calm.matches ? 0 : now); petals(dt, now);
+  drawFrame(calm.matches ? 0 : now); drawYard(); petals(dt, now);
   stage.style.transform = `translate(-50%,-50%) translate3d(${cam.x.v.toFixed(2)}px,${cam.y.v.toFixed(2)}px,0) scale(${cam.z.v.toFixed(4)})`; placeTag();
 }
 
-/* ---------- petals and stars ---------- */
+/* ---------- in the air: snow, cherry petals, a little fluff or fireflies, leaves. None of it falls inside the room ---------- */
 const air = $('#air'), ag = air.getContext('2d'), wind = { x: -999, y: 0, vx: 0, vy: 0 }; let ps = [];
-const SH = [[[0, 0, 2], [0, 1, 3], [1, 2, 2]], [[1, 0, 2], [0, 1, 3], [0, 2, 2]], [[0, 0, 3], [0, 1, 3]], [[1, 0, 1], [0, 1, 3], [1, 2, 1]]];
-function newPetal(any) { return { x: Math.random() * W * 1.1, y: any ? Math.random() * H : -14, vx: 0, vy: 0, t: Math.random() * 9, s: 2 + (Math.random() * 2 | 0), g: 17 + Math.random() * 16, c: ['#f6c6cc', '#f3a9b6', '#fbe0e0'][Math.random() * 3 | 0] }; }
+const PETAL = [[[0, 0, 2], [0, 1, 3], [1, 2, 2]], [[1, 0, 2], [0, 1, 3], [0, 2, 2]], [[0, 0, 3], [0, 1, 3]], [[1, 0, 1], [0, 1, 3], [1, 2, 1]]];
+const LEAVES = [[[2, 0, 1], [1, 1, 3], [0, 2, 5], [1, 3, 3], [2, 4, 1]], [[1, 0, 3], [0, 1, 5], [1, 2, 3], [3, 3, 1]], [[0, 1, 5], [1, 2, 3]], [[1, 0, 1], [0, 1, 3], [0, 2, 5], [2, 3, 2]]];
+const FLAKE = [[[1, 0, 1], [0, 1, 3], [1, 2, 1]]], DOT = [[[0, 0, 1]]];
+const AIR = {
+  winter: { n: 190, few: 96, sway: 11, drift: -7, v: [22, 34], c: ['#ffffff', '#ffffff', '#eaf1ff'], make: () => Math.random() < .36 ? [FLAKE, 2] : [DOT, 2 + (Math.random() * 3 | 0)] },
+  spring: { n: 46, few: 24, sway: 16, drift: -12, v: [17, 16], c: ['#f6b3c2', '#f3a0b2', '#f9c9d4', '#ec8ea6'], make: () => [PETAL, 2 + (Math.random() * 2 | 0)] },
+  summer: { n: 12, few: 7, sway: 20, drift: -8, v: [5, 6], c: ['#ffffff', '#fdf6d8'], make: () => [FLAKE, 2] },
+  fall: { n: 38, few: 22, sway: 30, drift: -16, v: [24, 20], c: ['#c0602c', '#d97a34', '#ec9a45', '#c44f3c', '#eac052', '#a83a34'], make: () => [LEAVES, 2 + (Math.random() * 1.5 | 0)] }
+}[season];
+function newBit(any) { const [f, k] = AIR.make(); return { f, s: k, x: Math.random() * W * 1.1, y: any ? Math.random() * H : -14, vx: 0, vy: 0, t: Math.random() * 9, g: AIR.v[0] + Math.random() * AIR.v[1], c: AIR.c[Math.random() * AIR.c.length | 0] }; }
+/* the room's outline on screen: things pass behind the house, not through it */
+function indoors(x, y, b) { const u = (x - b.x) / b.k, v = (y - b.y) / b.k; if (u < 3 || u > R.BW - 3) return false; const a = u + R.X0, top = Math.abs(a) / 2 - R.Y0 - 114, low = a < (R.RW - R.RD) * T ? R.RD * T + a / 2 : R.RW * T - a / 2; return v > top && v < low - R.Y0 + 14; }
 function petals(dt) {
   if (air.width !== W || air.height !== H) { air.width = W; air.height = H; } ag.clearRect(0, 0, W, H); if (calm.matches) return;
-  if (ps.length < (phone() ? 10 : 22)) ps.push(newPetal(ps.length < 14)); wind.vx *= .92; wind.vy *= .92;
+  const n = phone() ? AIR.few : AIR.n; while (ps.length < n) ps.push(newBit(true)); if (ps.length > n) ps.length = n; wind.vx *= .92; wind.vy *= .92;
+  const k = base * cam.z.v, b = { k, x: W / 2 + cam.x.v - R.BW * k / 2, y: H / 2 + cam.y.v - R.BH * k / 2 }, glow = season === 'summer' && night.v > .5;
   for (const p of ps) {
     p.t += dt; const dx = p.x - wind.x, dy = p.y - wind.y, d = Math.hypot(dx, dy); if (d < 130) { const f = (1 - d / 130) * 9 * dt; p.vx += wind.vx * f; p.vy += wind.vy * f; }
-    p.vx += (Math.sin(p.t * 1.3) * 16 - 12 - p.vx) * dt * 1.4; p.vy += (p.g - p.vy) * dt * 1.4; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > H + 14 || p.x < -30 || p.x > W + 60) Object.assign(p, newPetal());
-    ag.fillStyle = p.c; for (const [a, b, w] of SH[Math.floor(p.t * 3) % 4]) ag.fillRect(Math.round(p.x) + a * p.s, Math.round(p.y) + b * p.s, w * p.s, p.s);
+    p.vx += (Math.sin(p.t * 1.3) * AIR.sway + AIR.drift - p.vx) * dt * 1.4; p.vy += (p.g * (glow ? Math.sin(p.t * .7) : 1) - p.vy) * dt * 1.4; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > H + 14 || p.y < -30 || p.x < -30 || p.x > W + 60) Object.assign(p, newBit());
+    if (indoors(p.x, p.y, b)) continue;
+    if (glow) { const q = Math.max(0, Math.sin(p.t * 1.9)); ag.fillStyle = `rgba(255,232,120,${(q * .28).toFixed(2)})`; ag.fillRect(Math.round(p.x) - 4, Math.round(p.y) - 4, 11, 11); ag.fillStyle = `rgba(255,246,180,${q.toFixed(2)})`; ag.fillRect(Math.round(p.x), Math.round(p.y), 3, 3); continue; }
+    ag.fillStyle = p.c; for (const [a, c, w] of p.f[Math.floor(p.t * 3) % p.f.length]) ag.fillRect(Math.round(p.x) + a * p.s, Math.round(p.y) + c * p.s, w * p.s, p.s);
   }
 }
 
@@ -227,7 +262,9 @@ const api = {
   sprite: (g, f) => g.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]),
   layout, home
 };
-api.ready = Promise.all([load('img/room-atlas.png'), load(`img/room-${skyKey}.png`)]).then(([a, b]) => {
+const yardArt = ['', '-tree', '-thing', ...(season === 'winter' ? ['-cap'] : [])].map(k => load(`img/yard-${season}${k}.webp`));
+api.ready = Promise.all([load('img/room-atlas.png'), load(`img/room-${skyKey}.png`), ...yardArt]).then(([a, b, ground, tree, thing, cap]) => {
+  const ok = i => i?.naturalWidth ? i : null; Object.assign(land, { ground: ok(ground), tree: ok(tree), thing: ok(thing), cap: ok(cap) });
   atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }
   makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } requestAnimationFrame(tick); world.classList.add('ready');
 });
