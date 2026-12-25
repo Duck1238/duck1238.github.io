@@ -6,9 +6,9 @@ const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ?
 const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'] };
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, phone: { name: 'Say hello', kind: 'Message me on LinkedIn' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
-const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: (p.type ? TYPE[p.type][0] + ': ' : '') + p.kind.replace(/^[A-Z](?=[a-z])/, c => p.type ? c.toLowerCase() : c), type: p.type && TYPE[p.type][0] } : EXTRA[k]; };
+const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
-dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span>${what(k).type ? `<em>${what(k).type}</em>` : ''}</button>`).join('');
+dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
 let openKey = null, opener = null;
 function cardHTML(k) {
   const p = byId(k), x = `<button type="button" class="x" aria-label="Close">x</button>`;
@@ -99,10 +99,10 @@ const aboutPage = () => `<article class="ab">
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
   <div class="hung">
-    ${hang('p1', 'pixel-diary', 'Isometric pixel-art house with a bedroom, study, living room and kitchen', 'Pixel Diary, a game I’m making')}
+    ${hang('p1', 'pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
     ${hang('p7', 'me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
     ${hang('p2', 'keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
-    ${hang('p3', '3d-models', 'Three 3D renders: a phone holder clamped to a pole, a photo box with a pink lid, and the same box opened to show its dividers', '3D modeling/printing')}
+    ${hang('p3', '3d-models', 'Three 3D models: a phone holder clamped to a pole, a photo box with a pink lid, and four stacked Polaroid boxes locked together with a flower key', '3D modeling/printing')}
     ${hang('p4', 'garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
     ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
     <figure class="p5"><div class="fr cats"><img src="${img('cat-orange')}" width="465" height="780" alt="Orange tabby lying down"><img src="${img('cat-gray')}" width="629" height="579" alt="Gray tabby rolling on its back"><img src="${img('cat-brown')}" width="394" height="421" alt="Brown tabby with front paws stretched out"></div><figcaption>Rolly, Polly and Olly</figcaption></figure>
@@ -122,20 +122,25 @@ function waver(b) {
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { hi(2600); o.disconnect(); } }, { threshold: .6 }).observe(b);
 }
 Room.ready.then(() => waver($('.close .ava')));
+/* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
+const blink = t => (t / 170 | 0) % 20 === 0 ? 7 : 6;
+const ACT = { sleep: t => 8 + (t / 900 & 1), stretch: t => 10 + (t / 700 & 1), roll: t => t % 2800 < 1900 ? 12 + (t / 260 & 1) : 12, wave: t => t % 3000 < 1700 ? 14 + (t / 230 & 1) : blink(t) };
+const HABIT = [{ acts: ['stretch', 'sleep'], pace: 40, rest: 6 }, { acts: ['roll'], pace: 32, rest: 9 }, { acts: ['wave'], pace: 190, rest: 3.4, runs: 1 }];
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
     waver(m.querySelector('.ava')); const G = m.querySelector('.ground'); let last = performance.now();
-    const cats = [...G.children].map((el, i) => ({ el, i, x: [.08, .46, .8][i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: 1 + i * 1.7, nap: i === 0, t: 0, run: 0, hop: 0 }));
+    const cats = [...G.children].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.28, .52, .78] : [.06, .46, .86])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 2.6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
+    cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
     cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
     const tick = t => {
       if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), W = G.clientWidth - 66; last = t;
       for (const c of cats) {
         c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; f = c.nap ? 8 + (t / 900 & 1) : (t / 170 | 0) % 20 === 0 ? 7 : 6; if (c.rest <= 0) { c.to = Math.random() * W; c.run = c.run || Math.random() < .2; } }
-        else { const d = c.to - c.x, v = c.run ? 210 : 46; c.dir = Math.sign(d) || 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = 3 + Math.random() * 7; c.nap = Math.random() < .4; c.run = 0; } else c.x += c.dir * v * dt; f = c.run ? 4 + (c.t * 13 | 0) % 2 : (c.t * 8 | 0) % 4; }
+        if (c.rest > 0 || still.matches) { c.rest -= dt; f = ACT[c.act](t); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > 74)) break; } c.run = c.run || c.h.runs || 0; } }
+        else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; f = c.run ? 4 + (c.t * 13 | 0) % 2 : (c.t * 8 | 0) % 4; }
         c.x = clamp(c.x, 0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
       }
     };
@@ -154,7 +159,8 @@ function pixelate(im) {
 const home = $('#home'), page = $('#page');
 let now = null, homeY = 0, bar = null, walk = 0;
 const face = (el, row, f, k = 1) => el.style.backgroundPosition = `${-f * 66 * k}px ${-row * 48 * k}px`;
-$$('.nap .cs').forEach((c, i) => { let f = 8; face(c, i, f); setInterval(() => { f = f === 8 ? 9 : 8; if (!still.matches) face(c, i, f); }, 900 + i * 170); });
+const naps = $$('.nap .cs'), idle = () => naps.forEach((c, i) => face(c, i, ACT[['sleep', 'roll', 'wave'][i]](still.matches ? 0 : performance.now())));
+idle(); setInterval(() => { if (!still.matches && !document.hidden) idle(); }, 115);
 function setBar() {
   const j = page.querySelector('.jump'); if (!j) { bar = null; return; }
   const c = j.querySelector('.cs'); bar = { j, c, row: +c.dataset.row, track: j.querySelector('.track'), ind: j.querySelector('.jl i'), btns: [...j.querySelectorAll('button')], x: 0, dir: 1, t: 0, rest: 1, act: -1 };
