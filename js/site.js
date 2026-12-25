@@ -122,9 +122,16 @@ function waver(b) {
 }
 Room.ready.then(() => waver($('.close .ava')));
 /* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
-const blink = t => (t / 170 | 0) % 20 === 0 ? 7 : 6;
-const ACT = { sleep: t => 8 + (t / 900 & 1), stretch: t => 10 + (t / 700 & 1), roll: t => t % 6400 < 1900 ? 12 + (t / 460 & 1) : 12, wave: t => t % 7000 < 1700 ? 14 + (t / 420 & 1) : blink(t) };
-const HABIT = [{ acts: ['stretch', 'sleep'], pace: 40, rest: 6 }, { acts: ['roll'], pace: 32, rest: 9 }, { acts: ['wave', 'sleep'], pace: 36, rest: 8 }];
+/* frames in img/cats.png: walk 0-7, run 8-13, sit 14-19 with a slow tail, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40 */
+const walkF = s => (s | 0) % 8, runF = s => 8 + (s | 0) % 6;
+const ACT = {
+  sit: t => t % 4700 > 4540 ? 20 : 14 + (t / 300 | 0) % 6,
+  sleep: t => 21 + (t / 1300 & 1),
+  stretch: t => { t %= 7600; return t < 170 ? 23 : t < 340 ? 24 : t < 3400 ? 25 + (t / 360 | 0) % 4 : t < 3570 ? 24 : t < 3740 ? 23 : ACT.sit(t); },
+  roll: t => 29 + (t / 280 | 0) % 6,
+  wave: t => { t %= 7000; return t < 140 ? 35 : t < 280 ? 36 : t < 2300 ? 37 + (t / 210 | 0) % 4 : t < 2440 ? 36 : t < 2580 ? 35 : ACT.sit(t); }
+};
+const HABIT = [{ acts: ['stretch', 'sleep', 'sit'], pace: 40, rest: 7 }, { acts: ['roll', 'sit'], pace: 38, rest: 8 }, { acts: ['wave', 'sit', 'sleep'], pace: 34, rest: 8 }];
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
@@ -138,8 +145,8 @@ function meet() {
       if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), cw = G.children[0].offsetWidth, W = G.clientWidth - cw; last = t;
       for (const c of cats) {
         c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; f = ACT[c.act](t); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
-        else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; f = c.run ? 4 + (c.t * 13 | 0) % 2 : (c.t * 8 | 0) % 4; }
+        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
+        else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; c.t0 = null; f = c.run ? runF(c.t * 14) : walkF(c.t * 8); }
         c.x = clamp(c.x, 0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
       }
     };
@@ -170,9 +177,9 @@ function runBar(t) {
   if (!bar) { walk = 0; return; } walk = requestAnimationFrame(runBar); const dt = Math.min(.05, (t - bl) / 1000); bl = t;
   let a = 0; bar.secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 220) a = i; });
   if (a !== bar.act) { bar.act = a; bar.btns.forEach((b, i) => i === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); const b = bar.btns[a]; bar.ind.style.transform = `translateX(${b.offsetLeft}px)`; bar.ind.style.width = b.offsetWidth + 'px'; const L = b.parentNode; if (L.scrollWidth > L.clientWidth) L.scrollTo({ left: b.offsetLeft - 40, behavior: 'smooth' }); }
-  const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight, end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 74), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
-  const v = Math.abs(d); if (v > 1.5) { bar.dir = Math.sign(d); bar.rest = 0; bar.t += dt * (v > 90 ? 13 : 8); } else bar.rest += dt;
-  const f = v > 90 ? 4 + (bar.t | 0) % 2 : v > 1.5 ? (bar.t | 0) % 4 : pr > .985 ? (t / 900 & 1 ? 8 : 9) : bar.rest < .3 ? 1 : (t / 160 | 0) % 22 === 0 ? 7 : 6;
+  const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight, end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 90), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
+  const v = Math.abs(d); if (v > 1.5) { bar.dir = Math.sign(d); bar.rest = 0; bar.t += dt * (v > 90 ? 14 : 11); } else bar.rest += dt;
+  const f = v > 90 ? runF(bar.t) : v > 1.5 ? walkF(bar.t) : pr > .985 ? ACT.sleep(t) : bar.rest < .2 ? 1 : ACT.sit(t);
   face(bar.c, bar.row, f); bar.c.style.transform = `translate3d(${bar.x.toFixed(1)}px,0,0) scaleX(${bar.dir})`;
   const di = page.querySelector('.dino i'); if (di) { const r = di.parentNode.getBoundingClientRect(); di.style.height = Math.round(clamp((innerHeight * .8 - r.top) / 5, 6, 88) / 4) * 4 + 24 + 'px'; }
 }

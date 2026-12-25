@@ -48,8 +48,8 @@ function path(x, y, tx, ty) {
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
 const cats = [mob(R.cats.orange, 2, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 5, 4, { name: 'Polly', follow: true }), mob(R.cats.brown, 1, 3, { name: 'Olly' })];
-cats.forEach((c, i) => { c.beat = [.9, .55, .9][i]; });
-const PACE = { walk: .13, run: .08, sit: .17, sleep: .9 };
+cats.forEach((c, i) => { c.beat = [.34, .3, .34][i]; c.sp = [21, 20, 19][i]; });
+const PACE = { walk: .065, run: .065, sit: .16, sleep: 1.3 };
 const mobs = [me, ...cats];
 const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)];
 const send = (m, x, y) => { m.path = path(...tileOf(m), x, y); if (m.path.length) m.mode = 'walk'; };
@@ -69,7 +69,7 @@ function stepMob(m, dt) {
   const mad = zoom5 > 0 && !m.me;
   if (m.path.length) {
     if (inTheWay(m, dt)) return;
-    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad ? 190 : m.sp) * dt;
+    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad ? 110 : m.sp) * dt;
     if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.mode = m.me ? 'stand' : 'sit'; m.wait = m.me ? 8 + Math.random() * 8 : 2 + Math.random() * 7; if (m.face != null) { m.dir = m.face; m.face = null; } } }
     else { m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); m.mode = 'walk'; }
     return;
@@ -77,7 +77,7 @@ function stepMob(m, dt) {
   m.wait -= dt; if (m.wait > 0) return;
   if (mad) return send(m, ...anywhere());
   if (m.me) { if (!open) send(m, ...anywhere()); m.wait = 9; return; }
-  if (m.mode === 'sit' && Math.random() < .6) { m.mode = Math.random() < .55 ? 'sleep' : 'trick'; m.wait = m.mode === 'sleep' ? 8 + Math.random() * 10 : 2.5 + Math.random() * 2; m.t = 0; return; }
+  if (m.mode === 'sit' && Math.random() < .6) { m.mode = Math.random() < .55 ? 'sleep' : 'trick'; m.wait = m.mode === 'sleep' ? 8 + Math.random() * 10 : 5.4; m.t = 0; return; }
   if (m.follow && Math.random() < .6) { const [x, y] = tileOf(me); return send(m, clamp(x + (Math.random() < .5 ? 1 : -1), 0, R.RW - 1), y); }
   send(m, ...anywhere()); m.wait = 2;
 }
@@ -101,7 +101,7 @@ function drawFrame(now) {
   for (const d of order([...solids, ...mobs])) {
     if (d.set) {
       const md = d.mode === 'walk' && !d.me && zoom5 > 0 ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 11; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 12; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
       if (d.hearts > 0) heart(px, py - 27 - (2 - d.hearts) * 8);
     } else {
