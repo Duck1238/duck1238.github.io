@@ -27,9 +27,9 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:20;background:#fff;color:#1d2445;padding:10px 14px}
 .px{image-rendering:pixelated}
 .go{display:inline-block;color:var(--link);font-weight:500;padding-block:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:4px 20px 8px;background:var(--coral);color:var(--plum);font:700 16px/1.2 var(--text);text-decoration:none;border:0;cursor:var(--cur);margin:3px;box-shadow:var(--edge),inset 0 -5px 0 #c9573f,inset 0 3px 0 #f49a80;transition:filter .15s,padding .08s}
-.btn:hover{filter:brightness(1.07)}.btn:active{padding:7px 20px 5px;box-shadow:var(--edge),inset 0 -2px 0 #c9573f}
-.btn:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 20px;text-align:center;text-wrap:balance;background:var(--coral);color:var(--plum);font:700 16px/1.2 var(--text);text-decoration:none;border:0;cursor:var(--cur);margin:3px;box-shadow:var(--edge),inset 0 -5px 0 #c9573f,inset 0 3px 0 #f49a80;transition:filter .15s,padding .08s}
+.btn:hover{filter:brightness(1.07)}.btn:active{padding-block:8px 4px;box-shadow:var(--edge),inset 0 -2px 0 #c9573f}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:5px}@media(max-width:380px){.btn{padding-inline:14px}}
 a,button,[data-zoom]{cursor:var(--cur)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -275,3 +275,6 @@ dialog img{max-width:94vw;max-height:calc(94vh - 48px);width:auto}
 .how h3{font-size:18px;line-height:1.3;margin:0}.how p{margin:6px 0 0;color:var(--ink2)}
 @media(max-width:1080px){.how{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px}}
 @media(max-width:640px){.how{grid-template-columns:minmax(0,1fr);row-gap:0}.how li{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}.how li:last-child{border-bottom:0}.how .ic{--k:1.7333;grid-row:1/4;margin:0;align-self:center}.how .ic::after{content:none}.who{justify-self:start;margin:0 0 6px}.how p{margin-top:3px}}
+/* small phones: the three cats sleep clear of my feet, and the name always fits */
+@media(max-width:480px){main:has(#home:not([hidden]))+.foot .cs{margin-left:-30px}main:has(#home:not([hidden]))+.foot .cs:first-child{margin-left:-18px}main:has(#home:not([hidden]))+.foot .cs:last-child{margin-left:-22px}}
+@media(max-width:340px){.id{font-size:15px;gap:6px}.id svg{width:24px}.bar nav{gap:4px}}
