@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- the room: labels, dock and project card ---------- */
-const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'] };
+const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'], personal: ['Personal', 'Personal project'] };
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, phone: { name: 'Say hello', kind: 'Message me on LinkedIn' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
 const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
@@ -39,7 +39,7 @@ const list = a => `<ul class="plain">${a.map(x => `<li>${x}</li>`).join('')}</ul
 const cell = v => v.bar ? `<span class="lv" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= v.bar ? 'on' : ''}"></i>`).join('')}</span>${v.t}` : v;
 const table = t => `<table class="stack"><thead><tr>${t.cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const zoom = (s, more = '') => `<button type="button" data-zoom="${s.src}" aria-label="Enlarge: ${s.alt}"><img src="${img(s.src)}" alt="${s.alt}"${more}></button>`;
-const shot = (s, i, a) => `<figure class="${s.w || (a.filter(x => !x.w).length === 1 ? 'full' : 'half')}${s.paper ? ' paper' : ''}">${zoom(s, ' loading="lazy"')}<figcaption><b>${s.t}</b>${s.d}</figcaption></figure>`;
+const shot = (s, i, a) => `<figure class="${s.w || (a.filter(x => !x.w).length === 1 ? 'full' : 'half')}${s.paper ? ' paper' : ''}"${s.ratio ? ` style="--fr-ar:${s.ratio}"` : ''}>${zoom(s, ' loading="lazy"')}<figcaption><b>${s.t}</b>${s.d}</figcaption></figure>`;
 /* the main screen: numbered markers on the picture, the same numbers explained below */
 const lead = l => `<div class="lead"><div class="pic"${l.ratio ? ` style="--ar:${l.ratio}"` : ''}>${zoom(l)}${l.pins.map((p, i) => `<i class="pin" style="left:${p[0]}%;top:${p[1]}%" aria-hidden="true">${i + 1}</i>`).join('')}</div>
   <ol class="keys" style="--n:${l.pins.length}">${l.pins.map((p, i) => `<li><i aria-hidden="true">${i + 1}</i><div><b>${p[2]}</b>${p[3]}</div></li>`).join('')}</ol></div>`;
@@ -47,11 +47,11 @@ function problem(q) {
   const i = q.img, art = !i ? '' : i.pixel ? `<div class="dino" role="img" aria-label="${i.alt}"><i></i><img src="${img('dino')}" width="376" height="326" alt=""></div>` : `<img src="${img(i.src)}" alt="${i.alt}" loading="lazy">`;
   const text = `<div class="tx">${q.p.map(x => `<p>${x}</p>`).join('')}${q.link ? `<p><a class="go" href="${q.link}">Open the research notes</a></p>` : ''}</div>`;
   return (art ? `<div class="two">${text}${art}</div>` : text)
-    + (q.quotes ? `<div class="quotes">${q.quotes.map(x => `<blockquote>“${x}”</blockquote>`).join('')}</div>` : '')
+    + (q.quotes ? `<div class="quotes${Array.isArray(q.quotes[0]) ? ' q3' : ''}">${q.quotes.map(x => Array.isArray(x) ? `<blockquote><b>${x[0]}</b><p>“${x[1]}”</p><footer>${x[2]}<br><a href="${x[4]}">${x[3]}</a></footer></blockquote>` : `<blockquote>“${x}”</blockquote>`).join('')}</div>` : '')
     + (q.stats ? `<div class="stats">${q.stats.map(([n, t, s, u]) => `<div><b>${n}</b><p>${t}<br><small><a href="${u}">${s}</a></small></p></div>`).join('')}</div>` : '')
-    + (q.table ? table(q.table) : '') + (q.note ? `<p class="note">${q.note}</p>` : '');
+    + (q.table ? table(q.table) : '') + (q.pairs ? pairs(q.pairs.rows, q.pairs.cols) : '') + (q.note ? `<p class="note">${q.note}</p>` : '');
 }
-const pairs = rows => `<div class="pairs"><div class="h" aria-hidden="true"><span>What came up</span><span>What I did</span></div>${rows.map(([a, b]) => `<div><p>${a}</p><p>${b}</p></div>`).join('')}</div>`;
+const pairs = (rows, cols = ['What came up', 'What I did']) => `<div class="pairs"><div class="h" aria-hidden="true"><span>${cols[0]}</span><span>${cols[1]}</span></div>${rows.map(([a, b]) => `<div><p>${a}</p><p>${b}</p></div>`).join('')}</div>`;
 const feats = a => `<div class="feats">${a.map(([t, d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`;
 const voice = ps => `<dl class="vo">${ps.map(([k, a, b]) => `<div><dt>${k}</dt><dd><s>${a}</s></dd><dd class="now">“${b}”</dd></div>`).join('')}</dl>`;
 /* who does what, in order */
@@ -61,12 +61,13 @@ function casePage(p) {
   const idx = PROJECTS.indexOf(p), n = PROJECTS[(idx + 1) % PROJECTS.length], c = p.screens, items = c.items || [];
   const parts = [
     [c.label || 'Screens', sec(c.label || 'Screens', c.h, c.p, (c.lead ? lead(c.lead) : '') + (items.length ? `<div class="shots${c.side ? ` tall" style="--ar:${c.side}` : ''}">${items.map(shot).join('')}</div>` : ''), c.side ? '' : 'wide')],
-    ['Problem', sec('Problem', p.problem.h, '', problem(p.problem))],
+    [p.problem.label || 'Problem', sec(p.problem.label || 'Problem', p.problem.h, '', problem(p.problem))],
     ['My part', sec('My part', 'My part', '', list(p.part))]];
   if (p.how) parts.unshift(['How it works', sec('How it works', p.how.h, p.how.p, steps(p.how.src, p.how.steps), 'wide')]);
   if (p.voice) parts.push(['Wording', sec('Wording', p.voice.h, p.voice.p, voice(p.voice.pairs))]);
   if (p.features) parts.push([p.features.label || 'Features', sec(p.features.label || 'Features', p.features.h, '', feats(p.features.items))]);
-  if (p.changes) parts.push(['Changes', sec('Changes', p.changes.h, '', pairs(p.changes.rows))]);
+  if (p.changes) parts.push(['Changes', sec('Changes', p.changes.h, p.changes.p || '', (p.changes.shots ? `<div class="shots ba">${p.changes.shots.map(([s, t, d, a]) => shot({ src: s, t, d, alt: a, w: 'half', ratio: '1170/1062' }, 0, [])).join('')}</div>` : '') + pairs(p.changes.rows, p.changes.cols))]);
+  if (p.order) parts.sort((a, b) => p.order.indexOf(a[0]) - p.order.indexOf(b[0]));
   return `<article class="case">
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
     ${p.links.length ? `<p class="links">${p.links.map(([t, u], j) => `<a class="${j || /Watch/.test(t) ? 'go' : 'btn'}" href="${u}">${t}</a>`).join('')}</p>` : ''}
@@ -84,7 +85,7 @@ const PATH = [
   ['2022 to now', 'Product Designer', 'Client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs']],
   ['2019 to 2025', 'Product Designer', 'AI tools', ['ai-documents', 'recipeat']],
   ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
-  ['2017 to 2019', 'Graphic Designer', 'Agency and freelance, including PD Insurance', []]];
+  ['2017 to 2019', 'Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 const aboutPage = () => `<article class="ab">
 <section class="meet" aria-labelledby="who">
@@ -92,7 +93,7 @@ const aboutPage = () => `<article class="ab">
     <p>I’m Gloria, a UX/UI and product designer in Michigan.</p>
     <p>I used to do graphic design and game concept art. Now I work on enterprise software and mobile apps, and I still paint.</p>
     <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
-    <p>Lately I’ve been designing useful things to 3D print and making a game called Pixel Diary.</p>
+    <p>Lately I’ve been designing useful things to 3D print and making a game called <a href="#pixel-diary">Pixel Diary</a>.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
   <div class="hung">
@@ -107,7 +108,7 @@ const aboutPage = () => `<article class="ab">
   <img class="pl hp" src="${img('plant-pothos-gold')}" width="132" height="267" alt="">
   <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i><img class="pl g1" src="${img('plant-zz')}" width="72" height="150" alt=""><img class="pl g2" src="${img('plant-nanouk')}" width="171" height="219" alt=""><img class="pl g3" src="${img('plant-snake')}" width="72" height="171" alt=""><img class="pl g4" src="${img('plant-peacelily')}" width="84" height="132" alt=""><img class="pl g5" src="${img('plant-monstera-big')}" width="222" height="297" alt=""></div>
 </section>
-<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made">${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
+<section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps, js]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made${js ? ' txt' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
 </article>`;
 /* pixel Gloria waves when you arrive, point at her or tap her */

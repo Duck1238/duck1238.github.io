@@ -26,7 +26,7 @@ const PROJECTS = [
     ['Technical alerts confused drivers.', 'Drivers no longer see system data that isn’t critical.']] }
 },
 {
-  id: 'ai-documents', type: 'job', name: 'AI Document Tool', kind: 'Research and reports', plate: '#2f62f0', focus: '44%',
+  id: 'ai-documents', type: 'job', name: 'Report Builder', kind: 'Research and reports', plate: '#2f62f0', focus: '44%',
   line: 'Collects articles and PDFs in one place, then helps a team turn them into reviewed reports.',
   facts: { Role: 'UX/UI design', Timeline: '2024', Platform: 'Web' },
   links: [['Open the prototype', 'https://sculpt-clad-88838427.figma.site/']],
@@ -190,6 +190,47 @@ const PROJECTS = [
     ['The text “sounded like every other contractor.”', 'I rewrote it the way he talks.'],
     ['Contact was the first thing people looked for, and it was buried.', 'It has its own page, linked from the header and footer.'],
     ['Saying “quality” didn’t prove much.', 'It names the towns he serves and the Michigan wood he uses.']] }
+},
+{
+  id: 'pixel-diary', type: 'personal', name: 'Pixel Diary', kind: 'A diary you can play', plate: '#8f7aa8', focus: '50%',
+  line: 'A diary inside a cozy pixel house. You log your real day, and your character lives it with you.',
+  facts: { Role: 'Concept, UX and visual design', Timeline: 'Dec 2026, ongoing', Platform: 'Web, desktop and phone' },
+  links: [],
+  hero: { src: 'diary-clock', alt: 'Pixel Diary open on today’s page, with a plan, a clock ring of the day and the pixel house behind it' },
+  glance: ['Diaries are easy to start and hard to keep. People fall behind, and then they stop.', 'I put the diary inside a small house you want to come back to, and made a day quick to log.', 'It runs in the browser on desktop and phone. I’m still building it, and I haven’t tested it with other people yet.'],
+  order: ['Research', 'Screens', 'Changes', 'My part'],
+  problem: { label: 'Research', h: 'Easy to start, hard to keep',
+    p: ['I read published studies on diaries, mood apps and tracking apps. The same reasons for stopping kept coming up.'],
+    stats: [
+      ['11%', 'of paper diary entries were made on time in a study of patients. They reported 90%.', 'Stone et al., BMJ, 2002', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC111114'],
+      ['3.9%', 'of people still use a typical mental health app after 15 days. That’s the middle result for 93 apps.', 'Baumel et al., JMIR, 2019', 'https://www.jmir.org/2019/9/e14567']],
+    quotes: [
+      ['Falling behind', 'I got behind on keeping up with it', 'Someone who stopped tracking', 'Epstein et al., 2016', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074/'],
+      ['The blank page', 'the space was just a big blank thing', 'A student, about a diary app', 'Lin et al., 2025', 'https://arxiv.org/html/2504.19767v1'],
+      ['Nothing after', 'it doesn’t really help you do anything about it', 'A mood app user', 'Schueller et al., 2021', 'https://mental.jmir.org/2021/8/e29368']],
+    pairs: { cols: ['What people struggle with', 'What Pixel Diary does'], rows: [
+      ['One missed day turns into many.', 'In the evening it asks what you did. Tap what fits, or add it later.'],
+      ['An empty page is a lot to face.', 'Tick a list, type it or draw your day on a clock. The page itself says a line is enough.'],
+      ['Some people skip the bad days.', 'Stressed and sad are as easy to pick as happy.'],
+      ['Logging a bad mood leads nowhere.', 'After a hard feeling, it offers something small to try, like slow breathing or opening a window.']] } },
+  screens: { h: 'A day in the diary', p: 'Everything here is in the game now. The entries are samples.',
+    lead: { src: 'diary-clock', alt: 'Today’s page with a plan, a writing box, three ways to log and a 24-hour clock ring', ratio: '1240/775', pins: [
+      [93.4, 22.6, 'Plan', 'What you want to do today. Tick it off, or start a timer.'], [93.4, 36, 'One line', 'Write as much or as little as you like.'], [93.4, 45, 'Three ways to log', 'A checklist, typing or a clock. Pick the one that suits you.'], [21, 56, 'Clock', 'Drag around the ring to show when things happened.']] },
+    items: [
+      { src: 'diary-night', alt: 'Evening check-in asking what you did today, with items from the plan ready to tap', t: 'Evening', d: 'It starts from your plan, so most of the day is already there.' },
+      { src: 'diary-care', alt: 'After choosing Stressed, the diary suggests slow breathing, stretching, a window or a warm drink', t: 'After a hard feeling', d: 'It offers one thing to try first. Plans can wait.' },
+      { src: 'diary-type', alt: 'Typing the day as plain lines, which turn into time blocks and to-dos', t: 'Type it', d: 'Plain lines like “9-12 work” turn into blocks and to-dos.' },
+      { src: 'diary-plan', alt: 'Week view with colored blocks for each day', t: 'Plan the week', d: 'Tap any day to plan ahead, or copy last week.' },
+      { src: 'diary-home', w: 'full', ratio: '1240/775', alt: 'The pixel house seen from above, with a character, kitchen, bedroom and living room', t: 'Home', d: 'The house is yours to build and furnish. Your character does what you log.' }] },
+  changes: { h: 'How the design changed', p: 'The daily check-in changed the most.', cols: ['Before', 'Now'],
+    shots: [['diary-before', 'Earlier version', '32 feelings and 11 activities on one screen.', 'Earlier check-in: a grid of 32 feelings above a list of 11 activities'], ['diary-after', 'Now', 'Pick a group, then the word. The plan comes next.', 'Current check-in: five feeling groups, with ten calm feelings open below']],
+    rows: [
+      ['It started as a house to build and decorate.', 'The diary comes first. The house reflects your real day.'],
+      ['You could plan three things a day.', 'Plan as many as you like, and add your own.'],
+      ['Buttons sat in three corners of the screen.', 'One bar at the bottom, and a switch between Diary and Home.'],
+      ['The same check-in showed at any hour.', 'It asks for plans in the daytime, and what you did in the evening.'],
+      ['The mood you logged changed your character’s face.', 'Your character keeps the face you chose.']] },
+  part: ['Came up with the idea and decided what it’s for', 'Designed the check-in, diary, mood and planning screens', 'Set the look: isometric rooms, soft colors and a Korean pixel font', 'Built it with Claude, reviewing and correcting each version']
 },
 {
   id: 'vaultea', type: 'open', name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',
