@@ -8,14 +8,14 @@ const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person
 const world = $('#world'), card = $('#card'), dock = $('#dock');
 const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
-dock.innerHTML = [...PROJECTS.map(p => p.id), 'about'].map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
+dock.innerHTML = PROJECTS.map(p => p.id).map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
 let openKey = null, opener = null;
 function cardHTML(k) {
   const p = byId(k), x = `<button type="button" class="x" aria-label="Close">x</button>`;
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z' : 'M5 0H4v1H3v1H2v1H1v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
-  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<p class="k">${p.kind}</p><h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><dl>${Object.entries(p.facts).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
-  if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">Hi, I’m Gloria</h2><p>I started in graphic design and game concept art. I paint, garden on a small patio, make resin keycaps, and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
-  return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>LinkedIn is the best place to reach me about product and UX design work.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>`;
+  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
+  if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
+  return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>`;
 }
 function pick(k, from) {
   if (k === openKey) k = null;
@@ -25,13 +25,11 @@ function pick(k, from) {
 }
 function step(d, focus) { const i = PROJECTS.findIndex(p => p.id === openKey), n = PROJECTS.length; pick(PROJECTS[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + n) % n].id); if (focus) card.querySelector(`[data-step="${d}"]`).focus({ preventScroll: true }); }
 Room.onPick = k => pick(k); Room.onHot = k => $$('.slot').forEach(s => s.classList.toggle('on', s.dataset.slot === (k || openKey)));
-Room.onLight = n => $('#lights').setAttribute('aria-pressed', !n);
 Room.ready.then(() => $$('.slot').forEach(s => Room.thumb(s.dataset.slot, s.querySelector('canvas'))));
 dock.addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) pick(s.dataset.slot, s); });
 dock.addEventListener('pointerover', e => { const s = e.target.closest('.slot'); if (s && e.pointerType === 'mouse') Room.hot(s.dataset.slot); });
 dock.addEventListener('pointerleave', () => Room.hot(null));
 card.addEventListener('click', e => { if (e.target.closest('.x')) pick(null); const b = e.target.closest('[data-step]'); if (b) step(+b.dataset.step, true); });
-$('#lights').addEventListener('click', () => Room.lights());
 addEventListener('keydown', e => { if (!openKey) return; if (e.key === 'Escape') pick(null); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
 const voice = ps => ps.map(([k, a, b]) => `<div><dt>${k}</dt><dd><s>${a}</s></dd><dd class="now">“${b}”</dd></div>`).join('');
@@ -84,9 +82,10 @@ function casePage(p) {
 
 /* ---------- about ---------- */
 const PATH = [
-  ['2022 to now', 'UX/UI Designer', 'Main job, at a global automotive supplier', ['fleet', 'ai-documents']],
+  ['2022 to now', 'UX/UI Designer', 'Main job, at a global automotive supplier', ['fleet']],
   ['2021 to now', 'Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'vaultea', 'retrospect', 'nfc-linkerage']],
-  ['2024 to 2025', 'Product Designer', 'Client work', ['recipeat', 'thumb-coast-customs']],
+  ['2019 to 2025', 'Product Designer', 'AI tools', ['ai-documents', 'recipeat']],
+  ['2025', 'Product Designer', 'Client work', ['thumb-coast-customs']],
   ['2017 to 2019', 'Graphic Designer', 'Agency and freelance, including PD Insurance', []]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 const aboutPage = () => `<article class="ab">
@@ -107,7 +106,8 @@ const aboutPage = () => `<article class="ab">
     ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
     <figure class="p5"><div class="fr cats"><img src="${img('cat-orange')}" width="465" height="780" alt="Orange tabby lying down"><img src="${img('cat-gray')}" width="629" height="579" alt="Gray tabby rolling on its back"><img src="${img('cat-brown')}" width="394" height="421" alt="Brown tabby with front paws stretched out"></div><figcaption>Rolly, Polly and Olly</figcaption></figure>
   </div>
-  <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i></div>
+  <img class="pl hp" src="${img('plant-hangplant')}" width="96" height="165" alt="">
+  <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i><img class="pl g1" src="${img('plant-zz')}" width="72" height="150" alt=""><img class="pl g2" src="${img('plant-talavera')}" width="102" height="162" alt=""><img class="pl g3" src="${img('plant-snake')}" width="72" height="171" alt=""><img class="pl g4" src="${img('plant-peacelily')}" width="84" height="132" alt=""><img class="pl g5" src="${img('plant-monstera')}" width="123" height="177" alt=""></div>
 </section>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made">${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
@@ -132,14 +132,14 @@ function meet() {
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
     waver(m.querySelector('.ava')); const G = m.querySelector('.ground'); let last = performance.now();
-    const cats = [...G.children].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.28, .52, .78] : [.06, .46, .86])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 2.6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
+    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.22, .5, .75] : [.05, .47, .87])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 2.6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
     cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
     cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
     const tick = t => {
-      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), W = G.clientWidth - 66; last = t;
+      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), cw = G.children[0].offsetWidth, W = G.clientWidth - cw; last = t;
       for (const c of cats) {
         c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; f = ACT[c.act](t); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > 74)) break; } c.run = c.run || c.h.runs || 0; } }
+        if (c.rest > 0 || still.matches) { c.rest -= dt; f = ACT[c.act](t); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
         else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; f = c.run ? 4 + (c.t * 13 | 0) % 2 : (c.t * 8 | 0) % 4; }
         c.x = clamp(c.x, 0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
       }
@@ -158,7 +158,7 @@ function pixelate(im) {
 /* ---------- section bar: the cat walks as you read ---------- */
 const home = $('#home'), page = $('#page');
 let now = null, homeY = 0, bar = null, walk = 0;
-const face = (el, row, f, k = 1) => el.style.backgroundPosition = `${-f * 66 * k}px ${-row * 48 * k}px`;
+const face = (el, row, f) => { el.style.setProperty('--f', f); el.style.setProperty('--r', row); };
 const naps = $$('.nap .cs'), idle = () => naps.forEach((c, i) => face(c, i, ACT[['sleep', 'roll', 'wave'][i]](still.matches ? 0 : performance.now())));
 idle(); setInterval(() => { if (!still.matches && !document.hidden) idle(); }, 115);
 function setBar() {
@@ -174,7 +174,7 @@ function runBar(t) {
   const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight, end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 74), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
   const v = Math.abs(d); if (v > 1.5) { bar.dir = Math.sign(d); bar.rest = 0; bar.t += dt * (v > 90 ? 13 : 8); } else bar.rest += dt;
   const f = v > 90 ? 4 + (bar.t | 0) % 2 : v > 1.5 ? (bar.t | 0) % 4 : pr > .985 ? (t / 900 & 1 ? 8 : 9) : bar.rest < .3 ? 1 : (t / 160 | 0) % 22 === 0 ? 7 : 6;
-  face(bar.c, bar.row, f, 2 / 3); bar.c.style.transform = `translate3d(${bar.x.toFixed(1)}px,0,0) scaleX(${bar.dir})`;
+  face(bar.c, bar.row, f); bar.c.style.transform = `translate3d(${bar.x.toFixed(1)}px,0,0) scaleX(${bar.dir})`;
   const di = page.querySelector('.dino i'); if (di) { const r = di.parentNode.getBoundingClientRect(); di.style.height = Math.round(clamp((innerHeight * .8 - r.top) / 5, 6, 88) / 4) * 4 + 24 + 'px'; }
 }
 

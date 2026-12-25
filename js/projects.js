@@ -3,7 +3,7 @@ const PROJECTS = [
 {
   id: 'receipt-wrangler', type: 'open', glance: ['People could not use a powerful receipt tracker without technical know-how: it had no approachable interface.', 'Designed the first public interface as sole designer, then led a full redesign across web and mobile.', 'Shipped publicly as open source, with a mobile Early Access release and a review in Android Authority.'],
   name: 'Receipt Wrangler', kind: 'Bill splitting app', plate: '#6c63ff', focus: '2%',
-  line: 'Open-source, self-hosted receipt tracking built around splitting a bill.',
+  line: 'An open-source app for tracking receipts and splitting bills. I designed its first public interface, for web and mobile.',
   facts: { Role: 'Product design, sole designer', Timeline: '2022–2025', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://www.figma.com/proto/Jsjhh0UFxb5xOsjBCLJKiy/V2-Receipt-Wrangler?node-id=204-61670&p=f&viewport=-2186%2C-154%2C0.1&t=PbG0swvT6Oe3UXp7-0&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=43%3A31781&show-proto-sidebar=1'],
           ['Read the Android Authority review', 'https://www.androidauthority.com/self-hosted-receipt-tracker-3561738/']],
@@ -43,7 +43,7 @@ const PROJECTS = [
 {
   id: 'fleet', type: 'job', glance: ['Dense operational data treated every user the same, so managers of several fleets could not see what needed action.', 'Redesigned filtering, alerts, OTA updates and vehicle detail inside an existing product and design library.', 'Filters that persist, visible OTA states with retry, and separate views for managers, operators and drivers.'],
   name: 'Fleet Management', short: 'Fleet Manager', kind: 'Enterprise fleet operations', plate: '#c0392b', focus: '64%',
-  line: 'Real-time fleet operations, made clear for people running several fleets at once.',
+  line: 'A dashboard for people who manage several vehicle fleets. I redesigned the filters, alerts and software updates.',
   facts: { Role: 'UX/UI design, research', Timeline: '2024', Platform: 'Web and tablet' },
   links: [['Watch the product video', 'https://www.youtube.com/watch?v=ZGVWS0NGfvY']],
   hero: { src: 'fleet-list', alt: 'Vehicle list with fleet tabs, status, alert and over-the-air update columns' },
@@ -83,7 +83,7 @@ const PROJECTS = [
 {
   id: 'retrospect', type: 'open', glance: ['Gaming history was scattered across notebooks, spreadsheets, storefronts and memory.', 'Designed discovery, library, journal and profile as one system for web and mobile.', 'Four writing paths, clearer save actions, and a feed people can filter.'],
   name: 'Retrospect.gg', short: 'Retrospect', kind: 'Gaming journal', plate: '#ffd93b', focus: '2%',
-  line: 'Turning fragmented gaming history into a connected home for memories.',
+  line: 'A library and journal for the games you’ve played, on web and mobile.',
   facts: { Role: 'Product design', Timeline: '2025–now', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://laurel-matrix-32494874.figma.site']],
   hero: { src: 'retrospect-discover', alt: 'Retrospect Discover page listing games with filters and library actions' },
@@ -119,7 +119,7 @@ const PROJECTS = [
 {
   id: 'mobicare', type: 'concept', glance: ['Cars understand the road and the driver, but not how passengers physically feel.', 'Turned desk research on sensing and wearables into a comfort assistant concept, with flows, alerts and tone.', 'A softer model that observes, asks, then offers, and never claims to diagnose.'],
   name: 'MobiCare', kind: 'In-car passenger comfort', plate: '#1f7a74', focus: '50%',
-  line: 'A comfort assistant for passengers who feel not quite fine, but not clearly unwell.',
+  line: 'A concept for an in-car assistant that notices when a passenger feels off and offers to help.',
   facts: { Role: 'Product design', Timeline: '2024', Platform: 'Mobile' },
   links: [['Open the prototype', 'https://mobi-care.lovable.app/']],
   hero: { cover: true, alt: 'Three MobiCare screens: cabin overview, one passenger’s signals, and recent alerts' },
@@ -160,7 +160,7 @@ const PROJECTS = [
 {
   id: 'ai-documents', type: 'job', glance: ['Research lived in SharePoint, Outlook and personal files, and every report was assembled by hand.', 'Designed the whole flow: scrape or upload, review sources, summarize with AI, export.', 'One workflow that keeps human review at the center and every source traceable.'],
   name: 'AI Document Scrape & Generate', short: 'AI Document Tool', kind: 'Research automation', plate: '#2f62f0', focus: '44%',
-  line: 'Selected websites and uploaded PDFs in. Clean, reviewed reports out.',
+  line: 'Collects articles and PDFs in one place, then helps a team turn them into reviewed reports.',
   facts: { Role: 'UX/UI design', Timeline: '2024', Platform: 'Web' },
   links: [['Open the prototype', 'https://sculpt-clad-88838427.figma.site/']],
   hero: { src: 'aidoc-articles', alt: 'Articles Manager with article counts, filters and a review table' },
@@ -191,7 +191,7 @@ const PROJECTS = [
 {
   id: 'vaultea', type: 'open', glance: ['A secure, self-hosted password manager that everyday people found hard to approach.', 'Designed onboarding, vault, credential entry, generator and dashboard for web and mobile.', 'A visible generator, plain-language warnings with a next step, and permissions shown before sharing.'],
   name: 'VaulTea', kind: 'Password manager', plate: '#8fd9c6', focus: '90%',
-  line: 'An open-source, self-hosted password manager with strong security that is simple to use.',
+  line: 'An open-source password manager, designed for people who aren’t technical.',
   facts: { Role: 'UX/UI design', Timeline: '2021', Platform: 'Web and mobile' }, links: [],
   hero: { cover: true, alt: 'VaulTea vault on a laptop, login on a tablet and folders on a phone' },
   background: { h: 'Making “tech-savvy” tools feel approachable',
@@ -221,7 +221,7 @@ const PROJECTS = [
 {
   id: 'nfc-linkerage', type: 'open', glance: ['Setting up NFC tags meant thinking about URLs, redirects and tag writing.', 'Designed tag creation, a scannable dashboard, detail views and settings for mobile.', 'Clearer setup steps, stronger status badges, and a check before anything goes live.'],
   name: 'NFC Linkerage', kind: 'NFC tag manager', plate: '#2cc9e0', focus: '67%',
-  line: 'Turning fragmented NFC tag management into a connected, editable system.',
+  line: 'An app for setting up NFC tags and changing what they do later.',
   facts: { Role: 'UX/UI design', Timeline: '2025', Platform: 'Mobile' },
   links: [['Open the prototype', 'https://nfclinkerage.lovable.app/']],
   hero: { cover: true, alt: 'Tag list and create-tag screens in front of stacks of blank NFC discs and cards' },
@@ -254,7 +254,7 @@ const PROJECTS = [
 {
   id: 'recipeat', type: 'client', project: 'Client work, for an AI refrigerator', glance: ['People buy fresh food with good intentions, then order takeout while it wilts.', 'Ran the desk research, reframed the product, and designed web, mobile and in-kitchen screens.', 'A recipe list became a planning workspace that starts from what is about to expire.'],
   name: 'RecipEat!', kind: 'AI refrigerator app', plate: '#4c7a3f', focus: '82%',
-  line: 'Recipes that start with what is already in your fridge.',
+  line: 'An app for an AI refrigerator that suggests recipes from what’s already inside.',
   facts: { Role: 'Product design, research', Timeline: '2024', Platform: 'Web and mobile' }, links: [],
   hero: { cover: true, alt: 'RecipEat! cooking mode running on a refrigerator touchscreen in a kitchen' },
   background: { h: 'Making cooking at home the easier choice',
@@ -293,7 +293,7 @@ const PROJECTS = [
 {
   id: 'thumb-coast-customs', type: 'client', glance: ['A trusted local builder had a website that did not show what he could do.', 'Defined the site around craft and trust, then designed and built it.', 'His own photos, his own voice, and a contact page people can find.'],
   name: 'Thumb Coast Customs', kind: 'Website for a craft builder', plate: '#e0900f', focus: '19%',
-  line: 'A brand and website built to win new projects for a Southeast Michigan renovation shop.',
+  line: 'A new website for a renovation shop in Southeast Michigan. I designed and built it.',
   facts: { Role: 'Website design', Timeline: '2025', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://staff-dude-70821780.figma.site/']],
   hero: { src: 'thumb-home', alt: 'Thumb Coast Customs home page: Crafted With Care, Built To Stay' },
@@ -327,3 +327,6 @@ const PROJECTS = [
     { src: 'thumb-materials', w: 'half', alt: 'Materials We Trust section', t: 'Materials', d: 'Where the hardwood comes from, in plain words.' }] }
 }
 ];
+/* shown in this order: main job, open source, client work, concept */
+const ORDER = ['fleet', 'ai-documents', 'receipt-wrangler', 'vaultea', 'retrospect', 'nfc-linkerage', 'recipeat', 'thumb-coast-customs', 'mobicare'];
+PROJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
