@@ -198,7 +198,7 @@ $('#skip').addEventListener('click', e => { e.preventDefault(); (page.querySelec
 page.addEventListener('click', e => {
   const j = e.target.closest('[data-to]'), z = e.target.closest('[data-zoom]');
   if (j) document.getElementById(j.dataset.to).scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-  if (z) { const d = $('#zoom'), i = d.querySelector('img'); i.src = img(z.dataset.zoom); i.alt = z.querySelector('img').alt; d.showModal(); }
+  if (z) { const d = $('#zoom'), i = d.querySelector('img'); i.src = img(z.dataset.zoom); i.alt = z.querySelector('img').alt; const q = z.querySelector('img'); i.style.borderRadius = z.closest('.phone,.tall') ? `10% / ${(10 * q.naturalWidth / q.naturalHeight).toFixed(1)}%` : ''; d.showModal(); }
 });
 $('#zoom').addEventListener('click', e => { if (e.target.id === 'zoom') e.target.close(); });
 }

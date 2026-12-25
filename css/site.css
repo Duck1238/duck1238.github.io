@@ -116,6 +116,8 @@ figure{margin:0}
 figure button,.pic button{display:block;width:100%;padding:0;margin:0;border:0;background:var(--tint);overflow:hidden;--fr:var(--ink);box-shadow:0 0 0 3px var(--fr);transition:box-shadow .2s}figure button:hover,figure button:focus-visible,.pic button:hover,.pic button:focus-visible{--fr:var(--seal);outline:0}
 figure button img,.pic img{width:100%}.shots .half button,.shots .third button{aspect-ratio:1.6}.shots .half img,.shots .third img{height:100%;object-fit:cover;object-position:0 0}.shots.tall button{aspect-ratio:var(--ar)}.shots.tall img{height:100%;object-fit:cover;object-position:50% 0}
 figure.paper img{background:#fff}
+/* phone screens keep a phone's round corners */
+.shots .phone,.shots.tall figure{container-type:inline-size}.shots .phone button{border-radius:10cqw}.shots.tall button{border-radius:8.5cqw}
 figcaption{margin-top:14px;font-size:16px;line-height:1.5;color:var(--ink2);max-width:46ch}figcaption b{display:block;color:var(--ink);font-size:17px}
 .pic{position:relative}.pic button{aspect-ratio:var(--ar,auto)}.pic[style] img{height:100%;object-fit:cover;object-position:0 0}
 .pin,.keys i{display:grid;place-items:center;width:28px;height:28px;background:var(--gold);color:var(--plum);font:700 16px/1 var(--pxl);box-shadow:0 0 0 3px var(--plum)}.pin{position:absolute;margin:-14px 0 0 -14px;pointer-events:none}
