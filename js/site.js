@@ -96,6 +96,8 @@ const PATH = [
   ['2021', 'Product Designer', 'Open-source project, outside my main job', ['vaultea']],
   ['2017 to 2019', 'Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
+/* the left wall turns the corner here: its floor line drops one pixel for every two across */
+const cornerLine = o => { const n = 36, p = ['0 0', 'calc(var(--s)*72) 0']; for (let k = 0; k <= n; k++) p.push(`calc(var(--s)*${72 - 2 * k}) calc(var(--s)*${o + k})`, `calc(var(--s)*${Math.max(0, 70 - 2 * k)}) calc(var(--s)*${o + k})`); return `polygon(${p.join(',')})`; };
 const aboutPage = () => `<article class="ab">
 <section class="meet" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
@@ -104,7 +106,6 @@ const aboutPage = () => `<article class="ab">
     <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
     <p>Lately I’ve been designing useful things to 3D print and making a game called <a href="#pixel-diary">Pixel Diary</a>.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
-  <button type="button" class="ava" aria-label="Wave to pixel Gloria"><canvas width="27" height="55"></canvas></button>
   <div class="hung">
     ${hang('p1', 'pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
     ${hang('p7', 'me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
@@ -112,10 +113,15 @@ const aboutPage = () => `<article class="ab">
     ${hang('p3', '3d-models', 'Three 3D models: a phone holder clamped to a pole, a photo box with a pink lid, and four stacked Polaroid boxes locked together with a flower key', '3D modeling/printing')}
     ${hang('p4', 'garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
     ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
-    <figure class="p5"><div class="fr cats"><img src="${img('cat-orange')}" width="465" height="780" alt="Orange tabby lying down"><img src="${img('cat-gray')}" width="629" height="579" alt="Gray tabby rolling on its back"><img src="${img('cat-brown')}" width="394" height="421" alt="Brown tabby with front paws stretched out"></div><figcaption>Rolly, Polly and Olly</figcaption></figure>
+    ${hang('p5', 'cats-photo', 'Three cats side by side: Rolly, an orange tabby; Polly, a gray tabby; and Olly, a brown tabby', 'Rolly, Polly and Olly')}
   </div>
-  <img class="pl hp" src="${img('plant-pothos-gold')}" width="132" height="267" alt="">
-  <div class="ground" aria-hidden="true"><i class="cs"></i><i class="cs"></i><i class="cs"></i><img class="pl g1" src="${img('plant-zz')}" width="72" height="150" alt=""><img class="pl g2" src="${img('plant-nanouk')}" width="171" height="219" alt=""><img class="pl g3" src="${img('plant-snake')}" width="72" height="171" alt=""><img class="pl g4" src="${img('plant-peacelily')}" width="84" height="132" alt=""><img class="pl g5" src="${img('plant-monstera-big')}" width="222" height="297" alt=""></div>
+  <div class="ground">
+    <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
+    <img class="px rug" src="img/about-rug.png" alt=""><img class="px plant" src="img/about-plant.png" alt="">
+    <i class="px fire"></i><i class="glow"></i>
+    <button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>
+    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
+  </div>
 </section>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([y, t, o, ps, js]) => `<li><p class="yr">${y}</p><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><p class="yr">Tools</p><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
@@ -130,6 +136,20 @@ function waver(b) {
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { hi(2600); o.disconnect(); } }, { threshold: .6 }).observe(b);
 }
 Room.ready.then(() => waver($('.close .ava')));
+/* pixel Gloria reads in a rocking chair by the fire, and waves when you arrive, point at her or tap her */
+/* img/about-chair.png: 9 leans across; reading, blinking, waving, waving */
+function fireside(m) {
+  const g = m.querySelector('.rock'), f = m.querySelector('.fire'), w = m.querySelector('.glow'); let until = 0, was = '';
+  const pose = (a, r) => { const k = a + ',' + r; if (k !== was) { was = k; g.style.backgroundPosition = `${a * 12.5}% ${r / 3 * 100}%`; } };
+  const hi = ms => { until = performance.now() + ms; if (still.matches) { pose(4, 2); setTimeout(() => pose(4, 0), ms); } };
+  g.addEventListener('click', () => hi(2600)); g.addEventListener('pointerenter', () => hi(1600));
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !still.matches) { setTimeout(() => hi(2600), 500); o.disconnect(); } }, { threshold: .6 }).observe(g);
+  pose(4, 0); if (still.matches) return;
+  const tick = t => { if (!m.isConnected) return; requestAnimationFrame(tick);
+    pose(Math.round(4 + 4 * Math.sin(t / 560)), t < until ? 2 + (t / 200 & 1) : t % 4300 < 140 ? 1 : 0);
+    const k = (t / 120 | 0) % 8; f.style.backgroundPosition = `${k / 7 * 100}% 0`; w.style.opacity = [.86, .94, 1, .9, .82, .96, .88, 1][k]; };
+  requestAnimationFrame(tick);
+}
 /* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
 /* frames in img/cats.png: walk 0-7, run 8-13, sit 14-19 with a slow tail, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40 */
 const walkF = s => (s | 0) % 8, runF = s => 8 + (s | 0) % 6;
@@ -144,19 +164,20 @@ const HABIT = [{ acts: ['stretch', 'sleep', 'sit'], pace: 40, rest: 7 }, { acts:
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
+  fireside(m);
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
-    waver(m.querySelector('.ava')); const G = m.querySelector('.ground'); let last = performance.now();
-    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: (G.clientWidth < 700 ? [.22, .5, .75] : [.05, .47, .87])[i] * G.clientWidth, y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
+    const G = m.querySelector('.ground'), S = parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, fx = +getComputedStyle(G).getPropertyValue('--fx') || 10, X0 = S * 36, small = G.clientWidth < 700; let last = performance.now();
+    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: [X0 + S * 4, G.clientWidth * (small ? .74 : .56), G.clientWidth * (small ? .54 : .84)][i], y: [6, 26, 12][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
     cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
     cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
     const tick = t => {
-      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), cw = G.children[0].offsetWidth, W = G.clientWidth - cw; last = t;
+      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.min(.05, (t - last) / 1000), cw = cats[0].el.offsetWidth, W = G.clientWidth - cw; last = t;
       for (const c of cats) {
         c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = Math.random() * W; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
+        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { for (let k = 0; k < 20; k++) { c.to = X0 + Math.random() * (W - X0); const mid = (c.to + cw / 2) / S - fx; if (mid > 84 && mid < 126) continue; if (Math.abs(c.to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - c.to) > cw * .8)) break; } c.run = c.run || c.h.runs || 0; } }
         else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; c.t0 = null; f = c.run ? runF(c.t * 14) : walkF(c.t * 8); }
-        c.x = clamp(c.x, 0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
+        c.x = clamp(c.x, X0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
       }
     };
     requestAnimationFrame(tick);
