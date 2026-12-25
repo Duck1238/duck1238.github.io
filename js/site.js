@@ -205,7 +205,7 @@ function runBar(t) {
   if (!bar) { walk = 0; return; } walk = requestAnimationFrame(runBar); const dt = Math.min(.05, (t - bl) / 1000); bl = t;
   let a = 0; bar.secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 220) a = i; });
   if (a !== bar.act) { bar.act = a; bar.btns.forEach((b, i) => i === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); const b = bar.btns[a]; bar.ind.style.transform = `translateX(${b.offsetLeft}px)`; bar.ind.style.width = b.offsetWidth + 'px'; const L = b.parentNode; if (L.scrollWidth > L.clientWidth) L.scrollTo({ left: b.offsetLeft - 40, behavior: 'smooth' }); }
-  const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight, end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 90), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
+  const pv = bar.j.previousElementSibling, top = pv.offsetTop + pv.offsetHeight + parseFloat(getComputedStyle(bar.j).marginTop), end = document.documentElement.scrollHeight - innerHeight - 200, pr = clamp((scrollY - top + 64) / Math.max(1, end - top), 0, 1), to = pr * (bar.track.clientWidth - 90), d = to - bar.x; bar.x += d * (1 - Math.pow(.004, dt));
   const v = Math.abs(d); if (v > 1.5) { bar.dir = Math.sign(d); bar.rest = 0; bar.t += dt * (v > 90 ? 14 : 11); } else bar.rest += dt;
   const f = v > 90 ? runF(bar.t) : v > 1.5 ? walkF(bar.t) : pr > .985 ? ACT.sleep(t) : bar.rest < .2 ? 1 : ACT.sit(t);
   face(bar.c, bar.row, f); bar.c.style.transform = `translate3d(${bar.x.toFixed(1)}px,0,0) scaleX(${bar.dir})`;
