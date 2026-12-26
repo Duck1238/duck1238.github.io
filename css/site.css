@@ -181,7 +181,7 @@ s{text-decoration-thickness:1px;opacity:.75}
 .px{position:absolute;image-rendering:pixelated;background-repeat:no-repeat}
 .rug{width:calc(var(--s)*70);left:calc(var(--s)*(var(--fx) + 68));top:calc(var(--s)*6)}
 .fire{width:calc(var(--s)*83);height:calc(var(--s)*90);left:calc(var(--s)*var(--fx));top:calc(var(--s)*-48);background-image:url(../img/about-fire.png);background-size:800% 100%;z-index:1}
-.rock{width:calc(var(--s)*50);height:calc(var(--s)*65);left:calc(var(--s)*(var(--fx) + 80));top:calc(var(--s)*-29);padding:0;border:0;background-color:transparent;background-image:url(../img/about-chair.png);background-size:900% 400%;z-index:2}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rock{width:calc(var(--s)*49);height:calc(var(--s)*59);left:calc(var(--s)*(var(--fx) + 78));top:calc(var(--s)*-28);padding:0;border:0;background-color:transparent;background-image:url(../img/about-chair.png);background-size:900% 400%;z-index:2}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .glow{position:absolute;z-index:2;pointer-events:none;left:calc(var(--s)*(var(--fx) - 26));top:calc(var(--s)*-44);width:calc(var(--s)*146);height:calc(var(--s)*110);background:radial-gradient(closest-side,rgba(255,186,96,.34),rgba(255,160,80,.16) 45%,transparent);mix-blend-mode:soft-light}
 /* the scene's layers share one height: 124 art pixels above the floor line, 52 below. Left is fixed, right hugs the edge, the middle floats between */
 .lay{top:calc(var(--s)*-124);height:calc(var(--s)*176);background-size:100% 100%;pointer-events:none}
@@ -204,7 +204,7 @@ s{text-decoration-thickness:1px;opacity:.75}
 .out .ground{border:0;box-shadow:none;background-size:calc(var(--s)*160) calc(var(--s)*54);background-repeat:repeat-x;image-rendering:pixelated}
 .out .hung figure:hover,.out .hung figure:nth-child(even):hover{transform:none}.out .hung figure::after{content:"";position:absolute;z-index:-1;left:calc(50% - 1px);bottom:calc(100% + 10px);width:3px;height:1400px;background:repeating-linear-gradient(#c39a63 0 6px,#8a6238 6px 9px)}
 .back{left:0;right:0;top:calc(var(--s)*-64);height:calc(var(--s)*70);background-size:calc(var(--s)*480) 100%;background-repeat:repeat-x}
-.out .seat{width:calc(var(--s)*92);height:calc(var(--s)*70);background-size:400% 100%}.summer .seat{left:calc(var(--s)*(var(--fx) + 43));top:calc(var(--s)*-42)}.fall .seat{left:calc(var(--s)*(var(--fx) + 22));top:calc(var(--s)*-40)}.spring .seat{left:calc(var(--s)*(var(--fx) + 38));top:calc(var(--s)*-41)}
+.out .seat{background-size:400% 100%}.summer .seat{width:calc(var(--s)*51);height:calc(var(--s)*52);left:calc(var(--s)*(var(--fx) + 62));top:calc(var(--s)*-24)}.fall .seat{width:calc(var(--s)*69);height:calc(var(--s)*56);left:calc(var(--s)*(var(--fx) + 41));top:calc(var(--s)*-26)}.spring .seat{width:calc(var(--s)*38);height:calc(var(--s)*52);left:calc(var(--s)*(var(--fx) + 66));top:calc(var(--s)*-23)}
 .foam{left:calc(var(--s)*-8);right:calc(var(--s)*-8);top:0;height:calc(var(--s)*12);background:url(../img/about-summer-foam.png) 0 0/calc(var(--s)*160) 100% repeat-x;animation:tide 5s ease-in-out infinite alternate}@keyframes tide{to{transform:translate(calc(var(--s)*5),calc(var(--s)*2))}}
 .flame{width:calc(var(--s)*30);height:calc(var(--s)*30);left:calc(var(--s)*(var(--fx) + 102));top:calc(var(--s)*-2);background:url(../img/about-flame.png) 0 0/400% 100% no-repeat;animation:lights .56s steps(4,jump-none) infinite}
 .fall .glow{left:calc(var(--s)*(var(--fx) + 42));top:calc(var(--s)*-44)}
