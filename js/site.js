@@ -163,7 +163,7 @@ const aboutPage = (S = Room.season) => `<article class="ab">
 ${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
   </div>
 </section>
-<section class="ab-s toys"><h2>Games I’ve made</h2><div>${Object.entries(GAMES).map(([g, q]) => `<a class="gm" href="#play-${g}"><img src="${img('covers/play-' + g)}" width="480" height="390" alt=""><b>${q.name}</b><span>${q.line}</span><i>Play</i></a>`).join('')}</div></section>
+<p class="toys">Get to know me by playing a game: <a href="#play-fishing">Gone fishing</a> or <a href="#play-zoomies">Zoomies Cup</a></p>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}<a class="go" href="#work">See my projects</a></p></section>
 </article>`;
