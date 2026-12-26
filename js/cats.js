@@ -1,4 +1,4 @@
-/* Rolly, Polly and Olly, on the About page and at the foot of the pages.
+/* Rolly, Polly and Olly: in the room (room.js moves them there), on the About page and at the foot of the pages.
    Nothing loops: each cat keeps choosing what to do next by its own nature, never what it just did, and rarely what another cat is doing.
    Frames in img/shared/cats.png: walk 0-7, run 8-13, sit 14-19, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40, look right 41-42, look left 43-44,
    wash 45-48, yawn 49-50, loaf 51-53, knead 54-55, stand 56-57, sniff 58-59, crouch 60-61, bat 62-63 */
@@ -31,20 +31,20 @@ const Cats = (() => {
   ], MOVES = ['wander', 'greet', 'play', 'zoom'], TIP = [50, 49, 45] /* how far a front paw reaches, in frame 63 */;
 
   /* ---------- one cat ---------- */
-  const show = (c, f) => { if (f !== c.f) { c.f = f; c.el.style.setProperty('--f', f); } }, make = (el, i, more) => { el.style.setProperty('--r', i); return { el, i, x: 0, y: 0, ty: 0, dir: 1, a: null, t: 0, ph: 0, plan: [], past: [], stayed: 0, ...more }; };
-  const begin = (c, a) => { c.a = a; c.t = 0; c.el.classList.toggle('zz', !!a.zz); };
+  const show = (c, f) => { if (f !== c.f) { c.f = f; c.el.style.setProperty('--f', f); } }, make = (el, i, more) => { el?.style.setProperty('--r', i); return { el, i, x: 0, y: 0, ty: 0, dir: 1, a: null, t: 0, ph: 0, plan: [], past: [], stayed: 0, ...more }; };
+  const begin = (c, a) => { c.a = a; c.t = 0; c.el?.classList.toggle('zz', !!a.zz); };
   function next(c) {
     for (;;) {
       let s = c.plan.shift(); if (!s) { choose(c); s = c.plan.shift(); }
       if (typeof s === 'function') { s(); continue; }
-      if (s.go != null) { c.a = null; c.go = s; c.el.classList.remove('zz'); return; }
+      if (s.go != null) { c.a = null; c.go = s; c.el?.classList.remove('zz'); return; }
       begin(c, s); return;
     }
   }
   function choose(c) {
     const w = {}, moved = MOVES.includes(c.past[0]); let sum = 0;
     for (const [k, v] of Object.entries(NATURE[c.i])) {
-      const mv = MOVES.includes(k); if (mv && (!c.home || c.hold)) continue; if (k === 'wander' ? c.past[0] === k : c.past.includes(k)) continue;
+      const mv = MOVES.includes(k); if (mv && (!c.home?.[k] || c.hold || c.near > 0)) continue; if (k === 'wander' ? c.past[0] === k : c.past.includes(k)) continue;
       sum += w[k] = v * (mv ? moved ? .35 : 1 + c.stayed * .5 : 1) * (c.all.some(o => o !== c && o.past[0] === k && !mv) ? .15 : 1);
     }
     let r = Math.random() * sum, k = 'look'; for (const n in w) if ((r -= w[n]) <= 0) { k = n; break; }
@@ -125,5 +125,5 @@ const Cats = (() => {
     cats.forEach(c => { if (c.i) begin(c, ACT[FIRST[c.i]]()); else { c.plan = [ACT.yawn(), ACT.stretch()]; begin(c, ACT.sleep(R(6, 10))); } }); let last = performance.now();
     setInterval(() => { const t = performance.now(), dt = Math.min(.3, (t - last) / 1000); last = t; if (document.hidden || !els[0].offsetParent) return; for (const c of cats) { rest(c, dt); show(c, c.a.f(c.t)); } }, 100);
   }
-  return { roam, stay };
+  return { roam, stay, ACT, make, next, rest, begin, R, any };
 })();

@@ -5,8 +5,8 @@ const { season, month } = Room, CATS = season === 'winter' && month === 12 ? 'xm
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, rnd = (a, b) => a + Math.random() * (b - a);
 const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `img/say-hi/hi-${n}.webp`; });
 /* sprite sizes: the swing sheet goes from far back (up and to the right) to far forward, 21 steps across; holding on, blinking, waving, waving */
-const SW = { w: 80, h: 94, ax: 43, ay: 73 }, TREE = { ax: 75, ay: 127 + 24 }, CW = 56, CH = 56, DROP = 22;
-const MOUTH = [[6,-36],[5,-35],[4,-34],[3,-33],[2,-32],[1,-32],[0,-31],[-1,-30],[-3,-30],[-4,-29],[-5,-28],[-6,-28],[-7,-27],[-8,-27],[-10,-26],[-11,-26],[-12,-26],[-13,-25],[-14,-25],[-15,-25],[-16,-25]], /* where the seat is over the ground at each step */ SHIFT = [[20,-8],[18,-8],[16,-7],[14,-6],[12,-5],[10,-4],[8,-3],[6,-3],[4,-2],[2,-1],[0,0],[-2,1],[-4,2],[-6,3],[-8,3],[-10,4],[-12,5],[-14,6],[-16,7],[-18,8],[-20,8]];
+const SW = { w: 82, h: 95, ax: 43, ay: 74 }, TREE = { ax: 75, ay: 127 + 24 }, CW = 56, CH = 56, DROP = 22;
+const MOUTH = [[5,-36],[5,-35],[4,-34],[3,-33],[2,-32],[1,-32],[0,-31],[-1,-30],[-3,-30],[-4,-29],[-5,-28],[-6,-28],[-7,-27],[-8,-27],[-10,-26],[-11,-26],[-12,-26],[-13,-25],[-14,-25],[-15,-25],[-16,-25]], /* where the seat is over the ground at each step */ SHIFT = [[20,-8],[18,-8],[16,-7],[14,-6],[12,-5],[10,-4],[8,-3],[6,-3],[4,-2],[2,-1],[0,0],[-2,1],[-4,2],[-6,3],[-8,3],[-10,4],[-12,5],[-14,6],[-16,7],[-18,8],[-20,8]];
 const LOOK = {
   winter: { land: ['#aebbe0', '#c3cfec', '#d8e1f5', '#f0f4fd'], pine: ['#2b356a', '#5a659c'] },
   spring: { land: ['#4d8052', '#5f955c', '#74a968', '#8fc07a'], pine: ['#273262', '#2f3c70'] },

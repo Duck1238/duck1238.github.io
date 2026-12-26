@@ -11,7 +11,7 @@ cv.width = R.BW; cv.height = R.BH; ctx.imageSmoothingEnabled = false;
 /* a critically damped spring: smooth, never overshoots into jitter */
 const spring = (v, w = 9) => ({ v, t: v, s: 0, w, step(dt) { const a = -2 * this.w * this.s - this.w * this.w * (this.v - this.t); this.s += a * dt; this.v += this.s * dt; return this.v; }, snap(x) { this.v = this.t = x; this.s = 0; } });
 
-let atlas, sky = {}, alpha, night = spring(0, 5), lampOn = true, light, neon, paused = false;
+let atlas, kit, kitL, kitA, things, sky = {}, alpha, night = spring(0, 5), lampOn = true, light, neon, paused = false;
 const GAMES = new Set(['play', 'fishing', 'zoomies']);   // the sign and the two machines: LED arrows point at them, so they get no gold marker
 const hour = new Date().getHours(), isNight = hour < 6 || hour >= 18, skyKey = hour < 6 || hour >= 20 ? 'night' : hour >= 17 || hour < 8 ? 'dusk' : 'day';
 const P = (x, y, z = 0) => [x - y - R.X0, (x + y) / 2 - z - R.Y0];
@@ -26,9 +26,9 @@ for (const [k, g] of Object.entries(groups)) {
   spot[k] = { x: (a + b) / 2, top: t, y: (t + u) / 2, l: a, r: b, b: u }; const m = g.find(i => i.mark), f = m && m.frames[0]; Object.assign(spot[k], m ? { mx: m.px + f[4] + f[2] / 2, mt: m.py + f[5] } : { mx: spot[k].x, mt: t }); lift[k] = spring(0, 22);
 }
 const sil = new Map();
-function silhouette(f) {
-  const k = f.join(); if (sil.has(k)) return sil.get(k);
-  const c = mk(f[2], f[3]), g = c.getContext('2d'); g.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff1b8'; g.fillRect(0, 0, f[2], f[3]); sil.set(k, c); return c;
+function silhouette(f, src = atlas, id = '') {
+  const k = id + f.join(); if (sil.has(k)) return sil.get(k);
+  const c = mk(f[2], f[3]), g = c.getContext('2d'); g.drawImage(src, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff1b8'; g.fillRect(0, 0, f[2], f[3]); sil.set(k, c); return c;
 }
 
 /* ---------- floor grid and paths ---------- */
@@ -37,63 +37,106 @@ items.forEach(i => { if (!i.rug) { const [x, y, w, d] = i.tiles; for (let a = 0;
 /* low walls between the rooms: nobody steps over them */
 const shut = new Set((R.low || []).flatMap(([o, x, y]) => { const a = o === 'x' ? [x, y - 1] : [x - 1, y]; return [at(...a) + '>' + at(x, y), at(x, y) + '>' + at(...a)]; }));
 const step = (x, y, dx, dy) => free(x + dx, y + dy) && !shut.has(at(x, y) + '>' + at(x + dx, y + dy));
-function path(x, y, tx, ty) {
+function path(x, y, tx, ty, around) {
   const from = new Map([[at(x, y), -1]]), q = [[x, y]]; let best = [x, y], bd = 1e9;
   while (q.length) {
     const [cx, cy] = q.shift(), d = Math.hypot(cx - tx, cy - ty); if (d < bd) { bd = d; best = [cx, cy]; } if (!d) break;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const nx = cx + dx, ny = cy + dy; if (!free(nx, ny) || from.has(at(nx, ny)) || (dx && dy ? !step(cx, cy, dx, 0) || !step(cx, cy, 0, dy) || !step(cx + dx, cy, 0, dy) || !step(cx, cy + dy, dx, 0) : !step(cx, cy, dx, dy))) continue; from.set(at(nx, ny), at(cx, cy)); q.push([nx, ny]);
+      const nx = cx + dx, ny = cy + dy; if (!free(nx, ny) || from.has(at(nx, ny)) || around?.has(at(nx, ny)) || (dx && dy ? !step(cx, cy, dx, 0) || !step(cx, cy, 0, dy) || !step(cx + dx, cy, 0, dy) || !step(cx, cy + dy, dx, 0) : !step(cx, cy, dx, dy))) continue; from.set(at(nx, ny), at(cx, cy)); q.push([nx, ny]);
     }
   }
-  const out = []; let k = at(...best); while (k >= 0 && from.get(k) !== -1) { out.unshift([(k % R.RW + .5) * T, ((k / R.RW | 0) + .5) * T]); k = from.get(k); } return out;
+  const out = []; let k = at(...best); while (k >= 0 && from.get(k) !== -1) { out.unshift([(k % R.RW + .5) * T, ((k / R.RW | 0) + .5) * T]); k = from.get(k); } out.d = bd; return out;
 }
 
 /* ---------- people and cats ---------- */
-const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
+const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, sp: 40 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
-const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 11, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 4, 3, { name: 'Olly' })];
-cats.forEach((c, i) => { c.beat = [.34, .3, .34][i]; c.sp = [21, 20, 19][i]; });
-const PACE = { walk: .065, run: .065, sit: .16, sleep: 1.3 };
+const cats = [[1, 6], [11, 3], [4, 3]].map(([x, y], i) => mob(null, x, y, { cat: i, name: ['Rolly', 'Polly', 'Olly'][i], sp: [21, 20, 19][i], z: 0, ph: 0, dir: [3, 1, 3][i] }));
 const mobs = [me, ...cats];
-const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)];
-const send = (m, x, y) => { m.path = path(...tileOf(m), x, y); if (m.path.length) m.mode = 'walk'; };
+const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)], gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/* I walk around a cat that sits in my way. Where there is no way around, I take a small step aside (see aside) */
+function send(m, x, y) {
+  const from = tileOf(m); m.goal = [x, y]; m.path = path(...from, x, y);
+  if (m.me) { const sit = new Set(cats.filter(c => !c.path.length).map(c => at(...tileOf(c)))); sit.delete(at(...from)); if (m.path.some(([a, b]) => sit.has(at(a / T | 0, b / T | 0)))) { const p = path(...from, x, y, sit); if (p.d <= m.path.d + 1.5 && p.length <= m.path.length + 9) m.path = p; } }
+  if (m.path.length) m.mode = 'walk'; else if (m.me && m.mode === 'walk') m.mode = 'stand';
+}
 const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
-let zoom5 = 0;
-function zoomies(s = 7) { zoom5 = s; cats.forEach(c => { c.path = []; c.wait = 0; }); }
 /* a cat stops when it comes up to me */
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
-/* I never get stuck behind a cat: whoever is in my way gets up and trots aside */
-function dodge(c) {
-  if (c.scoot > 0) return; const [cx, cy] = tileOf(c), way = [[me.x, me.y], ...me.path]; let best = null, bs = -1e9;
-  for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++) {
-    if (!free(x, y) || (x === cx && y === cy)) continue; const p = path(cx, cy, x, y), e = p[p.length - 1]; if (!e || (e[0] / T | 0) !== x || (e[1] / T | 0) !== y) continue;
-    const X = e[0], Y = e[1]; let near = 1e9; way.forEach(([ax, ay], i) => { const [bx, by] = way[i + 1] || [ax, ay], L = Math.hypot(bx - ax, by - ay) || 1, k = clamp(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / L / L, 0, 1); near = Math.min(near, Math.hypot(ax + (bx - ax) * k - X, ay + (by - ay) * k - Y)); });
-    const v = Math.min(near, 44) - p.length * 7 - (cats.some(o => o !== c && Math.hypot(o.x - X, o.y - Y) < 26) ? 20 : 0); if (v > bs) { bs = v; best = p; }
-  }
-  c.scoot = 1.4; if (best) { c.path = best; c.mode = 'walk'; c.t = 0; }
+function aside(dt) {
+  let ox = 0, oy = 0;
+  if (me.path.length) { const [tx, ty] = me.path[0], d = Math.hypot(tx - me.x, ty - me.y) || 1, ux = (tx - me.x) / d, uy = (ty - me.y) / d; for (const c of cats) { const dx = c.x - me.x, dy = c.y - me.y, ahead = dx * ux + dy * uy, off = dx * -uy + dy * ux; if (ahead < -16 || ahead > 34 || Math.abs(off) > 17) continue; const s = off > 0 ? -1 : 1, by = 18 - Math.abs(off), ok = s => free((me.x - uy * s * by) / T | 0, (me.y + ux * s * by) / T | 0), k = ok(s) ? s : -s; ox = -uy * k * by; oy = ux * k * by; } }
+  const v = Math.min(1, dt * 7); me.ox = (me.ox || 0) + (ox - (me.ox || 0)) * v; me.oy = (me.oy || 0) + (oy - (me.oy || 0)) * v;
 }
-function inTheWay(m, dt) {
-  if (m.me) { cats.forEach(c => { if (closing(me, c, 58)) dodge(c); }); return false; }
-  if (m.scoot > 0) return false;
-  if (!closing(m, me, 36)) return false; m.path = []; m.mode = 'sit'; m.wait = 1.5 + Math.random() * 3; return true;
+function walk(m, dt, speed) {
+  const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = speed * dt;
+  if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); return !m.path.length; }
+  m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); return false;
 }
-function stepMob(m, dt) {
-  m.t += dt; if (m.hop > 0) m.hop = Math.max(0, m.hop - dt * 2.4); if (m.hearts > 0) m.hearts -= dt; if (m.scoot > 0) m.scoot -= dt;
-  const mad = zoom5 > 0 && !m.me;
+function stepMe(m, dt) {
+  m.t += dt; aside(dt);
   if (m.path.length) {
-    if (inTheWay(m, dt)) return;
-    const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = (mad || m.scoot > 0 ? 110 : m.sp) * dt;
-    if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); if (!m.path.length) { m.mode = m.me ? 'stand' : 'sit'; m.wait = m.me ? 8 + Math.random() * 8 : 2 + Math.random() * 7; if (m.face != null) { m.dir = m.face; m.face = null; } } }
-    else { m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); m.mode = 'walk'; }
+    const n = m.path.length; if (walk(m, dt, m.sp)) { m.mode = 'stand'; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.dir = m.face; m.face = null; } }
+    else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
     return;
   }
-  m.wait -= dt; if (m.wait > 0) return;
-  if (mad) return send(m, ...anywhere());
-  if (m.me) { if (!open) send(m, ...anywhere()); m.wait = 9; return; }
-  if (m.mode === 'sit' && Math.random() < .6) { m.mode = Math.random() < .55 ? 'sleep' : 'trick'; m.wait = m.mode === 'sleep' ? 8 + Math.random() * 10 : 5.4; m.t = 0; return; }
-  if (m.follow && Math.random() < .6) { const [x, y] = tileOf(me); return send(m, clamp(x + (Math.random() < .5 ? 1 : -1), 0, R.RW - 1), y); }
-  send(m, ...anywhere()); m.wait = 2;
+  m.wait -= dt; if (m.wait > 0) return; if (!open) send(m, ...anywhere()); m.wait = 9;
 }
+
+/* ---------- the cats decide for themselves (see cats.js). They never leave because I come near ---------- */
+const { ACT, R: rnd, any } = Cats, puffs = [], RUN = 84, BED = items.find(i => i.id === 'catbed'), toy = { x: 0, y: 0, vx: 0, vy: 0, q: 0 }; [toy.x, toy.y] = any([[3, 4], [5, 5], [9, 2]]).map(v => (v + .5) * T);
+const love = (x, y) => puffs.push({ x, y, t: 0 }), mid = v => (v + .5) * T, room = (x, y, m, near = 30) => mobs.every(o => o === m || Math.hypot((o.path.length ? o.path[o.path.length - 1][0] : o.x) - x, (o.path.length ? o.path[o.path.length - 1][1] : o.y) - y) > near);
+const tile = (m, lo, hi) => { for (let i = 0; i < 60; i++) { const [x, y] = anywhere(), d = Math.hypot(mid(x) - m.x, mid(y) - m.y) / T; if (d >= lo && d <= hi && room(mid(x), mid(y), m)) return [x, y]; } return null; };
+const go = (x, y, v, fine) => ({ go: [x, y], v, fine }), to = (X, Y, v) => go(X / T | 0, Y / T | 0, v, [X, Y]), inside = (X, Y) => free(Math.floor(X / T), Math.floor(Y / T)), right = m => m.dir > 1;
+let busy = null;
+cats.forEach((m, i) => {
+  const c = m.mind = Cats.make(null, i, {}); c.m = m; const turn = o => { m.dir = o.x - o.y > m.x - m.y ? 3 : 1; };
+  c.home = {
+    bed: () => BED && Math.random() < [.75, .25, .25][i] && cats.every(o => o === m || Math.hypot(o.x - mid(2), o.y - mid(8)) > 40) ? [{ go: [3, 8], v: 1 }, { go: [3, 8], v: .8, fine: [mid(2), mid(8)], bed: 1 }] : [],
+    wander() { if (i === 1 && Math.random() < .4 && gap(m, me) > 90 && !me.path.length) return c.home.visit(); const a = tile(m, 1.5, 6.5); if (!a) return null; const p = [go(...a, any([.85, 1, 1, 1.3]))]; if (Math.random() < .45) p.push(any([ACT.sniff, ACT.stand])()); return p; },
+    visit() { const [x, y] = tileOf(me), a = any([[[1, 0], [0, 1]], [[0, 1], [1, 0]], [[-1, 0], [1, 0]]]).map(([a, b]) => [x + a, y + b]).find(([a, b]) => free(a, b) && room(mid(a), mid(b), m, 24)); return a ? [go(...a, 1.2), () => turn(me), ACT.sit(rnd(3, 6))] : null; },   // Polly likes to come and sit with me
+    zoom() { const a = gap(m, me) > 130 && tile(m, 4, 12); return a ? [{ go: a, run: 1 }, ACT.stand(.5), ACT.look()] : null; },
+    greet() {
+      if (busy) return null; const b = any(cats.filter(o => o !== m && o.mind.a && !o.mind.a.zz && o.z < 2 && !o.mind.hold)); if (!b) return null; const s = any([[1, -1], [-1, 1]]).find(s => inside(b.x + s * 19, b.y - s * 19) && room(b.x + s * 19, b.y - s * 19, m, 22)); if (!s) return null;
+      busy = c; b.mind.hold = true; b.mind.plan = b.mind.plan.filter(q => typeof q !== 'function' && q.go == null); const done = () => { b.mind.hold = false; busy = null; };
+      return [to(b.x + s * 19, b.y - s * 19, any([1, 1.3])), () => {
+        if (gap(m, b) > 44) { done(); return; } turn(b); if (b.mind.a?.zz) { c.plan = [ACT.stand(.8), ACT.loaf(rnd(5, 8)), done]; return; }
+        b.mind.plan = [{ len: rnd(2, 2.6), look: m, f: () => 14 }, any([ACT.wash, ACT.loaf, ACT.sit])()]; Cats.next(b.mind); const [ax, ay] = P(m.x, m.y), [bx, by] = P(b.x, b.y); setTimeout(() => love((ax + bx) / 2, (ay + by) / 2 - 34), 500); c.plan = [ACT.stand(1.9), any([ACT.sit, ACT.loaf, ACT.wash])(), done];
+      }];
+    },
+    play(hits = 2 + (Math.random() * 3 | 0)) {                                                      // creeps up on the toy, bats it across the floor and goes after it
+      if (busy) return null; const K = ([50, 49, 45][i] + 3 - 28) / 2, open_ = s => { let n = 0; while (n < 5 && inside(toy.x + s * n * 14, toy.y - s * n * 14)) n++; return n; }, side = () => { const o = [1, -1].filter(s => inside(toy.x - s * K, toy.y + s * K) && open_(s) > 1).sort((a, b) => open_(b) - open_(a) + (Math.random() - .5)); return o[0] || 0; }; if (!side()) return null; busy = c;
+      const hit = n => () => { const s = n && side(); if (!s) { busy = null; c.plan = [any([ACT.sit, ACT.loaf, ACT.wash])()]; return; } c.plan = [{ ...to(toy.x - s * K, toy.y + s * K), run: 1 }, () => { m.dir = s > 0 ? 3 : 1; if (Math.hypot(toy.x - m.x, toy.y - m.y) > K * 1.42 + 12) { c.plan = [hit(n)]; return; } c.plan = [ACT.bat(), ACT.stand(rnd(.2, .7)), hit(n - 1)]; setTimeout(() => { const v = rnd(48, 82); toy.vx = s * v; toy.vy = -s * v + rnd(-14, 14); }, 130); }]; };
+      const s = side(); return [to(toy.x - s * K, toy.y + s * K, 1), () => { m.dir = s > 0 ? 3 : 1; }, ACT.crouch(), hit(hits)];
+    }
+  };
+});
+cats.forEach(m => { const c = m.mind; c.all = cats.map(o => o.mind); const k = [['loaf', 'yawn', 'stretch'], ['wash', 'roll', 'look'], ['wave', 'look']][c.i], q = any(k); c.past = [q]; Cats.begin(c, ACT[q]()); c.plan = [ACT.sit(rnd(1, 4))]; });
+function stepCat(m, dt) {
+  const c = m.mind, d = gap(m, me); c.near = d < 66 ? (c.met = (c.met || 0) + dt) < 20 ? 1 : 0 : (c.met = 0);                       // while I'm close by, a cat stays where it is
+  if (m.path.length) {
+    if (!m.run && closing(m, me, 34)) { m.path = []; if (busy === c) { cats.forEach(o => { o.mind.hold = false; }); busy = null; } c.plan = [ACT.sit(rnd(2, 5))]; Cats.next(c); }
+    else { const v = m.run ? RUN : m.sp * (c.go.v || 1); m.ph += dt * (m.run ? 14 : v * .6); if (walk(m, dt, v)) Cats.next(c); }
+  } else if (c.a) Cats.rest(c, dt);
+  for (let n = 0; !c.a && !m.path.length && n < 9; n++) { const g = c.go; m.path = path(...tileOf(m), ...g.go); m.run = !!g.run; const e = m.path[m.path.length - 1]; if (e && ((e[0] / T | 0) !== g.go[0] || (e[1] / T | 0) !== g.go[1])) m.path = []; else if (g.fine) { if (e && !g.bed) m.path.pop(); m.path.push([...g.fine]); } if (!m.path.length) Cats.next(c); else if (g.fine && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.y) < .5 && m.path.length < 2) { m.path = []; Cats.next(c); } }
+  const inBed = BED && Math.hypot(m.x - mid(2), m.y - mid(8)) < 17; m.z += clamp((inBed ? 9 : 0) - m.z, -60 * dt, 60 * dt);
+}
+/* the drawing for this moment. A sitting cat looks up at me when I walk by, and follows the toy */
+function pose(m) {
+  if (calm.matches) return [51, 14, 38][m.cat]; const c = m.mind; if (!c.a) return m.run ? 8 + (m.ph | 0) % 6 : (m.ph | 0) % 8; const f = c.a.f(c.t), toyOn = Math.hypot(toy.vx, toy.vy) > 14 && Math.hypot(toy.x - m.x, toy.y - m.y) < 170 && busy !== c, o = c.a.look || (toyOn ? toy : me.path.length && gap(m, me) < 74 ? me : null);
+  return o && f >= 14 && f < 21 ? (o.x - o.y > m.x - m.y) === right(m) ? 41 : 43 : f;
+}
+function stepToy(dt) {
+  if (me.path.length && Math.hypot(me.x - toy.x, me.y - toy.y) < 12 && Math.hypot(toy.vx, toy.vy) < 20) { const [tx, ty] = me.path[0], d = Math.hypot(tx - me.x, ty - me.y) || 1; toy.vx = (tx - me.x) / d * 90 + rnd(-20, 20); toy.vy = (ty - me.y) / d * 90 + rnd(-20, 20); }
+  if (!toy.vx && !toy.vy) return; const x = toy.x + toy.vx * dt, y = toy.y + toy.vy * dt, pad = 5, ok = (x, y) => inside(x - pad, y - pad) && inside(x + pad, y - pad) && inside(x - pad, y + pad) && inside(x + pad, y + pad) && !(x > 10 * T - pad && y > 5 * T - pad);
+  if (ok(x, toy.y)) toy.x = x; else toy.vx *= -.55; if (ok(toy.x, y)) toy.y = y; else toy.vy *= -.55; const k = Math.exp(-1.35 * dt); toy.q += (toy.vx - toy.vy) * dt / 7; toy.vx *= k; toy.vy *= k; if (Math.hypot(toy.vx, toy.vy) < 5) toy.vx = toy.vy = 0;
+}
+/* pet a cat: a heart, then its own answer. Every third time they all get the zoomies */
+function pet(m) {
+  const c = m.mind, [x, y] = P(m.x, m.y, m.z); love(x, y - 36); m.pets = (m.pets || 0) + 1; if (busy === c || c.hold) return; if (m.pets % 3 === 0) return zoomies();
+  m.path = []; c.plan = c.a?.zz ? [ACT.yawn(), ACT.stretch(), ACT.sit()] : [[ACT.knead, ACT.roll, ACT.wave][c.i](), ACT.sit()]; Cats.next(c);
+}
+function zoomies() { cats.forEach(m => { const c = m.mind; if (busy === c || c.hold) return; m.path = []; c.plan = [1, 2, 3].map(() => ({ go: anywhere(), run: 1 })).concat(ACT.stand(.6), ACT.sit()); Cats.next(c); }); }
 
 /* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
 const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
@@ -103,7 +146,7 @@ const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], sum
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
-  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
+  const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.yard) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
   const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6.8, 11]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
   spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree; if (!i) { sway.x = Math.round(x); sway.y = Math.round(y); }   // kept clear of the project bar
@@ -150,14 +193,15 @@ let drawn = [], hot = null, open = null, hotCat = null;
 function drawFrame(now) {
   ctx.drawImage(sky[skyKey], 0, 0); if (land.cap) ctx.drawImage(land.cap, 0, 0);
   for (const i of rugs) { const [x, y, w, h, ox, oy] = i.frames[0]; ctx.drawImage(atlas, x, y, w, h, i.px + ox, i.py + oy, w, h); }
-  for (const m of mobs) { const r = m.me ? 7 : 8; m.box = { x0: m.x - r, x1: m.x + r, y0: m.y - r, y1: m.y + r, z0: 0, z1: m.me ? 46 : 26 }; }
+  for (const m of mobs) { const r = m.me ? 7 : 8, x = m.x + (m.ox || 0), y = m.y + (m.oy || 0), z = m.z > 2 ? 17 : 0; m.box = { x0: x - r, x1: x + r, y0: y - r, y1: y + r, z0: z, z1: z + (m.me ? 46 : 26) }; }
+  if (things) toy.box = { x0: toy.x - 4, x1: toy.x + 4, y0: toy.y - 4, y1: toy.y + 4, z0: 0, z1: 9 };
   drawn = [];
-  for (const d of order([...solids, ...mobs])) {
-    if (d.set) {
-      const md = d.mode === 'walk' && !d.me && (zoom5 > 0 || d.scoot > 0) ? 'run' : d.mode, fr = d.set[md + d.dir] || d.set[(d.me ? 'stand' : 'sit') + d.dir], f = fr[Math.floor(d.t / (d.me ? .13 : PACE[md] || d.beat)) % fr.length], [px, py] = P(d.x, d.y, Math.sin(d.hop * Math.PI) * 14);
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((d.x + d.y) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((d.x + d.y) / 2 - R.Y0) - 3, s * 2 - 6, 6);
-      if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
-      if (d.hearts > 0) heart(px, py - 38 - (2 - d.hearts) * 8);
+  for (const d of order(things ? [...solids, ...mobs, toy] : [...solids, ...mobs])) {
+    if (d === toy) { const [px, py] = P(toy.x, toy.y), X = Math.round(px) - 6, Y = Math.round(py) - 9, n = ((Math.floor(toy.q) % 4) + 4) % 4; ctx.fillStyle = 'rgba(58,34,48,.22)'; ctx.fillRect(X + 1, Y + 10, 10, 3); ctx.drawImage(things, n * 12, SEASONS.indexOf(season) * 12, 12, 12, X, Y, 12, 12); drawn.push({ toy: 1, f: [0, 0, 12, 12], X, Y }); continue; }
+    if (d.path) {
+      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), [px, py] = P(gx, gy, d.z || 0), fr = d.me && (d.set[d.mode + d.dir] || d.set['stand' + d.dir]), f = d.me ? fr[Math.floor(d.t / .13) % fr.length] : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; if (!(d.z > 2)) { ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((gx + gy) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((gx + gy) / 2 - R.Y0) - 3, s * 2 - 6, 6); }
+      if (hotCat === d) halo(f, X, Y, src, right(d) ? 'r' : 'l'); ctx.drawImage(src, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
     } else {
       const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go && !d.led ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
@@ -165,6 +209,7 @@ function drawFrame(now) {
   }
   if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   leds(now);
+  for (const q of puffs) heart(q.x, q.y - q.t * 9); for (const m of cats) if (m.mind.a?.zz) { const [px, py] = P(m.x, m.y, m.z); for (const o of [0, 1.6]) { const t = (m.mind.t + o) % 3.2 / 3.2; if (m.mind.t + .01 > o) zee(px + (right(m) ? -13 : 9) + t * 5, py - 21 - t * 13, t); } }
   // markers
   if (!open) for (const k in spot) { if (hot === k || k === 'about' || GAMES.has(k)) continue; const s = spot[k], y = Math.round(s.mt - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.mx), y); }
 }
@@ -174,8 +219,9 @@ function leds(now) {
   if (n > .01) { ctx.globalAlpha = n; for (const d of drawn) if (d.i?.led) ctx.drawImage(atlas, d.f[0], d.f[1], d.f[2], d.f[3], d.X, d.Y, d.f[2], d.f[3]); }
   ctx.globalAlpha = (.2 + n * .5) * beat; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(neon, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
-function halo(f, X, Y) { const s = silhouette(f); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(s, X + a, Y + b); }
+function halo(f, X, Y, src, id) { const s = silhouette(f, src, id); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(s, X + a, Y + b); }
 function gem(x, y) { const row = (w, dy, c) => { ctx.fillStyle = c; ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }; row(1, -1, '#3a2230'); row(2, 0, '#3a2230'); row(3, 1, '#3a2230'); row(4, 2, '#3a2230'); row(4, 3, '#3a2230'); row(3, 4, '#3a2230'); row(2, 5, '#3a2230'); row(1, 6, '#3a2230'); row(0, 7, '#3a2230'); row(0, 0, '#fff1b8'); row(1, 1, '#ffe08a'); row(2, 2, '#f7c14a'); row(2, 3, '#f7c14a'); row(1, 4, '#e89a3c'); row(0, 5, '#e89a3c'); }
+function zee(x, y, t) { x = Math.round(x); y = Math.round(y); ctx.globalAlpha = Math.min(1, t * 6, (1 - t) * 2.4); for (const [c, d] of [['#4a2c3a', 1], ['#fff6e2', 0]]) { ctx.fillStyle = c; for (const [a, b, w] of [[0, 0, 4], [2, 1, 1], [1, 2, 1], [0, 3, 4]]) ctx.fillRect(x + a + d, y + b + d, w, 1); } ctx.globalAlpha = 1; }
 function heart(x, y) { x = Math.round(x) - 3; y = Math.round(y); ctx.fillStyle = '#e8607a'; for (const [a, b, w] of [[1, 0, 2], [4, 0, 2], [0, 1, 7], [0, 2, 7], [1, 3, 5], [2, 4, 3], [3, 5, 1]]) ctx.fillRect(x + a, y + b, w, 1); }
 
 function makeLight() {
@@ -199,14 +245,14 @@ function makeLight() {
 let W = 1, H = 1, base = 2, drag = null, panLimit = 0, visible = true;
 const cam = { x: spring(0, 7), y: spring(0, 7), z: spring(1, 7) };
 const phone = () => W < 760;
-function home() { cam.x.t = home.x; cam.y.t = home.y; cam.z.t = 1; }
+function home() { cam.x.t = home.x; cam.y.t = home.y; cam.z.t = home.z || 1; }
 function layout(first) {
   W = world.clientWidth; H = world.clientHeight; 
-  const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight; world.style.setProperty('--dk', H - lo + 'px');
+  const lo = $('#dock').offsetTop, hi = $('#intro').offsetTop + $('#intro').offsetHeight, fold = phone() && world.classList.contains('fold'), roof = fold ? $('#peek').offsetTop + $('#peek').offsetHeight : hi;   // on a phone the hello box folds away and the house takes its place world.style.setProperty('--dk', H - lo + 'px');
   base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.5 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
   cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
   for (const c of [yard, front]) { c.style.width = YW * base + 'px'; c.style.height = YH * base + 'px'; c.style.left = -YX * base + 'px'; c.style.top = -YY * base + 'px'; }
-  home.x = phone() ? clamp(W / 2 - 208, -28, 0) : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
+  home.x = phone() ? clamp(W / 2 - 208, -28, 0) : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + roof) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; home.yard = phone() ? (lo + hi) / 2 - H / 2 : home.y; home.z = fold ? clamp(Math.min((lo - roof) * .98 / R.BH, W * 1.5 / R.BW) / base, 1, 1.4) : 1; panLimit = Math.max(0, (R.BW * base * home.z - W) / 2 + 30);
   if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
 }
 function focusOn(k) {
@@ -217,7 +263,7 @@ const toRoom = e => { const b = cv.getBoundingClientRect(); return [(e.clientX -
 function pick(x, y, near) {
   // the marker itself is a target too
   if (!open) for (const k in spot) if (!GAMES.has(k) && Math.abs(x - spot[k].mx) <= 9 && Math.abs(y - spot[k].mt + 10) <= 10) return { i: groups[k][0] };
-  for (let i = drawn.length - 1; i >= 0; i--) { const d = drawn[i], px = x - d.X | 0, py = y - d.Y | 0; if (px < 0 || py < 0 || px >= d.f[2] || py >= d.f[3]) continue; if (alpha[((d.f[1] + py) * atlas.width + d.f[0] + px)] > 40) return d; }
+  for (let i = drawn.length - 1; i >= 0; i--) { const d = drawn[i], px = x - d.X | 0, py = y - d.Y | 0; if (px < 0 || py < 0 || px >= d.f[2] || py >= d.f[3]) continue; if (d.toy) return d; if (d.m && !d.m.me ? !kitA || kitA[(d.f[1] + py) * kit.width + d.f[0] + (right(d.m) ? px : 55 - px)] > 40 : alpha[(d.f[1] + py) * atlas.width + d.f[0] + px] > 40) return d; }
   if (near) { let best = null, bd = 18; for (const k in spot) { const s = spot[k], d = Math.hypot(Math.max(s.l - x, 0, x - s.r), Math.max(s.top - y, 0, y - s.b)); if (d < bd) { bd = d; best = k; } } if (best) return { i: groups[best][0] }; }
   return null;
 }
@@ -234,8 +280,8 @@ function tick(now) {
   requestAnimationFrame(tick); if (paused || !visible || !atlas) { last = now; return; }
   let dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (dt <= 0) return;
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
-  if (zoom5 > 0) zoom5 -= dt;
-  if (!calm.matches) mobs.forEach(m => stepMob(m, dt)); else mobs.forEach(m => { if (m.path.length) { [m.x, m.y] = m.path.pop(); m.path = []; m.mode = m.me ? 'stand' : 'sit'; } });
+  if (!calm.matches) { stepMe(me, dt); cats.forEach(m => stepCat(m, dt)); stepToy(dt); } else if (me.path.length) { [me.x, me.y] = me.path.pop(); me.path = []; me.mode = 'stand'; }
+  for (const q of puffs) q.t += dt; while (puffs[0]?.t > 1.9) puffs.shift();
   drawFrame(calm.matches ? 0 : now); drawYard(); drawSwing(dt); petals(dt, now);
   stage.style.transform = `translate(-50%,-50%) translate3d(${cam.x.v.toFixed(2)}px,${cam.y.v.toFixed(2)}px,0) scale(${cam.z.v.toFixed(4)})`; placeTag();
 }
@@ -270,9 +316,9 @@ function petals(dt) {
 /* ---------- input ---------- */
 world.addEventListener('pointermove', e => {
   const b = world.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (wind.x > -900) { wind.vx = clamp((x - wind.x) * 22, -900, 900); wind.vy = clamp((y - wind.y) * 22, -900, 900); } wind.x = x; wind.y = y;
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) > 7) { drag.on = true; } if (drag.on && !open) { cam.x.t = clamp(drag.cx + dx, home.x - panLimit - 80, home.x + panLimit + 80); if (!phone()) cam.y.t = clamp(drag.cy + dy, home.y - 90, home.y + 90); cam.x.v += (cam.x.t - cam.x.v) * .5; } return; }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) > 7) { drag.on = true; } if (drag.on && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) Room.onPan?.(); if (drag.on && !open) { cam.x.t = clamp(drag.cx + dx, home.x - panLimit - 80, home.x + panLimit + 80); if (!phone()) cam.y.t = clamp(drag.cy + dy, home.y - 90, home.y + 90); cam.x.v += (cam.x.t - cam.x.v) * .5; } return; }
   if (e.pointerType === 'touch' || !alpha || e.target !== cv) { if (e.target !== cv && e.pointerType === 'mouse' && !e.target.closest?.('[data-slot]')) setHot(null); return; }
-  const d = pick(...toRoom(e)); hotCat = d?.m && !d.m.me ? d.m : null; setHot(open ? null : d?.i?.go || null); cv.style.cursor = d?.i?.go || hotCat || d?.i?.lamp ? 'var(--cur)' : open ? 'default' : 'grab';
+  const d = pick(...toRoom(e)); hotCat = d?.m && !d.m.me ? d.m : null; setHot(open ? null : d?.i?.go || null); cv.style.cursor = d?.i?.go || hotCat || d?.toy || d?.i?.lamp ? 'var(--cur)' : open ? 'default' : 'grab';
 });
 world.addEventListener('pointerleave', () => { setHot(null); hotCat = null; wind.x = -999; });
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x.t, cy: cam.y.t, on: false }; });
@@ -280,7 +326,8 @@ addEventListener('pointerup', () => { setTimeout(() => drag = null); });
 addEventListener('pointercancel', () => drag = null);
 cv.addEventListener('click', e => {
   if (drag?.on) return; const p = toRoom(e), d = pick(...p, e.pointerType === 'touch');
-  if (d?.m && !d.m.me) { d.m.hop = 1; d.m.hearts = 2; if (d.m.mode === 'sleep') d.m.mode = 'sit'; d.m.pets = (d.m.pets || 0) + 1; if (d.m.pets % 3 === 0) zoomies(); return; }
+  if (d?.m && !d.m.me) return calm.matches ? love(...P(d.m.x, d.m.y - 36, 18)) : pet(d.m);
+  if (d?.toy) { if (calm.matches) return; const s = Math.random() < .5 ? 1 : -1, v = 80; toy.vx = s * v; toy.vy = -s * v; const c = [2, 1, 0].map(i => cats[i].mind).find(c => !c.a?.zz && !c.hold && busy !== c), q = c && setTimeout(() => { const p = c.home.play(); if (p) { c.m.path = []; c.plan = p; c.past.unshift('play'); Cats.next(c); } }, 900); return; }
   if (d?.m?.me) { me.path = []; me.mode = 'wave'; me.dir = 0; me.wait = 2.4; setTimeout(() => { if (me.mode === 'wave') me.mode = 'stand'; }, 1700); return; }
   if (d?.i?.lamp) return api.lights();
   if (d?.i?.go) return Room.onPick?.(d.i.go);
@@ -307,7 +354,8 @@ const api = {
   layout, home
 };
 const yardArt = ['', '-tree', '-thing', ...(season === 'winter' ? ['-cap'] : [])].map(k => load(`img/room/yard-${season}${k}.webp`));
-api.ready = Promise.all([load('img/room/room-atlas.png'), load(`img/room/room-${skyKey}.png`), ...yardArt]).then(([a, b, ground, tree, thing, cap]) => {
+api.ready = Promise.all([load('img/room/room-atlas.png'), load(`img/room/room-${skyKey}.png`), load('img/shared/cats.png'), load('img/shared/cat-things.png'), ...yardArt]).then(([a, b, k, th, ground, tree, thing, cap]) => {
+  kit = k; things = th.naturalWidth ? th : null; kitL = mk(k.width, k.height); const kg = kitL.getContext('2d', { willReadFrequently: true }); kg.drawImage(k, 0, 0); try { const d = kg.getImageData(0, 0, k.width, k.height).data; kitA = new Uint8Array(k.width * k.height); for (let i = 0; i < kitA.length; i++) kitA[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access: a tap anywhere on the cat's box counts */ } kg.clearRect(0, 0, k.width, k.height); for (let n = 0; n < k.width / 56; n++) { kg.setTransform(-1, 0, 0, 1, (n + 1) * 56, 0); kg.drawImage(k, n * 56, 0, 56, k.height, 0, 0, 56, k.height); }
   const ok = i => i?.naturalWidth ? i : null; Object.assign(land, { ground: ok(ground), tree: ok(tree), thing: ok(thing), cap: ok(cap) });
   atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }
   makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } requestAnimationFrame(tick); world.classList.add('ready');

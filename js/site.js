@@ -17,8 +17,10 @@ const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: [
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, play: { name: 'Play games', kind: 'I made these two' } };
 /* the games in the game room. Each lives in its own folder and opens at #play-fishing or #play-zoomies */
 const GAMES = {
-  fishing: { name: 'Gone fishing', kind: 'Play the fishing game', line: 'Throw your line, watch the bobber and hold on to the fish.' },
-  zoomies: { name: 'Zoomies Cup', kind: 'Play the cat kart race', line: 'Pick a cat, grab the treats and don’t eat too much grass.' }
+  fishing: { name: 'Gone fishing', kind: 'A fishing game I made', line: 'Throw your line, watch the bobber and hold on to the fish.',
+    about: 'A fishing game I made. You throw your line from the dock, wait for the bobber to go down, then hold on to the fish. You get five worms, and there are nine kinds of fish to find. The cats come along.', keys: 'Space bar, or tap on a phone' },
+  zoomies: { name: 'Zoomies Cup', kind: 'A cat racing game I made', line: 'Pick a cat, grab the treats and don’t eat too much grass.',
+    about: 'A racing game I made. Pick one of my cats and race the other two around the house in cardboard boxes, grabbing treats on the way. Cat grass makes you fast, but too much of it gives you a hairball.', keys: 'Arrow keys, or hold a side of the screen on a phone' }
 };
 const gameOf = id => id && id.startsWith('play-') && Object.hasOwn(GAMES, id.slice(5)) ? id.slice(5) : null;
 const world = $('#world'), card = $('#card'), dock = $('#dock');
@@ -30,24 +32,30 @@ function cardHTML(k) {
   const p = byId(k), x = `<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 5 5" width="15" height="15" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg></button>`;
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 4 7" width="12" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' : 'M4 0H3v1H2v1H1v1H0v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
   if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('covers/cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
+  if (GAMES[k]) return `${x}<a class="cv" href="#play-${k}" tabindex="-1" aria-hidden="true"><img src="${img('covers/play-' + k)}" width="480" height="270" alt=""></a><div class="in"><p class="ty personal">Game</p><h2 tabindex="-1">${GAMES[k].name}</h2><p>${GAMES[k].about}</p><p class="k">${GAMES[k].keys}</p><p class="acts"><a class="btn" href="#play-${k}">Play the game</a><span class="steps">${arrow(-1, 'Previous game')}${arrow(1, 'Next game')}</span></p></div>`;
   if (k === 'about') return `${x}<img src="${img('about-photos/garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
   if (k === 'play') return `${x}<div class="in"><h2 tabindex="-1">Play a game</h2><p>I made two. My cats are in both of them.</p>${Object.entries(GAMES).map(([g, q]) => `<a class="gm" href="#play-${g}"><img src="${img('covers/play-' + g)}" width="480" height="270" alt=""><b>${q.name}</b><span>${q.line}</span></a>`).join('')}</div>`;
   return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}</p></div>`;
 }
-/* a machine or its arrow: lean in, then the game opens */
-let going = 0;
-function toGame(k) { if (going) return; if (openKey) pick(null); Room.open(k); going = setTimeout(() => { going = 0; location.hash = 'play-' + k; }, still.matches ? 0 : 520); }
 function pick(k, from) {
-  if (GAMES[k]) return toGame(k);
   if (k === openKey) k = null;
   openKey = k; world.classList.toggle('busy', !!k); card.hidden = !k; if (k) card.innerHTML = cardHTML(k); Room.open(k);
   $$('.slot').forEach(s => { const on = s.dataset.slot === k; s.classList.toggle('on', on); s.setAttribute('aria-expanded', on); if (on) dock.scrollTo?.({ left: s.offsetLeft - dock.clientWidth / 2 + 42, behavior: 'smooth' }); });
   if (k) { card.scrollTop = 0; if (from) { opener = from; card.querySelector('h2').focus({ preventScroll: true }); } } else if (opener) { opener.focus({ preventScroll: true }); opener = null; }
 }
-function step(d, focus) { const i = PROJECTS.findIndex(p => p.id === openKey), n = PROJECTS.length; pick(PROJECTS[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + n) % n].id); if (focus) card.querySelector(`[data-step="${d}"]`).focus({ preventScroll: true }); }
+function step(d, focus) { const all = GAMES[openKey] ? Object.keys(GAMES) : PROJECTS.map(p => p.id), i = all.indexOf(openKey), n = all.length; pick(all[((i < 0 ? (d > 0 ? -1 : 0) : i) + d + n) % n]); if (focus) card.querySelector(`[data-step="${d}"]`).focus({ preventScroll: true }); }
 Room.onPick = k => pick(k); Room.onHot = k => $$('.slot').forEach(s => s.classList.toggle('on', s.dataset.slot === (k || openKey)));
 Room.ready.then(() => $$('.slot').forEach(s => Room.thumb(s.dataset.slot, s.querySelector('canvas'))));
-dock.addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) pick(s.dataset.slot, s); });
+dock.addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) { fold(true); pick(s.dataset.slot, s); } });
+/* on a phone the hello box folds to a small tab once somebody touches the house, so there is more house to see.
+   It opens again at the top of the page, from the tab, and from Work or the logo */
+const peek = $('#peek'), slim = matchMedia('(max-width:760px)'); let away = false, pull = null;
+function fold(on) { if (on === world.classList.contains('fold') || (on && !slim.matches)) return; const had = document.activeElement === peek; world.classList.toggle('fold', on); peek.setAttribute('aria-expanded', !on); Room.layout(); if (!on && had) $('#hello').focus({ preventScroll: true }); }
+$('#stage').addEventListener('click', () => fold(true)); Room.onPan = () => fold(true); peek.addEventListener('click', () => fold(false)); slim.addEventListener('change', () => fold(false));
+addEventListener('scroll', () => { if (home.hidden) return; if (scrollY > 60) away = true; else if (away && scrollY < 3) { away = false; fold(false); } }, { passive: true });
+/* already at the top: pulling down does the same */
+addEventListener('touchstart', e => { pull = !home.hidden && scrollY < 3 && !openKey && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+addEventListener('touchend', e => { if (!pull) return; const q = e.changedTouches[0], x = q.clientX - pull[0], y = q.clientY - pull[1]; pull = null; if (y > 56 && y > Math.abs(x) * 2) fold(false); }, { passive: true });
 dock.addEventListener('pointerover', e => { const s = e.target.closest('.slot'); if (s && e.pointerType === 'mouse') Room.hot(s.dataset.slot); });
 dock.addEventListener('pointerleave', () => Room.hot(null));
 card.addEventListener('click', e => { if (e.target.closest('.x')) pick(null); const b = e.target.closest('[data-step]'); if (b) step(+b.dataset.step, true); });
@@ -242,6 +250,7 @@ function runBar(t) {
 /* ---------- routing: #project-id, #about, anything else is home ---------- */
 function show(id) {
   const g = gameOf(id), at = id === 'about' ? 'about' : byId(id) ? id : 'work', over = g && under !== null, back = !g && !booth.hidden && at === under, was = booth.dataset.game;
+  if (g && openKey) pick(null);                                                                  // the card has done its job; coming back shows the whole room
   if (g || !booth.hidden) { if (!over && !back) under = g ? 'work' : at; playing(g); }
   if (over || back) { document.title = g ? `${GAMES[g].name}, a game by Gloria Goh` : at === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer'; if (back) [...document.querySelectorAll(`[href="#play-${was}"]`)].find(a => a.offsetParent && a.closest('.toys'))?.focus({ preventScroll: true }); return; }
   under = g ? 'work' : at;
@@ -258,7 +267,7 @@ function route() {
   if (first) return show(id); Moves.play(() => { const had = !booth.hidden; show(now); if (booth.hidden && !had) (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
 }
 addEventListener('hashchange', route); route();
-$$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));
+$$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!a.closest('#booth')) fold(false); if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));
 
 /* ---------- the game room: a game fills the screen, and the room waits behind it ---------- */
 function playing(k) {
