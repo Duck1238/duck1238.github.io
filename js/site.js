@@ -3,6 +3,16 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const byId = id => PROJECTS.find(p => p.id === id), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- the room: labels, dock and project card ---------- */
+/* the address is put together here, so simple spam collectors don't find it whole in the files */
+const MAIL = ['ggbaesy', 'gmail.com'].join('@');
+const mail = () => `<span class="mail"><a href="mailto:${MAIL}">${MAIL}</a><button type="button" data-copy aria-label="Copy email address">Copy</button></span>`;
+document.querySelectorAll('[data-mail]').forEach(e => { e.outerHTML = mail(); });
+const told = document.createElement('span'); told.className = 'vh'; told.setAttribute('role', 'status'); document.body.append(told);
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return; let ok = true;
+  try { await navigator.clipboard.writeText(MAIL); } catch { const r = document.createRange(), sel = getSelection(); r.selectNodeContents(b.previousElementSibling); sel.removeAllRanges(); sel.addRange(r); try { ok = document.execCommand('copy'); } catch { ok = false; } if (ok) sel.removeAllRanges(); }
+  b.textContent = ok ? 'Copied' : 'Selected'; told.textContent = ok ? 'Email address copied' : 'Email address selected'; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Copy'; told.textContent = ''; }, 2200);
+});
 const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'], personal: ['Personal', 'Personal project'] };
 const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' } };
 const world = $('#world'), card = $('#card'), dock = $('#dock');
@@ -15,7 +25,7 @@ function cardHTML(k) {
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 4 7" width="12" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' : 'M4 0H3v1H2v1H1v1H0v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
   if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
   if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
-  return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>`;
+  return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}</p></div>`;
 }
 function pick(k, from) {
   if (k === openKey) k = null;
@@ -123,8 +133,8 @@ const outdoors = k => `    <i class="px back"></i>${k === 'summer' ? '<i class="
 const aboutPage = (S = Room.season) => `<article class="ab">
 <section class="meet ${S}${S === 'winter' ? '' : ' out'}" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
-    <p>I’m Gloria, a UX/UI and product designer in Michigan.</p>
-    <p>I used to do graphic design and game concept art. Now I work on enterprise software and mobile apps, and I still paint.</p>
+    <p>I’ve been making art since elementary school, and I&nbsp;still paint.</p>
+    <p>I studied game design in college, worked in graphic design and game concept art, then moved into UX.</p>
     <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
     <p>Lately I’ve been designing useful things to 3D print and making a game called <a href="#pixel-diary">Pixel Diary</a>.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
@@ -142,7 +152,7 @@ ${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"><
   </div>
 </section>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
-<section class="bye"><h2>Say hi</h2><p>LinkedIn is the easiest way to reach me.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a><a class="go" href="#work">See my projects</a></p></section>
+<section class="bye"><h2>Say hi</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}<a class="go" href="#work">See my projects</a></p></section>
 </article>`;
 /* pixel Gloria reads in a rocking chair by the fire, and waves when you arrive, point at her or tap her */
 /* img/about-chair.png: 9 leans across; reading, blinking, waving, waving */
