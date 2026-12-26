@@ -186,7 +186,7 @@ function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
   (m.classList.contains('out') ? outside : fireside)(m);
   Room.ready.then(() => {
-    m.classList.toggle('night', world.classList.contains('night')); page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
+    m.classList.toggle('night', world.classList.contains('night') && !/spring|summer/.test(Room.season)); /* the beach and the garden are always in daylight */ page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
     const G = m.querySelector('.ground'), S = parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, fx = +getComputedStyle(G).getPropertyValue('--fx') || 10, X0 = S * (Room.season === 'winter' ? 36 : 6), small = G.clientWidth < 700, KEEP = { winter: [90, 138], summer: [78, 128], fall: [46, 156], spring: [74, 122] }[Room.season], AT = { winter: 40, summer: 10, fall: 156, spring: 128 }[Room.season], GW = G.clientWidth, MID = Math.max(S * (fx + 191), (GW - 99 * S) / 2), /* resting spots that keep clear of the flower bed, the sandcastle, the picnic and the pumpkins */ P2 = small ? GW * .74 : ({ summer: MID + 34 * S, spring: MID + 10 * S }[Room.season] ?? GW * .5), P3 = small ? GW * .54 : GW < 1360 ? GW * .86 : GW - ({ summer: 154, fall: 94 }[Room.season] ?? GW * .14 / S) * S; let last = performance.now();
     const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: [S * (AT + fx - 10), P2, P3][i], y: [6, 22, 10][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
     cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
