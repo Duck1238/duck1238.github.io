@@ -101,6 +101,7 @@ addEventListener('resize', spread);
 const PATH = [
   ['UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
   ['Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs', 'recipeat', 'vaultea']],
+  ['Product Designer', 'Personal and concept projects', ['pixel-diary', 'mobicare']],
   ['Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 /* the left wall turns the corner here: its floor line drops one pixel for every two across */
@@ -111,6 +112,7 @@ const layers = (k, her) => `<img class="px lay left" src="img/about-${k}-left.pn
 const indoors = () => `    <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
     <img class="px rug" src="img/about-rug.png" alt="">
     <i class="px fire"></i><i class="glow"></i>
+    <canvas class="px view va" width="31" height="33"></canvas><canvas class="px view vb" width="63" height="34"></canvas>
     ${layers('winter', '<button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>')}
     <i class="px lay right ${Room.month === 12 ? 'xtree' : 'tower'}"></i><i class="lampglow"></i>
 `;
@@ -164,8 +166,11 @@ function fireside(m) {
   const hi = ms => { until = performance.now() + ms; if (still.matches) { pose(4, 2); setTimeout(() => pose(4, 0), ms); } };
   g.addEventListener('click', () => hi(2600)); g.addEventListener('pointerenter', () => hi(1600));
   new IntersectionObserver(([e], o) => { if (e.isIntersecting && !still.matches) { setTimeout(() => hi(2600), 500); o.disconnect(); } }, { threshold: .6 }).observe(g);
-  pose(4, 0); if (still.matches) return;
-  const tick = t => { if (!m.isConnected) return; requestAnimationFrame(tick);
+  /* snow past the two windows: big flakes are near and quick, small ones far and slow */
+  const panes = [...m.querySelectorAll('.view')].map(c => ({ x: c.getContext('2d'), w: c.width, h: c.height, f: Array.from({ length: c.width * .62 | 0 }, (_, i) => ({ x: Math.random() * c.width, y: Math.random() * c.height, big: i % 4 === 0, v: (i % 4 ? 5 : 9) + Math.random() * 3, t: Math.random() * 9 })) })); let last = performance.now();
+  const snow = dt => { for (const p of panes) { p.x.clearRect(0, 0, p.w, p.h); p.x.fillStyle = '#fff'; for (const f of p.f) { f.t += dt; f.y += f.v * dt; f.x += (Math.sin(f.t * 1.1) * 2.4 - 1.2) * dt; if (f.y > p.h) { f.y = -2; f.x = Math.random() * (p.w + 6); } if (f.x < -2) f.x = p.w; p.x.globalAlpha = f.big ? 1 : .82; const z = f.big ? 2 : 1; p.x.fillRect(Math.round(f.x), Math.round(f.y), z, z); } } };
+  pose(4, 0); snow(0); if (still.matches) return;
+  const tick = t => { if (!m.isConnected) return; requestAnimationFrame(tick); snow(Math.max(0, Math.min(.05, (t - last) / 1000))); last = t;
     pose(Math.round(4 + 4 * Math.sin(t / 560)), t < until ? 2 + (t / 200 & 1) : t % 4300 < 140 ? 1 : 0);
     const k = (t / 120 | 0) % 8; f.style.backgroundPosition = `${k / 7 * 100}% 0`; w.style.opacity = [.86, .94, 1, .9, .82, .96, .88, 1][k]; };
   requestAnimationFrame(tick);
