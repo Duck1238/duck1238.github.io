@@ -1,6 +1,6 @@
 # Gloria Goh’s portfolio
 
-[![The home page of gloriagoh.com: a pixel-art room with a desk, a green dinosaur, a robot, a kitchen, a workbench and a garage, with three cats walking around](share/home.jpg)](https://gloriagoh.com)
+[![The home page of gloriagoh.com: a pixel-art house with an office, a living room, a kitchen, a workshop, a garage and a game room, with three cats walking around](share/home.jpg)](https://gloriagoh.com)
 
 **See it at [gloriagoh.com](https://gloriagoh.com)**
 
@@ -19,6 +19,7 @@ The yard and the About page change with the seasons in Michigan. You can also pi
 | `index.html` | The page itself |
 | `js` | The room, the characters and the project write-ups |
 | `css` | Colors, type and layout |
+| `play` | Two small games I made, Gone fishing and Zoomies Cup. You can play them from the game room. |
 | `img` | Pictures, sorted by page and project |
 | `video` | Clips from Pixel Diary |
 | `share` | The preview pictures people see when a link is shared |
