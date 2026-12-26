@@ -59,7 +59,9 @@ function problem(q) {
   return (art ? `<div class="two">${text}${art}</div>` : text)
     + (q.quotes ? `<div class="quotes${Array.isArray(q.quotes[0]) ? ' q3' : ''}">${q.quotes.map(x => Array.isArray(x) ? `<blockquote><b>${x[0]}</b><p>“${x[1]}”</p><footer>${x[2]}<br><a href="${x[4]}">${x[3]}</a></footer></blockquote>` : `<blockquote>“${x}”</blockquote>`).join('')}</div>` : '')
     + (q.stats ? `<div class="stats">${q.stats.map(([n, t, s, u]) => `<div><b>${n}</b><p>${t}<br><small><a href="${u}">${s}</a></small></p></div>`).join('')}</div>` : '')
-    + (q.table ? table(q.table) : '') + (q.pairs ? pairs(q.pairs.rows, q.pairs.cols) : '') + (q.note ? `<p class="note">${q.note}</p>` : '');
+    + (q.table ? table(q.table) : '') + (q.note ? `<p class="note">${q.note}</p>` : '')
+    + (q.aims ? `<div class="aims"><h3>What I wanted to solve</h3>${q.aims.map(([t, d]) => `<div><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>` : '')
+    + (q.pairs ? pairs(q.pairs.rows, q.pairs.cols) : '');
 }
 const pairs = (rows, cols = ['What came up', 'What I did']) => `<div class="pairs"><div class="h" aria-hidden="true"><span>${cols[0]}</span><span>${cols[1]}</span></div>${rows.map(([a, b]) => `<div><p>${a}</p><p>${b}</p></div>`).join('')}</div>`;
 const feats = a => `<div class="feats">${a.map(([t, d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`;
