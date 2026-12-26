@@ -163,6 +163,7 @@ const aboutPage = (S = Room.season) => `<article class="ab">
 ${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
   </div>
 </section>
+<section class="ab-s toys"><h2>Games I’ve made</h2><div>${Object.entries(GAMES).map(([g, q]) => `<a class="gm" href="#play-${g}"><img src="${img('covers/play-' + g)}" width="480" height="390" alt=""><b>${q.name}</b><span>${q.line}</span><i>Play</i></a>`).join('')}</div></section>
 <section class="ab-s"><h2>Where I’ve worked</h2><ol class="path">${PATH.map(([t, o, ps, js]) => `<li><h3>${t}<span>${o}</span></h3><div class="made${js ? ' gd' : ''}">${js ? js.map(([a, b]) => `<p><b>${a}</b>${b}</p>`).join('') : ''}${ps.map(k => `<a href="#${k}"><canvas width="120" height="92" data-thumb="${k}" aria-hidden="true"></canvas><span>${byId(k).short || byId(k).name}</span></a>`).join('')}</div></li>`).join('')}<li class="kit"><h3>Tools</h3><p>Figma, Framer, Photoshop, Illustrator, Miro, FigJam, Lovable, Bolt, Claude and GPT</p></li></ol></section>
 <section class="bye"><h2>Say hi</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}<a class="go" href="#work">See my projects</a></p></section>
 </article>`;
@@ -240,7 +241,7 @@ function pixelate(im) {
 
 /* ---------- section bar: the cat walks as you read ---------- */
 const home = $('#home'), page = $('#page'), booth = $('#booth');
-let now = null, homeY = 0, bar = null, walk = 0;
+let now = null, under = null /* the page behind a game */, homeY = 0, bar = null, walk = 0;
 const face = (el, row, f) => { el.style.setProperty('--f', f); el.style.setProperty('--r', row); };
 const naps = $$('.nap .cs'), idle = () => naps.forEach((c, i) => face(c, i, ACT[['sleep', 'roll', 'wave'][i]](still.matches ? 0 : performance.now())));
 idle(); setInterval(() => { if (!still.matches && !document.hidden) idle(); }, 115);
@@ -263,9 +264,12 @@ function runBar(t) {
 
 /* ---------- routing: #project-id, #about, anything else is home ---------- */
 function show(id) {
+  const g = gameOf(id), at = id === 'about' ? 'about' : byId(id) ? id : 'work', over = g && under !== null, back = !g && !booth.hidden && at === under, was = booth.dataset.game;
+  if (g || !booth.hidden) { if (!over && !back) under = g ? 'work' : at; playing(g); }
+  if (over || back) { document.title = g ? `${GAMES[g].name}, a game by Gloria Goh` : at === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer'; if (back) [...document.querySelectorAll(`[href="#play-${was}"]`)].find(a => a.offsetParent && a.closest('.toys'))?.focus({ preventScroll: true }); return; }
+  under = g ? 'work' : at;
   const p = byId(id), isHome = !p && id !== 'about'; if (!home.hidden) homeY = scrollY; if (openKey) pick(null);
   home.hidden = !isHome; page.hidden = isHome; page.innerHTML = p ? casePage(p) : id === 'about' ? aboutPage() : ''; if (p && p.guide) playClips(p.guide.play);
-  const g = gameOf(id); playing(g);
   document.title = g ? `${GAMES[g].name}, a game by Gloria Goh` : p ? `${p.name}, a case study by Gloria Goh` : id === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer';
   $$('[data-nav]').forEach(a => a.dataset.nav === (id === 'about' ? 'about' : 'work') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, isHome ? homeY : 0); if (isHome) Room.layout(); setBar(); spread();
@@ -274,7 +278,7 @@ function show(id) {
 function route() {
   if (location.hash === '#ai-documents') return location.replace('#report-builder');   // old address
   const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' || gameOf(i) ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
-  if (first) return show(id); Moves.play(() => { show(now); if (booth.hidden) (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
+  if (first) return show(id); Moves.play(() => { const had = !booth.hidden; show(now); if (booth.hidden && !had) (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
 }
 addEventListener('hashchange', route); route();
 $$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));
@@ -284,9 +288,9 @@ function playing(k) {
   const on = !!k; if (on === !booth.hidden && booth.dataset.game === (k || '')) return; booth.dataset.game = k || ''; booth.hidden = !on; document.documentElement.classList.toggle('playing', on); Room.pause(on);
   ['.bar', '#main', '.foot', '#skip'].forEach(s => { $(s).inert = on; }); booth.querySelector('iframe')?.remove();
   if (!on) { Room.open(null); return; }
-  booth.querySelector('b').textContent = GAMES[k].name; const f = document.createElement('iframe'); f.title = GAMES[k].name; f.allow = 'autoplay; fullscreen'; f.src = `play/${k}/index.html`; f.addEventListener('load', () => f.focus()); booth.append(f);
+  const back = booth.querySelector('a'); back.hash = under === 'about' ? 'about' : 'work'; back.lastChild.textContent = under === 'about' ? 'Back to About' : 'Back to my room'; booth.querySelector('b').textContent = GAMES[k].name; const f = document.createElement('iframe'); f.title = GAMES[k].name; f.allow = 'autoplay; fullscreen'; f.src = `play/${k}/index.html`; f.addEventListener('load', () => f.focus()); booth.append(f);
 }
-addEventListener('keydown', e => { if (e.key === 'Escape' && !booth.hidden) location.hash = 'work'; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !booth.hidden) booth.querySelector('a').click(); });
 
 $('#skip').addEventListener('click', e => { e.preventDefault(); (page.querySelector('h1') || $('#main')).focus(); });
 page.addEventListener('click', e => {
