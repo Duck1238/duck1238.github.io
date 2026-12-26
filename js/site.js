@@ -134,7 +134,7 @@ const aboutPage = (S = Room.season) => `<article class="ab">
 <section class="meet ${S}${S === 'winter' ? '' : ' out'}" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
     <p>I went from game design to graphic design to UX, and now I’m back to making a game. It’s called <a href="#pixel-diary">Pixel Diary</a>.</p>
-    <p>When I’m not doing that, I’m outdoors, cooking, painting, singing or 3D printing something useful.</p>
+    <p>When I’m not doing that, I’m outdoors, cooking, painting, singing, crafting, planting, 3D modeling and printing, or just enjoying&nbsp;life.</p>
     <p>I also have three cats. You’ll see them around.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <div class="hung">
