@@ -23,7 +23,7 @@ const spot = {}, lift = {};
 for (const [k, g] of Object.entries(groups)) {
   let a = 1e9, b = -1e9, t = 1e9, u = -1e9;
   for (const i of g) { const [, , w, h, ox, oy] = i.frames[0]; a = Math.min(a, i.px + ox); b = Math.max(b, i.px + ox + w); t = Math.min(t, i.py + oy); u = Math.max(u, i.py + oy + h); }
-  spot[k] = { x: (a + b) / 2, top: t, y: (t + u) / 2, l: a, r: b, b: u }; lift[k] = spring(0, 22);
+  spot[k] = { x: (a + b) / 2, top: t, y: (t + u) / 2, l: a, r: b, b: u }; const m = g.find(i => i.mark), f = m && m.frames[0]; Object.assign(spot[k], m ? { mx: m.px + f[4] + f[2] / 2, mt: m.py + f[5] } : { mx: spot[k].x, mt: t }); lift[k] = spring(0, 22);
 }
 const sil = new Map();
 function silhouette(f) {
@@ -51,7 +51,7 @@ function path(x, y, tx, ty) {
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
-const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 9, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 2, 3, { name: 'Olly' })];
+const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 11, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 4, 3, { name: 'Olly' })];
 cats.forEach((c, i) => { c.beat = [.34, .3, .34][i]; c.sp = [21, 20, 19][i]; });
 const PACE = { walk: .065, run: .065, sit: .16, sleep: 1.3 };
 const mobs = [me, ...cats];
@@ -98,13 +98,13 @@ function stepMob(m, dt) {
 /* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
 const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const asked = new URLSearchParams(location.search).get('season'), season = SEASONS.includes(asked) ? asked : SEASONS[Math.floor(month % 12 / 3)];
-const YW = 1256, YH = 688, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
+const YW = 1224, YH = 672, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
 const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], summer: [[45, 108], [25, 59]], fall: [[45, 108], [38, 31]] }[season];
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
   const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
-  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [7.4, 11]];
+  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6.8, 11]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
   spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree; if (!i) { sway.x = Math.round(x); sway.y = Math.round(y); }   // kept clear of the project bar
     if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
@@ -112,7 +112,7 @@ function drawYard() {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
     // warm light from the open side of the room
-    for (const [x, y] of [[3.5, 9.6], [10, 9.8], [15.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
+    for (const [x, y] of [[3, 9.6], [9.5, 9.8], [14.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
     g.globalCompositeOperation = 'source-over';
   }
 }
@@ -166,7 +166,7 @@ function drawFrame(now) {
   if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   leds(now);
   // markers
-  if (!open) for (const k in spot) { if (hot === k || k === 'about' || GAMES.has(k)) continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
+  if (!open) for (const k in spot) { if (hot === k || k === 'about' || GAMES.has(k)) continue; const s = spot[k], y = Math.round(s.mt - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.mx), y); }
 }
 /* the LED sign and arrows shine on top of the evening light, and glow on the wall and the carpet */
 function leds(now) {
@@ -182,14 +182,14 @@ function makeLight() {
   light = mk(R.BW, R.BH); const mask = mk(R.BW, R.BH), g = light.getContext('2d'), mg = mask.getContext('2d'); g.drawImage(sky[skyKey], 0, 0); if (land.cap) g.drawImage(land.cap, 0, 0); items.forEach(i => { const f = i.frames[0]; g.drawImage(atlas, f[0], f[1], f[2], f[3], i.px + f[4], i.py + f[5], f[2], f[3]); });
   mg.drawImage(light, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#aaa6d6'; g.fillRect(0, 0, R.BW, R.BH); g.globalCompositeOperation = 'lighter';
   const glow = (x, y, r, c, sq = .62) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
-  const lamp = items.find(i => i.lamp), s = spot;
+  const lamp = items.find(i => i.lamp), s = spot, gx = items.find(i => i.id === 'p_sign').ax;
   if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['report-builder'].x + 20, s['report-builder'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
   glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.r + 6, s.mobicare.b - 8, 58, 'rgba(255,230,160,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); 
-  glow(...P(5 * T, 0, 98), 60, 'rgba(255,190,220,.8)', .8); glow(...P(7 * T, 0, 98), 60, 'rgba(190,255,245,.8)', .8); glow(s.fishing.x, s.fishing.y + 14, 52, 'rgba(255,214,170,.75)', 1); glow(s.zoomies.x - 6, s.zoomies.y + 6, 66, 'rgba(255,206,170,.8)', 1); glow(...P(4.05 * T, 0, 56), 46, 'rgba(255,150,205,.7)', 1.5); glow(...P(7.95 * T, 0, 56), 46, 'rgba(130,240,225,.7)', 1.5);
+  glow(...P(gx + 32, 0, 98), 60, 'rgba(255,190,220,.8)', .8); glow(...P(gx + 96, 0, 98), 60, 'rgba(190,255,245,.8)', .8); glow(s.fishing.x, s.fishing.y + 14, 52, 'rgba(255,214,170,.75)', 1); glow(s.zoomies.x - 6, s.zoomies.y + 6, 66, 'rgba(255,206,170,.8)', 1); glow(...P(gx + 2, 0, 56), 46, 'rgba(255,150,205,.7)', 1.5); glow(...P(gx + 126, 0, 56), 46, 'rgba(130,240,225,.7)', 1.5);
   // the coloured part of the LED light, added on its own
   neon = mk(R.BW, R.BH); { const g = neon.getContext('2d'), beam = (x, y, r, c, sq) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
-    g.globalCompositeOperation = 'lighter'; beam(...P(4.95 * T, 0, 98), 46, 'rgba(255,90,170,.6)', .8); beam(...P(6.7 * T, 0, 98), 54, 'rgba(60,220,205,.5)', .8); beam(...P(165, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(215, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(4.05 * T, 0, 60), 34, 'rgba(255,90,170,.35)', 1.6); beam(...P(7.95 * T, 0, 60), 34, 'rgba(60,220,205,.35)', 1.6); beam(...P(5.2 * T, 2.4 * T), 84, 'rgba(255,90,170,.3)', .5); beam(...P(7 * T, 2.6 * T), 84, 'rgba(60,220,205,.26)', .5);
+    g.globalCompositeOperation = 'lighter'; beam(...P(gx + 30, 0, 98), 46, 'rgba(255,90,170,.6)', .8); beam(...P(gx + 86, 0, 98), 54, 'rgba(60,220,205,.5)', .8); beam(...P(gx + 37, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(gx + 87, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(gx + 2, 0, 60), 34, 'rgba(255,90,170,.35)', 1.6); beam(...P(gx + 126, 0, 60), 34, 'rgba(60,220,205,.35)', 1.6); beam(...P(gx + 38, 2.4 * T), 84, 'rgba(255,90,170,.3)', .5); beam(...P(gx + 96, 2.6 * T), 84, 'rgba(60,220,205,.26)', .5);
     g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); }
   // keep the light inside the room
   g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
@@ -206,7 +206,7 @@ function layout(first) {
   base = phone() ? clamp(Math.min((lo - hi) * 1.08 / R.BH, W * 1.5 / R.BW), .85, 1.7) : clamp(Math.min((W - 40) / R.BW, (lo - 6) / (R.BH - 26)), 1, 3.5); base = Math.round(base * 20) / 20;
   cv.style.width = R.BW * base + 'px'; cv.style.height = R.BH * base + 'px';
   for (const c of [yard, front]) { c.style.width = YW * base + 'px'; c.style.height = YH * base + 'px'; c.style.left = -YX * base + 'px'; c.style.top = -YY * base + 'px'; }
-  home.x = phone() ? 0 : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
+  home.x = phone() ? clamp(W / 2 - 208, -28, 0) : W > 900 ? clamp($('#intro').offsetLeft + $('#intro').offsetWidth - 40 - (W - R.BW * base) / 2, 0, Math.max(0, (W - R.BW * base) / 2 + R.BW * base * .06)) : 0; home.y = phone() ? (lo + hi) / 2 - H / 2 : (lo - H) / 2 + 8 * base - 4; panLimit = Math.max(0, (R.BW * base - W) / 2 + 30);
   if (first) { cam.x.snap(home.x); cam.y.snap(home.y); if (!calm.matches) { cam.z.snap(.86); } cam.z.t = 1; cam.x.t = home.x; cam.y.t = home.y; } else if (open) focusOn(open); else home();
 }
 function focusOn(k) {
@@ -216,7 +216,7 @@ function focusOn(k) {
 const toRoom = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * R.BW, (e.clientY - b.top) / b.height * R.BH]; };
 function pick(x, y, near) {
   // the marker itself is a target too
-  if (!open) for (const k in spot) if (!GAMES.has(k) && Math.abs(x - spot[k].x) <= 9 && Math.abs(y - spot[k].top + 10) <= 10) return { i: groups[k][0] };
+  if (!open) for (const k in spot) if (!GAMES.has(k) && Math.abs(x - spot[k].mx) <= 9 && Math.abs(y - spot[k].mt + 10) <= 10) return { i: groups[k][0] };
   for (let i = drawn.length - 1; i >= 0; i--) { const d = drawn[i], px = x - d.X | 0, py = y - d.Y | 0; if (px < 0 || py < 0 || px >= d.f[2] || py >= d.f[3]) continue; if (alpha[((d.f[1] + py) * atlas.width + d.f[0] + px)] > 40) return d; }
   if (near) { let best = null, bd = 18; for (const k in spot) { const s = spot[k], d = Math.hypot(Math.max(s.l - x, 0, x - s.r), Math.max(s.top - y, 0, y - s.b)); if (d < bd) { bd = d; best = k; } } if (best) return { i: groups[best][0] }; }
   return null;
