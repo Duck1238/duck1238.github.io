@@ -133,10 +133,10 @@ const outdoors = k => `    <i class="px back"></i>${k === 'summer' ? '<i class="
 const aboutPage = (S = Room.season) => `<article class="ab">
 <section class="meet ${S}${S === 'winter' ? '' : ' out'}" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
-    <p>I’ve been making art since elementary school, and I&nbsp;still paint.</p>
-    <p>I studied game design in college, worked in graphic design and game concept art, then moved into UX.</p>
-    <p>I live with three cats, play games, and grow vegetables on my patio every summer. I also like to sing.</p>
-    <p>Lately I’ve been designing useful things to 3D print and making a game called <a href="#pixel-diary">Pixel Diary</a>.</p>
+    <p>Everything in these photos is something I made, grew, cooked or live&nbsp;with.</p>
+    <p>I studied game design and now work in UX, with graphic design and game concept art in between. I’m making a game anyway. It’s called <a href="#pixel-diary">Pixel Diary</a>.</p>
+    <p>I also 3D print things, mostly to hold other things: my phone, photos, Polaroids.</p>
+    <p>The rest of the time I’m living life: outdoors, in the kitchen or playing a game. Not pictured: the painting and the singing.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <div class="hung">
     ${hang('p1', 'pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
