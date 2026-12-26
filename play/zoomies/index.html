@@ -108,6 +108,7 @@ h1,h2,p,ol{margin:0;padding:0}button{font:inherit;color:inherit;border:0;cursor:
 <div id="wipe"></div><div id="load">Finding the boxes…</div>
 </div></main>
 <style>@media (prefers-reduced-motion:reduce){#bar.soon u{animation:none;opacity:.5}#bar.hot,#talk.on,#hud.steer #tip{animation:none}}</style>
+<script>/* a browser without 3D graphics can’t draw the race: say so instead of loading forever */ try { const c = document.createElement('canvas'); if (!c.getContext('webgl2')) throw 0; } catch { const l = document.getElementById('load'); l.style.cssText = 'padding:0 12%;text-align:center;font-size:4.4cqw;line-height:1.5'; l.textContent = 'This game needs 3D graphics, and they’re turned off in this browser. Try it in another one.'; }</script>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 <script type="module" src="js/game.js"></script>
 </body>

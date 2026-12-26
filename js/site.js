@@ -198,37 +198,15 @@ function fireside(m) {
     const k = (t / 120 | 0) % 8; f.style.backgroundPosition = `${k / 7 * 100}% 0`; w.style.opacity = [.86, .94, 1, .9, .82, .96, .88, 1][k]; };
   requestAnimationFrame(tick);
 }
-/* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
-/* frames in img/shared/cats.png: walk 0-7, run 8-13, sit 14-19 with a slow tail, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40 */
-const walkF = s => (s | 0) % 8, runF = s => 8 + (s | 0) % 6;
-const ACT = {
-  sit: t => t % 4700 > 4540 ? 20 : 14 + (t / 300 | 0) % 6,
-  sleep: t => 21 + (t / 1300 & 1),
-  stretch: t => { t %= 7600; return t < 170 ? 23 : t < 340 ? 24 : t < 3400 ? 25 + (t / 360 | 0) % 4 : t < 3570 ? 24 : t < 3740 ? 23 : ACT.sit(t); },
-  roll: t => 29 + (t / 280 | 0) % 6,
-  wave: t => { t %= 7000; return t < 140 ? 35 : t < 280 ? 36 : t < 2300 ? 37 + (t / 210 | 0) % 4 : t < 2440 ? 36 : t < 2580 ? 35 : ACT.sit(t); }
-};
-const HABIT = [{ acts: ['stretch', 'sleep', 'sit'], pace: 40, rest: 7 }, { acts: ['roll', 'sit'], pace: 38, rest: 8 }, { acts: ['wave', 'sit', 'sleep'], pace: 34, rest: 8 }];
+/* the cat on the section bar only walks, sits and sleeps. The cats on the About page and at the foot of the pages live in cats.js */
+const walkF = s => (s | 0) % 8, runF = s => 8 + (s | 0) % 6, ACT = { sit: t => t % 4700 > 4540 ? 20 : 14 + (t / 300 | 0) % 6, sleep: t => 21 + (t / 1300 & 1) };
 /* the cats wander along the floor */
 function meet() {
   const m = page.querySelector('.meet'); if (!m) return;
   (m.classList.contains('out') ? outside : fireside)(m);
   Room.ready.then(() => {
     m.classList.toggle('night', world.classList.contains('night') && !/spring|summer/.test(Room.season)); /* the beach and the garden are always in daylight */ page.querySelectorAll('[data-thumb]').forEach(c => Room.thumb(c.dataset.thumb, c));
-    const G = m.querySelector('.ground'), S = parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, fx = +getComputedStyle(G).getPropertyValue('--fx') || 10, X0 = S * (Room.season === 'winter' ? 28 : 6), small = G.clientWidth < 700, KEEP = { winter: [76, 150], summer: [58, 134], fall: [46, 156], spring: [52, 126] }[Room.season], AT = { winter: 32, summer: 10, fall: 156, spring: 128 }[Room.season], GW = G.clientWidth, MID = Math.max(S * (fx + 191), (GW - 99 * S) / 2), /* resting spots that keep clear of the flower bed, the sandcastle, the picnic and the pumpkins */ P2 = small ? GW * .74 : ({ summer: MID + 34 * S, spring: MID + 10 * S }[Room.season] ?? GW * .5), P3 = small ? GW * .6 : GW < 1360 ? GW * .86 : GW - ({ summer: 154, fall: 94 }[Room.season] ?? GW * .14 / S) * S; let last = performance.now();
-    const cats = [...G.querySelectorAll('.cs')].map((el, i) => ({ el, i, h: HABIT[i], x: [S * (AT + fx - 10), P2, P3][i], y: [6, 22, 10][i], to: 0, dir: i === 2 ? -1 : 1, rest: [5, 7, 6][i], act: HABIT[i].acts[0], n: 0, t: 0, run: 0, hop: 0 }));
-    cats.forEach(c => { c.el.style.zIndex = 30 - c.y; });
-    cats.forEach(c => c.el.addEventListener('click', () => { c.hop = 1; c.run = 1; c.rest = 0; }));
-    const tick = t => {
-      if (!m.isConnected) return; if (!still.matches) requestAnimationFrame(tick); const dt = Math.max(0, Math.min(.05, (t - last) / 1000)), cw = cats[0].el.offsetWidth, W = G.clientWidth - cw; last = t;
-      for (const c of cats) {
-        c.t += dt; c.hop = Math.max(0, c.hop - dt * 2.4); let f;
-        if (c.rest > 0 || still.matches) { c.rest -= dt; if (c.t0 == null) c.t0 = t; f = ACT[c.act](t - c.t0); if (c.rest <= 0) { let spot = null; for (let k = 0; k < 24 && spot == null; k++) { const to = X0 + Math.random() * (W - X0), mid = (to + cw / 2) / S - fx + 10; if ((mid < KEEP[0] || mid > KEEP[1]) && Math.abs(to - c.x) > W * .15 && cats.every(o => o === c || Math.abs((o.rest > 0 ? o.x : o.to) - to) > cw * (small ? .5 : .8))) spot = to; } if (spot == null) { c.rest = 3 + Math.random() * 3; continue; } /* no free spot away from her chair: stay a little longer */ c.to = spot; c.run = c.run || c.h.runs || 0; } }
-        else { const d = c.to - c.x, v = c.run ? 210 : c.h.pace; c.dir = Math.sign(d) || 1; if (c.h.runs && !c.hop && Math.random() < dt * 1.6) c.hop = 1; if (Math.abs(d) <= v * dt) { c.x = c.to; c.rest = c.h.rest * (.7 + Math.random() * .6); c.act = c.h.acts[++c.n % c.h.acts.length]; c.run = 0; } else c.x += c.dir * v * dt; c.t0 = null; f = c.run ? runF(c.t * 14) : walkF(c.t * 8); }
-        c.x = clamp(c.x, X0, W); face(c.el, c.i, f); c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${(-c.y - Math.sin(c.hop * Math.PI) * 26).toFixed(1)}px,0) scaleX(${c.dir})`;
-      }
-    };
-    requestAnimationFrame(tick);
+    const G = m.querySelector('.ground'); Cats.roam(G, Room.season, parseFloat(getComputedStyle(m).getPropertyValue('--s')) || 3, +getComputedStyle(G).getPropertyValue('--fx') || 10);
   });
 }
 /* photos dissolve into pixels on hover */
@@ -243,8 +221,7 @@ function pixelate(im) {
 const home = $('#home'), page = $('#page'), booth = $('#booth');
 let now = null, under = null /* the page behind a game */, homeY = 0, bar = null, walk = 0;
 const face = (el, row, f) => { el.style.setProperty('--f', f); el.style.setProperty('--r', row); };
-const naps = $$('.nap .cs'), idle = () => naps.forEach((c, i) => face(c, i, ACT[['sleep', 'roll', 'wave'][i]](still.matches ? 0 : performance.now())));
-idle(); setInterval(() => { if (!still.matches && !document.hidden) idle(); }, 115);
+Cats.stay($$('.nap .cs'));
 function setBar() {
   const j = page.querySelector('.jump'); if (!j) { bar = null; return; }
   const c = j.querySelector('.cs'); bar = { j, c, row: +c.dataset.row, track: j.querySelector('.track'), ind: j.querySelector('.jl i'), btns: [...j.querySelectorAll('button')], x: 0, dir: 1, t: 0, rest: 1, act: -1 };
