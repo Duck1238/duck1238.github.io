@@ -14,9 +14,15 @@ document.addEventListener('click', async e => {
   b.textContent = ok ? 'Copied' : 'Selected'; told.textContent = ok ? 'Email address copied' : 'Email address selected'; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Copy'; told.textContent = ''; }, 2200);
 });
 const TYPE = { open: ['Open source', 'Open source, outside my main job'], job: ['Main job', 'Part of my main job'], client: ['Client work', 'Client work'], concept: ['Concept', 'Concept project'], personal: ['Personal', 'Personal project'] };
-const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' } };
+const EXTRA = { about: { name: 'About Gloria', kind: 'Painter, gamer, cat person' }, play: { name: 'Play games', kind: 'I made these two' } };
+/* the games in the game room. Each lives in its own folder and opens at #play-fishing or #play-zoomies */
+const GAMES = {
+  fishing: { name: 'Gone fishing', kind: 'Play the fishing game', line: 'Throw your line, watch the bobber and hold on to the fish.' },
+  zoomies: { name: 'Zoomies Cup', kind: 'Play the cat kart race', line: 'Pick a cat, grab the treats and don’t eat too much grass.' }
+};
+const gameOf = id => id && id.startsWith('play-') && Object.hasOwn(GAMES, id.slice(5)) ? id.slice(5) : null;
 const world = $('#world'), card = $('#card'), dock = $('#dock');
-const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k]; };
+const what = k => { const p = byId(k); return p ? { name: p.short || p.name, kind: p.kind } : EXTRA[k] || GAMES[k]; };
 Room.label = k => `${what(k).name}<small>${what(k).kind}</small>`;
 dock.innerHTML = PROJECTS.map(p => p.id).map(k => `<button type="button" class="slot" data-slot="${k}"><canvas width="120" height="92" aria-hidden="true"></canvas><span>${k === 'thumb-coast-customs' ? 'Thumb Coast' : what(k).name}</span></button>`).join('');
 let openKey = null, opener = null;
@@ -25,9 +31,14 @@ function cardHTML(k) {
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 4 7" width="12" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' : 'M4 0H3v1H2v1H1v1H0v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
   if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('covers/cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
   if (k === 'about') return `${x}<img src="${img('about-photos/garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
+  if (k === 'play') return `${x}<div class="in"><h2 tabindex="-1">Play a game</h2><p>I made two. My cats are in both of them.</p>${Object.entries(GAMES).map(([g, q]) => `<a class="gm" href="#play-${g}"><img src="${img('covers/play-' + g)}" width="480" height="270" alt=""><b>${q.name}</b><span>${q.line}</span></a>`).join('')}</div>`;
   return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}</p></div>`;
 }
+/* a machine or its arrow: lean in, then the game opens */
+let going = 0;
+function toGame(k) { if (going) return; if (openKey) pick(null); Room.open(k); going = setTimeout(() => { going = 0; location.hash = 'play-' + k; }, still.matches ? 0 : 520); }
 function pick(k, from) {
+  if (GAMES[k]) return toGame(k);
   if (k === openKey) k = null;
   openKey = k; world.classList.toggle('busy', !!k); card.hidden = !k; if (k) card.innerHTML = cardHTML(k); Room.open(k);
   $$('.slot').forEach(s => { const on = s.dataset.slot === k; s.classList.toggle('on', on); s.setAttribute('aria-expanded', on); if (on) dock.scrollTo?.({ left: s.offsetLeft - dock.clientWidth / 2 + 42, behavior: 'smooth' }); });
@@ -228,7 +239,7 @@ function pixelate(im) {
 }
 
 /* ---------- section bar: the cat walks as you read ---------- */
-const home = $('#home'), page = $('#page');
+const home = $('#home'), page = $('#page'), booth = $('#booth');
 let now = null, homeY = 0, bar = null, walk = 0;
 const face = (el, row, f) => { el.style.setProperty('--f', f); el.style.setProperty('--r', row); };
 const naps = $$('.nap .cs'), idle = () => naps.forEach((c, i) => face(c, i, ACT[['sleep', 'roll', 'wave'][i]](still.matches ? 0 : performance.now())));
@@ -254,18 +265,28 @@ function runBar(t) {
 function show(id) {
   const p = byId(id), isHome = !p && id !== 'about'; if (!home.hidden) homeY = scrollY; if (openKey) pick(null);
   home.hidden = !isHome; page.hidden = isHome; page.innerHTML = p ? casePage(p) : id === 'about' ? aboutPage() : ''; if (p && p.guide) playClips(p.guide.play);
-  document.title = p ? `${p.name}, a case study by Gloria Goh` : id === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer';
+  const g = gameOf(id); playing(g);
+  document.title = g ? `${GAMES[g].name}, a game by Gloria Goh` : p ? `${p.name}, a case study by Gloria Goh` : id === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer';
   $$('[data-nav]').forEach(a => a.dataset.nav === (id === 'about' ? 'about' : 'work') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   scrollTo(0, isHome ? homeY : 0); if (isHome) Room.layout(); setBar(); spread();
   page.querySelectorAll('.cats img').forEach(dots); meet();
 }
 function route() {
   if (location.hash === '#ai-documents') return location.replace('#report-builder');   // old address
-  const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
-  if (first) return show(id); Moves.play(() => { show(now); (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
+  const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' || gameOf(i) ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
+  if (first) return show(id); Moves.play(() => { show(now); if (booth.hidden) (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
 }
 addEventListener('hashchange', route); route();
 $$('a[href="#work"]').forEach(a => a.addEventListener('click', () => { if (!home.hidden) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }));
+
+/* ---------- the game room: a game fills the screen, and the room waits behind it ---------- */
+function playing(k) {
+  const on = !!k; if (on === !booth.hidden && booth.dataset.game === (k || '')) return; booth.dataset.game = k || ''; booth.hidden = !on; document.documentElement.classList.toggle('playing', on); Room.pause(on);
+  ['.bar', '#main', '.foot', '#skip'].forEach(s => { $(s).inert = on; }); booth.querySelector('iframe')?.remove();
+  if (!on) { Room.open(null); return; }
+  booth.querySelector('b').textContent = GAMES[k].name; const f = document.createElement('iframe'); f.title = GAMES[k].name; f.allow = 'autoplay; fullscreen'; f.src = `play/${k}/index.html`; f.addEventListener('load', () => f.focus()); booth.append(f);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && !booth.hidden) location.hash = 'work'; });
 
 $('#skip').addEventListener('click', e => { e.preventDefault(); (page.querySelector('h1') || $('#main')).focus(); });
 page.addEventListener('click', e => {

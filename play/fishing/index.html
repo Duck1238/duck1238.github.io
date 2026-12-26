@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gone fishing</title>
+<meta name="claude:search" content="A short pixel-art fishing game at an autumn lake, with timing. The player picks a spot in the water, stops a power bar to throw, hooks the fish when the bobber goes down, then reels it in with fast presses and a balance bar. Three cats watch from the dock, with soft water sounds and a rare mew. It is always a vertical screen: full size on a phone, and a framed picture hanging over a campsite on a computer. Five casts per evening, nine unusual fish to collect. Also called a cat fishing game or a portfolio mini game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Same look as the room: cream panels, plum outlines, coral buttons, pixel headings. Autumn lake, dusk to night. */
+@font-face{font-family:Pix;font-weight:700;font-display:swap;src:url(fonts/room-pixel-700.woff2) format("woff2")}
+@font-face{font-family:Txt;font-weight:400;font-display:swap;src:url(fonts/room-text-400.woff2) format("woff2")}
+@font-face{font-family:Txt;font-weight:700;font-display:swap;src:url(fonts/room-text-700.woff2) format("woff2")}
+:root{color-scheme:light;--cream:#fff4df;--plum:#3a2230;--plum2:#74566a;--coral:#e8775f;--gold:#f0b94a;--edge:0 -3px var(--plum),0 3px var(--plum),-3px 0 var(--plum),3px 0 var(--plum)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#4b3a66;color:var(--plum);font:400 17px/1.45 Txt,"Gothic A1",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;font:700 28px/1.1 Pix,Txt,monospace}h2{font-size:23px}p{margin:0}
+.win{background:var(--cream);box-shadow:var(--edge),inset 0 -5px 0 #e9d5b4;margin:3px}
+button{font:700 16px/20px Txt,"Gothic A1",system-ui,sans-serif;color:var(--plum);border:0;margin:3px;cursor:pointer;touch-action:manipulation}
+.go{min-height:48px;padding:6px 22px 9px;background:var(--coral);box-shadow:var(--edge),inset 0 -5px 0 #c9573f,inset 0 3px 0 #f49a80}
+.lite{min-height:44px;padding:6px 14px 8px;background:var(--cream);box-shadow:var(--edge),inset 0 -4px 0 #e9d5b4}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#camp{position:fixed;left:0;top:0;display:none;image-rendering:pixelated}
+/* Always a vertical screen. A phone shows it edge to edge; anything wider shows it as a framed picture hanging over the campsite */
+@media (min-aspect-ratio:5/8){#camp{display:block}#lake#lake{--h:min(calc(100vh - 92px),1000px);inset:54px 0 38px;margin:auto;height:var(--h);width:max(calc(var(--h)*9/16),min(330px,calc(100vw - 48px)));box-shadow:0 0 0 3px var(--plum),0 0 0 6px #cf9259,0 0 0 13px #a8693e,0 0 0 16px var(--plum),0 14px 0 16px rgba(24,16,44,.32)}}
+@media (min-aspect-ratio:5/8) and (max-height:520px){#lake#lake{--h:calc(100vh - 44px);inset:22px 0}}
+@media (min-aspect-ratio:5/8) and (min-height:1040px){#lake#lake{width:588px}}
+#lake{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+#c{position:absolute;left:0;top:0;image-rendering:pixelated;display:block}
+.name{position:absolute;transform:translateX(-50%);padding:1px 7px 2px;background:var(--cream);box-shadow:0 -2px var(--plum),0 2px var(--plum),-2px 0 var(--plum),2px 0 var(--plum);font:700 13px/18px Txt,system-ui,sans-serif;pointer-events:none}
+.hud{position:absolute;z-index:3;inset:12px 10px auto;display:flex;align-items:center;gap:6px;pointer-events:none}
+.hud>*{pointer-events:auto}.hud .sp{flex:1}
+.worms{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 7px;pointer-events:none;font-weight:700;font-size:15px}
+.lite{padding-inline:12px;font-size:15px}#snd{width:46px;padding:0 0 3px;display:grid;place-items:center}
+.talk{position:absolute;z-index:2;left:50%;top:78px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 30px));padding:12px 20px 17px;text-align:center;pointer-events:none}
+.talk.tap{animation:nudge 1.1s steps(2,jump-none) infinite alternate}@keyframes nudge{to{transform:translate(-50%,3px)}}
+.big{position:absolute;z-index:4;left:50%;top:76px;transform:translateX(-50%);width:min(470px,calc(100% - 30px));max-height:calc(100% - 92px);overflow-y:auto;padding:20px 20px 25px;cursor:default}
+.big p{margin-top:12px}.big .go{margin-top:20px;margin-left:3px}
+@media (max-height:520px){.big{top:12px;max-height:calc(100% - 24px);padding-block:16px 20px}.big p{font-size:15px;margin-top:8px}.big .go{margin-top:12px}#card canvas{width:190px}}
+#card{text-align:center;cursor:pointer}#card canvas{display:block;width:min(320px,100%);height:auto;margin:0 auto 10px;image-rendering:pixelated}
+#card p{margin-top:8px}#card .new{display:inline-block;margin:0 0 6px;padding:1px 9px 3px;background:var(--gold);font-weight:700;font-size:14px}
+#end .row{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:14px}#end .row canvas{width:120px;height:66px;image-rendering:pixelated}
+.meter{position:absolute;z-index:3;left:50%;top:78px;transform:translateX(-50%);width:min(440px,calc(100% - 30px));padding:12px 18px 18px;pointer-events:none}
+.meter b{display:block;text-align:center;font-size:18px;line-height:24px}.meter small{display:block;text-align:center;font-size:15px;line-height:20px;color:var(--plum2)}
+.track{position:relative;height:34px;margin:10px 3px 3px;background:#cdb591;box-shadow:var(--edge),inset 0 4px 0 #b59b76;overflow:hidden}
+.track i{position:absolute;top:0;bottom:0}.ok{background:#f7dc93}.best{background:var(--gold);box-shadow:inset 0 4px 0 #ffd97c}.mid{background:#ffe9b0;box-shadow:inset 0 4px 0 #fff4d2}
+.pin{width:10px;margin-left:-5px;background:var(--coral);box-shadow:-3px 0 var(--plum),3px 0 var(--plum)}
+.track canvas{position:absolute;top:50%;width:60px;height:33px;margin:-17px 0 0 -30px;image-rendering:pixelated}
+.cells{display:flex;gap:3px;position:absolute;inset:0;background:var(--plum)}.cells u{flex:1;background:#cdb591}.cells u.on{background:var(--coral);box-shadow:inset 0 4px 0 #f49a80}
+.meter.out .track{background:#d98a78;box-shadow:var(--edge),inset 0 4px 0 #bd6a58}.meter.out .best{background:#f3cf8a}.meter.jolt .mid{background:var(--coral);box-shadow:none}
+.reel{display:flex;align-items:center;gap:12px;margin:14px 3px 0;font-weight:700;font-size:14px}.reel span{position:relative;flex:1;height:12px;background:#cdb591;box-shadow:0 -2px var(--plum),0 2px var(--plum),-2px 0 var(--plum),2px 0 var(--plum)}.reel span i{position:absolute;left:0;top:0;bottom:0;background:#5d9a6a}
+#lake.aim{cursor:crosshair}
+
+</style>
+<canvas id="camp" aria-hidden="true"></canvas>
+<main id="lake" aria-label="An autumn lake at dusk. Pixel Gloria sits on a dock with a fishing rod. Three cats sit next to her: Rolly is orange, Polly is gray, Olly is brown.">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <span class="name">Rolly</span><span class="name">Polly</span><span class="name">Olly</span>
+  <div class="hud"><div class="win worms" id="worms" role="img" aria-label="5 worms left"></div><span class="sp"></span><button type="button" class="lite" id="snd" aria-pressed="true" aria-label="Sound"></button><button type="button" class="lite" id="book">Fish 0/9</button></div>
+  <div class="win talk" id="talk" hidden></div>
+  <div class="win meter" id="meter" hidden><b></b><small></small><div class="track"><i class="ok"></i><i class="best"></i><i class="mid"></i><i class="pin"></i><canvas width="80" height="44" aria-hidden="true"></canvas><div class="cells"></div></div><div class="reel">Reeling in<span><i></i></span></div></div>
+  <section class="win big" id="intro">
+    <h1>Gone fishing</h1>
+    <p>Pick a spot near a shadow and throw. When the bobber goes down, pull. Then hold on to the fish.</p>
+    <p>Everything is the space bar, or a tap. The cats usually notice a fish before I do.</p>
+    <button type="button" class="go" id="start">Start fishing</button>
+  </section>
+  <section class="win big" id="card" hidden><canvas width="80" height="44" aria-hidden="true"></canvas><span class="new"></span><h2></h2><p></p><button type="button" class="go">Keep fishing</button></section>
+  <section class="win big" id="end" hidden><h2></h2><p></p><div class="row"></div><button type="button" class="go">Fish again</button></section>
+</main>
+<div class="sr" id="live" aria-live="assertive"></div>
+
+<style>
+dialog{border:0;padding:20px 20px 24px;width:calc(var(--fw,100vw) - 34px);max-height:calc(var(--fh,100vh) - 40px);color:var(--plum);background:var(--cream);box-shadow:var(--edge)}
+dialog::backdrop{background:rgba(26,18,48,.62)}
+dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#free{margin-top:22px}#thanks{margin-top:22px;font-size:14px;line-height:1.45;color:var(--plum2)}#thanks a{color:inherit}
+#all{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}#all li{display:grid;grid-template-columns:104px 1fr;gap:0 14px;align-items:center}
+#all canvas{display:block;width:104px;height:57px;grid-row:1/3;image-rendering:pixelated}#all b{align-self:end}#all p{align-self:start;font-size:15px;line-height:1.4;color:var(--plum2)}
+</style>
+<dialog id="dex" aria-labelledby="dexh"><header><h2 id="dexh">My fish</h2><button type="button" class="lite" id="shut">Close</button></header><ul id="all"></ul><button type="button" class="lite" id="free" hidden>Let them all go</button><p id="thanks">The mews and swimming sounds are edited from <a href="https://github.com/arianne/stendhal">Stendhal</a>, an open-source game (GPL v2). The lake, splash and bloop are public domain recordings by Yuval, tran5ient and You’re Perfect Studio.</p></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], lim = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- the fish: art order in art/fish.png. size s = small, m = medium, b = big ---------- */
+const FISH = [
+  ['Brushtail trout', 's', 'I’ve been making art since elementary school.', 1],
+  ['Basil bass', 's', 'I grow Thai basil on my patio every summer.', 1],
+  ['High-note herring', 's', 'I like singing. So does this one.', 2],
+  ['First-layer flounder', 'm', 'I 3D print things I need, like a phone holder and a photo box.', 2],
+  ['Charcoal char', 'm', 'I like cooking dinner on the grill.', 3],
+  ['Keycap puffer', 'm', 'I made a flamingo keycap once. It looked a lot like this.', 3],
+  ['Pixel perch', 'm', 'I’m making a pixel game called Pixel Diary.', 3],
+  ['S’more sturgeon', 'b', 'I go camping in the summer. There are always s’mores.', 4],
+  ['Wireframe walleye', 'b', 'I’m a product designer. Most of my work looks like this at first.', 5]
+];
+const CASTS = 5, HARD = ['', 'Easy', 'Not too hard', 'Tricky', 'Hard', 'Very hard'];
+/* how each level of fish behaves. Change these to make the game easier or harder.
+   bite: seconds to react · zone: half the width of the middle zone (1 = the whole bar) · pull: how hard it drags · turn: seconds before it changes direction
+   taps: fast presses at the start · gain: what each one is worth · start: how far in it is when hooked · up, down: per second in and out of the zone · scare: what holding too long in the pale middle costs */
+const LEVEL = [0,
+  { bite: 1.3, zone: .48, pull: .44, turn: [1.5, 2.4], taps: 5, gain: .050, start: .25, up: .115, down: .14, scare: .030 },
+  { bite: 1.2, zone: .38, pull: .46, turn: [1.3, 2.1], taps: 5, gain: .046, start: .25, up: .105, down: .18, scare: .034 },
+  { bite: 1.1, zone: .31, pull: .46, turn: [1.2, 2.0], taps: 6, gain: .036, start: .25, up: .094, down: .20, scare: .040 },
+  { bite: 1.0, zone: .26, pull: .44, turn: [1.0, 1.8], taps: 7, gain: .032, start: .25, up: .086, down: .20, scare: .042 },
+  { bite: 0.9, zone: .22, pull: .42, turn: [0.9, 1.6], taps: 8, gain: .028, start: .26, up: .080, down: .20, scare: .044 }];
+const CALM = .38;   // the pale strip in the middle of the gold: let go here
+const GRACE = .8;   // seconds you can keep holding in the pale strip before the fish gets scared
+const BEST = .8, PERFECT = .045, GOOD = .13;   // where the power bar should stop, and how close counts
+const KEY = 'gone-fishing-found'; let found = new Set();
+try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').filter(i => FISH[i])); } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch {} };
+
+/* ---------- game state ---------- */
+let st = 'intro', t = 0, cast = 0, got = [], fish = 0, clock = 0, dusk = 0, bits = [], rings = [];
+let aim = { x: 0, y: 0 }, power = 0, perfect = false, pool = [], prey = null, bite = null, F = null, told = {}, held = false, fingers = matchMedia('(pointer: coarse)').matches;
+const seen = [0, 0, 0];          // when each cat's current act began
+const act = ['', '', ''];        // rolly, polly, olly: '' is what they do when nothing is going on
+const go = s => { st = s; t = 0; $('#lake').classList.toggle('aim', s === 'ready'); };
+const live = s => { $('#live').textContent = s; };
+const talk = (s, tap) => { const e = $('#talk'); e.hidden = !s; e.textContent = s || ''; e.classList.toggle('tap', !!tap); if (s) live(s); };
+const does = (i, a) => { if (act[i] !== a) { act[i] = a; seen[i] = clock; } };
+const rest = () => [0, 1, 2].forEach(i => does(i, ''));
+const key = (a, b) => fingers ? b : a;   // wording for a keyboard, wording for a phone
+
+function worms() {
+  const n = CASTS - cast, w = $('#worms'); w.setAttribute('aria-label', n + (n === 1 ? ' worm left' : ' worms left'));
+  w.innerHTML = `<svg viewBox="0 0 13 8" width="26" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a2f45" d="M0 4h2V2h1V1h3v1h1v3h1V3h1V1h1V0h2v1h1v3h-1v2h-1v1h-1v1H6V7H5V4H4v2H3v1H1V6H0z"/><path fill="#f08ba0" d="M1 5h1V3h1V2h2v1h1v3h3V4h1V2h1V1h1v2h-1v2h-1v1H9v1H6V3H4v1H3v2H1z"/></svg><span>${n} ${n === 1 ? 'worm' : 'worms'}</span>`;
+}
+const count = () => { $('#book').textContent = `Fish ${found.size}/${FISH.length}`; };
+
+/* ---------- fish swimming in the lake. Each shadow is a real fish: bigger shadow, harder fish ---------- */
+const LONG = { s: 17, m: 25, b: 38 };
+const box = () => ({ x0: L.me + 66, x1: W - 12, y0: L.hor + 9, y1: L.deck - 11 });
+const left = () => FISH.map((f, i) => i).filter(i => !found.has(i));   // the kinds still in the lake: once caught, a fish never comes back
+function swim(i, edge) { const b = box(), size = FISH[i][1], d = Math.random() < .5 ? -1 : 1, f = { i, size, d, x: edge ? (d > 0 ? b.x0 - 20 : b.x1 + 20) : rnd(b.x0, b.x1), y: rnd(b.y0, b.y1), v: rnd(5, 10), w: rnd(0, 9), away: 0 }; pool.push(f); return f; }
+function stock() {   // up to four different fish at a time, in mixed sizes
+  pool = pool.filter(p => !found.has(p.i)); const start = !pool.length;
+  for (const size of ['s', 'b', 'm', 's']) { if (pool.length >= 4) break; const free = left().filter(i => !pool.some(p => p.i === i)); if (!free.length) break; const same = free.filter(i => FISH[i][1] === size); swim(pick(same.length ? same : free), !start); }
+}
+function drift(dt) {
+  const b = box();
+  for (const f of pool) { f.w += dt; f.face = (f.face ?? f.d) + (f.d - (f.face ?? f.d)) * Math.min(1, dt * 9); if (f === prey) continue; const v = f.away ? 95 : f.v; f.x += f.d * v * dt; f.y += Math.sin(f.w * .7) * (f.away ? 0 : 3) * dt; f.y = lim(f.y, b.y0, b.y1); if (f.away) f.away -= dt; else if (f.x < b.x0 && f.d < 0 || f.x > b.x1 && f.d > 0) f.d *= -1; }
+  pool = pool.filter(f => f.away === 0 || f.away > .05);
+}
+const flee = f => { if (!f) return; f.away = 1.6; f.d = f.x > (box().x0 + box().x1) / 2 ? 1 : -1; };
+
+/* ---------- the panel at the top ---------- */
+const mt = $('#meter'), M = { head: mt.querySelector('b'), sub: mt.querySelector('small'), ok: mt.querySelector('.ok'), best: mt.querySelector('.best'), mid: mt.querySelector('.mid'), pin: mt.querySelector('.pin'), fish: mt.querySelector('canvas'), cells: mt.querySelector('.cells'), reel: mt.querySelector('.reel'), bar: mt.querySelector('.reel i') };
+function panel(mode, head, sub) {
+  mt.hidden = !mode; mt.classList.remove('out', 'jolt'); mt.style.top = Math.max(72, L.hor * S - 142) + 'px'; if (F) M.bar.style.width = F.show * 100 + '%'; if (!mode) return; talk(''); M.head.textContent = head; M.sub.textContent = sub || ''; M.sub.hidden = !sub; live(head + (sub ? '. ' + sub : ''));
+  M.pin.hidden = M.ok.hidden = mode !== 'power'; M.best.hidden = mode === 'pull'; M.mid.hidden = M.fish.hidden = mode !== 'hold'; M.fish.style.left = '50%'; M.cells.hidden = mode !== 'pull'; M.reel.hidden = mode === 'power';
+  const span = (e, a, b) => { e.style.left = a * 100 + '%'; e.style.width = (b - a) * 100 + '%'; };
+  if (mode === 'power') { span(M.ok, BEST - GOOD, BEST + GOOD); span(M.best, BEST - PERFECT, BEST + PERFECT); }
+  if (mode === 'hold') { const z = F.L.zone / 2; span(M.best, .5 - z, .5 + z); span(M.mid, .5 - z * CALM, .5 + z * CALM); paint(M.fish, 6, '#3a2230'); }
+  if (mode === 'pull') M.cells.innerHTML = '<u></u>'.repeat(F.L.taps);
+}
+
+/* ---------- one evening ---------- */
+function begin() { if (!left().length) { found.clear(); keep(); count(); } if (on) listen(); cast = 0; got = []; told = {}; $('#intro').hidden = $('#end').hidden = true; panel(); worms(); pool = []; prey = null; stock(); const b = box(); aim = { x: mix(b.x0, b.x1, .5), y: mix(b.y0, b.y1, .5) }; ready(); }
+function ready() { rest(); prey = null; bite = null; F = null; panel(); $('#card').hidden = true; if (cast >= CASTS || !left().length) return finish(); stock(); go('ready'); talk(cast ? 'Pick a spot' : key('Click the water where you want to throw', 'Tap the water where you want to throw'), true); }
+function choose(x, y) { const b = box(); aim = { x: lim(x, b.x0, b.x1), y: lim(y, b.y0, b.y1) }; }
+function windUp() { go('power'); power = 0; panel('power', key('Press space in the gold', 'Tap in the gold')); sound('tick'); }
+/* stop the bar: the closer to the gold, the closer it lands to the spot you picked */
+function throwLine() {
+  const off = power - BEST, b = box(), tip = rod(); perfect = Math.abs(off) <= PERFECT; const good = Math.abs(off) <= GOOD, k = perfect ? 1 : 1 + off * (good ? .5 : .95);
+  hook = { x: lim(mix(tip[0], aim.x, k), b.x0 - 4, b.x1), y: lim(aim.y + (perfect ? 0 : off * (good ? -14 : -34)), b.y0, b.y1) };
+  panel(); go('cast'); talk(perfect ? 'Perfect throw!' : good ? 'Good throw' : off < 0 ? 'A bit short' : 'Too far'); if (perfect) sound('perfect');
+}
+function landed() {
+  ring(hook.x, hook.y, 3); splash(6); pour('bloop', .3, 1.1); turnSound(.25, 'swim'); go('wait'); bite = { at: 0, nib: 0, left: 0, twitch: 0, under: 0, fun: rnd(1, 2.4), end: 0 };
+  const reach = perfect ? 46 : 30, near = pool.filter(f => !f.away).map(f => [Math.hypot(f.x - hook.x, (f.y - hook.y) * 1.6) - LONG[f.size] / 3, f]).sort((a, b) => a[0] - b[0])[0]; prey = near && near[0] < reach ? near[1] : null;
+  if (cast === 0) talk('Wait for the bobber to go down');
+}
+/* waiting: a fish swims over, maybe nibbles, then takes the worm */
+function waiting(dt) {
+  const B = bite; B.twitch = Math.max(0, B.twitch - dt);
+  if (t > 2.4 && !B.under) $('#talk').hidden = true;
+  if (!prey && t > (perfect ? 2 : 3.4)) { const free = left().filter(i => !pool.some(p => p.i === i)), small = free.filter(i => FISH[i][1] === 's'); prey = small.length ? swim(pick(small), true) : pool.filter(f => !f.away).sort((a, b) => Math.hypot(a.x - hook.x, a.y - hook.y) - Math.hypot(b.x - hook.x, b.y - hook.y))[0] || (free.length ? swim(pick(free), true) : null); }
+  if (t > B.fun && !B.under) { B.fun = t + rnd(2.6, 5); if (!act[2]) { const a = pick(['leaf', 'hop']); does(2, a); B.stop = t + 1.4; if (a === 'leaf') leaf(L.cats[2] + 30); } } if (B.stop && t > B.stop) { B.stop = 0; if (act[2] === 'leaf' || act[2] === 'hop') does(2, ''); }
+  if (!prey) return;
+  if (B.under) { if (t - B.under > LEVEL[FISH[prey.i][3]].bite) { flee(prey); lost('Too slow. It ate the worm and left.'); } return; }
+  const dx = hook.x - prey.x, side = B.side || (B.side = dx > 0 ? 1 : -1), tx = hook.x - side * LONG[prey.size] * .5, ty = hook.y + 3, d = Math.hypot(tx - prey.x, ty - prey.y), v = perfect ? 40 : 30;
+  if (d > 1.5) { prey.d = tx > prey.x + .5 ? 1 : tx < prey.x - .5 ? -1 : prey.d; prey.x += (tx - prey.x) / d * Math.min(d, v * dt); prey.y += (ty - prey.y) / d * Math.min(d, v * dt); return; }
+  prey.d = side; if (!B.nib) { B.left = cast === 0 ? 1 : Math.random() * 3 | 0; B.nib = t + rnd(.4, 1); if (prey.size === 'b') { does(0, 'up'); live('Rolly woke up.'); } }
+  if (B.left) { if (t > B.nib) { B.left--; B.twitch = .28; B.nib = t + rnd(.7, 1.3); ring(hook.x, hook.y, 1); sound('nib'); } }
+  else { if (!B.at) B.at = B.nib + rnd(.3, .9); if (t > B.at - .5 && act[1] !== 'tail') { does(1, 'tail'); live('Polly’s tail is up.'); }
+    if (t > B.at) { B.under = t; ring(hook.x, hook.y, 3); splash(7); sound('bite'); pour('bloop', .42, .9); if (prey.size !== 's') does(2, 'wave'); talk(cast === 0 ? key('Press space!', 'Tap!') : ''); live('The bobber went down. Pull!'); } }
+}
+function strike() {
+  if (bite.under) { fish = prey.i; go('hooked'); talk('Got it!'); turnSound(.9); splash(9); ring(hook.x, hook.y, 3); const V = LEVEL[FISH[fish][3]]; F = { L: V, m: V.start, show: V.start, phase: '', beat: .5, pt: 0, n: 0, x: 0, side: 0, v: 0, d: prey.d, turn: 0, x0: hook.x, y0: hook.y, pump: 1 }; return; }
+  if (t < .5) return; talk('Too early. Wait for the bobber to go down.'); $('#talk').hidden = false; sound('low'); if (prey) { prey.x -= (bite.side || 1) * 26; Object.assign(bite, { nib: 0, at: 0 }); does(1, ''); } bite.twitch = .28; t = .5; bite.fun = 3; ring(hook.x, hook.y, 2);
+}
+
+/* ---------- the fight. One quick burst on the reel, once. After that you only keep the fish in the middle until it is in ---------- */
+const holdTip = () => key('Hold space to pull it back, let go in the middle', 'Hold to pull it back, let go in the middle');
+function phase(p) {
+  F.phase = p; F.pt = 0;
+  if (p === 'pull') { F.n = 0; panel('pull', key('Reel! Press space fast', 'Reel! Tap fast'), 'Just this once, then hold on'); }
+  if (p === 'hold') { F.v = F.tight = F.slip = 0; F.d = Math.random() < .5 ? -1 : 1; F.turn = rnd(...F.L.turn); panel('hold', 'Keep the fish in the middle', holdTip()); splash(5); turnSound(.5, 'turn'); F.beat = 1; }
+}
+function tug() {
+  if (F.phase === 'pull') { F.n++; F.m += F.L.gain; F.pump = 1; splash(3); spool = .2; if (F.n % 3 === 1) turnSound(.36, 'run'); M.cells.children[F.n - 1]?.classList.add('on'); if (F.n >= F.L.taps) phase('hold'); }
+}
+/* holding pulls the fish to the middle for as long as you hold. Holding on too long once it is there scares it. Returns true while the line is pulling */
+function haul(dt) {
+  F.slip = Math.max(0, F.slip - dt); if (!held || F.slip || F.pt < .4) { F.tight = 0; F.v *= Math.exp(-6 * dt); return false; }
+  F.v += (-F.x * 5 - F.v) * Math.min(1, dt * 12); F.pump = Math.max(F.pump, .6); spool = .1;
+  F.tight = Math.abs(F.x) < F.L.zone * CALM ? F.tight + dt : 0; if (F.tight < GRACE) return true;
+  F.tight = 0; F.slip = .35; F.v = F.d * F.L.zone * 16; F.m -= F.L.scare; M.sub.textContent = 'Held too long, that scared it'; mt.classList.add('jolt'); F.jolt = .9; splash(8); turnSound(.6, 'run'); F.beat = .7; return false;   // it darts out of the gold
+}
+/* the hooked fish: its mouth is on the line, and the rest of it follows */
+function tow(dt) { prey.x += (hook.x - (prey.face ?? prey.d) * LONG[prey.size] * .42 - prey.x) * Math.min(1, dt * 14); prey.y += (hook.y + 2 - prey.y) * Math.min(1, dt * 14); }
+function fighting(dt) {
+  const V = F.L, b = box(); F.pt += dt; F.pump *= Math.exp(-5 * dt); if (F.jolt > 0 && (F.jolt -= dt) <= 0) { mt.classList.remove('jolt'); if (F.phase === 'hold') M.sub.textContent = holdTip(); }
+  if (F.phase === 'pull' && F.pt > 2.8) phase('hold');
+  if (F.phase === 'hold') {
+    const hauling = haul(dt); F.x = lim(F.x + (F.d * V.pull * (hauling ? .3 : 1) * lim((F.pt - .4) / .6, 0, 1) + F.v) * dt, -.86, .86); F.turn -= dt; if (F.turn < 0) { F.d *= -1; F.turn = rnd(...V.turn); splash(9); ring(hook.x, hook.y, 2); turnSound(.6, 'turn'); F.beat = 1; }
+    const inside = Math.abs(F.x) <= V.zone; F.m += (inside ? V.up : -V.down) * dt; mt.classList.toggle('out', !inside);
+    M.fish.style.left = 50 + F.x * 50 + '%';
+    F.beat -= dt; if (F.beat <= 0 && (!inside || F.turn > .55)) {   // quiet just before it turns, so the turn is heard on its own
+      F.beat = inside ? rnd(1, 1.5) * { s: .88, m: 1, b: 1.25 }[prey.size] : rnd(.6, .85); splash(inside ? 3 : 6); if (!inside) ring(hook.x, hook.y, 1); turnSound(inside ? rnd(.26, .36) : rnd(.38, .48), inside ? 'swim' : 'run'); }
+  } else F.x *= Math.exp(-4 * dt);
+  F.show += (F.m - F.show) * Math.min(1, dt * 7); F.side += (F.x - F.side) * Math.min(1, dt * 9); M.bar.style.width = lim(F.show, 0, 1) * 100 + '%'; M.fish.style.transform = F.d < 0 ? 'scaleX(-1)' : '';
+  const k = lim((F.show - V.start) / (1 - V.start), -.25, 1), reach = W < 260 ? 26 : 40, nx = lim(mix(F.x0, L.me + 100, Math.max(0, k)) + F.side * reach, b.x0 - 6, b.x1), ny = lim(mix(F.y0, b.y1, k), b.y0, b.y1), ease = Math.min(1, dt * 10); hook.x += (nx - hook.x) * ease; hook.y += (ny - hook.y) * ease;
+  prey.d = F.phase === 'hold' ? F.d : -1; tow(dt);
+  if (Math.random() < dt * (F.phase === 'hold' ? 5 : 3)) ring(hook.x, hook.y, 1);
+  if (F.m >= 1) { panel(); F.x0 = hook.x; F.y0 = hook.y; prey.d = -1; go('pull'); } else if (F.m <= 0) { flee(prey); lost('It got away.', 'Hold when it swims away, and let go in the middle.'); }
+}
+function lost(s, tip) { prey = null; cast++; worms(); panel(); go('miss'); talk(tip && !told.tip ? `${s} ${tip}` : s); if (tip) told.tip = 1; sound('low'); }
+
+/* the space bar, or a tap */
+function press() {
+  if (st === 'ready' && t > .25) windUp();
+  else if (st === 'power' && t > .15) throwLine();
+  else if (st === 'wait') strike();
+  else if (st === 'fight') tug();
+  else if (st === 'miss' && t > 1) ready();
+  else if (st === 'card' && t > .8) ready();
+}
+function show() {
+  const f = FISH[fish], c = $('#card'), total = found.add(fish).size; got.push(fish); prey = null; keep(); count(); cast++; worms(); go('card'); talk('');
+  paint(c.querySelector('canvas'), fish); c.querySelector('.new').textContent = `${total} of ${FISH.length}`; c.querySelector('h2').textContent = f[0]; c.querySelector('p').textContent = f[2];
+  c.querySelector('button').textContent = cast < CASTS && left().length ? 'Keep fishing' : 'Finish'; c.hidden = false; live(`You caught a ${f[0]}. ${f[2]}`); sound('win');
+}
+function finish() {
+  go('end'); talk(''); const n = got.length, e = $('#end');
+  e.querySelector('h2').textContent = n ? `${n} of ${CASTS} tonight` : 'No fish tonight';
+  e.querySelector('p').textContent = n === CASTS ? 'You caught something every time.' : n > 2 ? 'That’s enough for me and the cats.' : n > 1 ? 'That’s enough for the cats.' : n ? 'The cats will have to share.' : 'The cats are not impressed. The small shadows are easier.';
+  const more = left().length; if (n && more) e.querySelector('p').textContent += more > 1 ? ` There are ${more} more kinds in the lake.` : ' There’s one more kind in the lake.';
+  if (!more) { e.querySelector('h2').textContent = 'That’s all nine'; e.querySelector('p').textContent = 'You caught every fish in the lake.'; } e.querySelector('.go').textContent = more ? 'Fish again' : 'Let them go and start over';
+  e.querySelector('.row').innerHTML = got.map(() => '<canvas width="80" height="44"></canvas>').join(''); e.querySelectorAll('.row canvas').forEach((c, i) => paint(c, got[i])); e.hidden = false;
+}
+
+/* ---------- pictures ---------- */
+const load = n => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = `art/${n}.png`; });
+let A = {};
+function paint(c, i, dark) { const x = c.getContext('2d'); x.clearRect(0, 0, 80, 44); if (!A.fish) return; x.drawImage(A.fish, i * 80, 0, 80, 44, 0, 0, 80, 44); if (dark) { x.globalCompositeOperation = 'source-in'; x.fillStyle = dark === true ? '#d9c4a8' : dark; x.fillRect(0, 0, 80, 44); x.globalCompositeOperation = 'source-over'; } }
+const cv = $('#c'), g = cv.getContext('2d'), mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const pond = $('#lake'); let W = 320, H = 200, S = 3, L = {}, sky = mk(1, 1), skyAt = -1, shore = null, far = null, hook = { x: 0, y: 0 };
+const CAT = 56, NAMES = [...document.querySelectorAll('.name')];
+
+function layout() {
+  const w = pond.clientWidth, h = pond.clientHeight; if (!w || !h) return; document.body.style.setProperty('--fw', w + 'px'); document.body.style.setProperty('--fh', h + 'px'); let s = w / 194; if (s >= 2) s = Math.floor(s); S = s; W = Math.ceil(w / s); H = Math.ceil(h / s);
+  cv.width = W; cv.height = H; cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; g.imageSmoothingEnabled = false;
+  const deck = H - 47, hor = Math.round(deck - lim(H * .42, 54, 152)), gap = W < 230 ? 43 : W < 300 ? 48 : 54, all = 62 + gap * 3, x0 = Math.max(1, Math.round((W - all) / 2) - (W > 330 ? 8 : 0)), foot = H - 25;
+  L = { deck, hor, foot, me: x0, cats: [0, 1, 2].map(i => x0 + 50 + i * gap) };
+  if (st !== 'intro') { const b = box(), fit = p => { p.x = lim(p.x, b.x0, b.x1); p.y = lim(p.y, b.y0, b.y1); }; pool.forEach(fit); fit(aim); fit(hook); }
+  NAMES.forEach((n, i) => { n.style.left = (L.cats[i] + 30) * s + 'px'; n.style.top = (H - 18) * s + 'px'; });
+  skyAt = -1; flat(); pitch();
+}
+/* the dock does not move, so it is drawn once */
+let dock = null;
+function flat() {
+  const c = mk(W, H), x = c.getContext('2d'), { deck } = L, R = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h); };
+  let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let a = 12 - 64; a < W; a += 64) { R(a, H - 16, 9, 16, '#3a2230'); R(a + 1, H - 16, 7, 16, '#6e4630'); R(a + 1, H - 16, 2, 16, '#8d5c3a'); }
+  const T = ['#c08a5a', '#b57f50', '#c79262', '#ad784b'];
+  let a = -4, i = 0; while (a < W) { const w = 11 + (r() * 3 | 0); R(a, deck, w, H - 20 - deck, T[i++ % 4]); R(a, deck, 1, H - 20 - deck, '#7d5233'); R(a + 1, deck, 1, H - 20 - deck, '#d6a676');
+    for (let k = 0; k < 3; k++) { const y = deck + 3 + r() * 20 | 0; R(a + 3 + r() * (w - 7), y, 1, 3 + r() * 5 | 0, '#9c6a41'); } R(a + 5, deck + 2, 1, 1, '#6e4630'); R(a + 5, H - 24, 1, 1, '#6e4630'); a += w; }
+  R(0, deck, W, 1, '#3a2230'); R(0, deck + 1, W, 1, '#e4bb8c'); R(0, H - 20, W, 9, '#8d5c3a'); R(0, H - 20, W, 1, '#3a2230'); R(0, H - 19, W, 1, '#b57f50'); R(0, H - 12, W, 2, '#3a2230');
+  dock = c;
+  if (A.trees) { const s = mk(W, 66), y = s.getContext('2d'), off = Math.round((W % 480) / 2); for (let k = -480 + off; k < W; k += 480) y.drawImage(A.trees, k, 0); y.fillStyle = '#4c4a30'; y.fillRect(0, 63, W, 3); shore = s; }
+}
+const hex = h => h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)) : h.match(/\d+/g).map(Number), blend = (a, b, k) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(mix(v, q[i], k)))})`; };
+const DAY = ['#64598f', '#8a6590', '#b8718f', '#d9807f', '#ee9b68', '#f8bd78'], NIGHT = ['#12163a', '#1b1f49', '#2a2a5a', '#3a3366', '#4b3a66', '#5d4570'];
+const STARS = Array.from({ length: 90 }, () => [Math.random(), Math.random(), Math.random()]);
+function bands(x, w, h, k) { const n = DAY.length; for (let y = 0; y < h + 2; y++) { const v = Math.min(.999, y / h) * (n - 1), i = v | 0, f = v - i; x.fillStyle = blend(DAY[i], NIGHT[i], k); x.fillRect(0, y, w, 1);
+    const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]][y & 3]; x.fillStyle = blend(DAY[i + 1], NIGHT[i + 1], k); for (let c = 0; c < 4; c++) if (f * 16 > B[c]) for (let a = c; a < w; a += 4) x.fillRect(a, y, 1, 1); } }
+function drawSky() {
+  const k = Math.round(dusk * 48) / 48; if (k === skyAt && sky.width === W) return; skyAt = k; if (C) C.k = -1; far = null; if (shore) { far = mk(W, 66); const q = far.getContext('2d'); q.drawImage(shore, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = k * .66; q.fillStyle = '#231f55'; q.fillRect(0, 0, W, 66); } sky = mk(W, L.hor + 2); const x = sky.getContext('2d'), h = L.hor; bands(x, W, h, k);
+  const sx = Math.round(W * .7), sy = Math.round(h - 34 + k * 60), R = 15; if (k < .8) { x.fillStyle = blend('#ffe3a0', '#f08a68', Math.min(1, k * 1.6)); for (let y = -R; y <= R; y++) { const w = Math.round(Math.sqrt(R * R + R - y * y)); if (sy + y < h) x.fillRect(sx - w, sy + y, w * 2, 1); } }
+  if (k > .3) { const my = Math.round(mix(h * .62, Math.max(60, h * .3), (k - .3) / .7)), mx = Math.round(W * .86); x.globalAlpha = Math.min(1, (k - .3) * 2.4); x.fillStyle = '#fff1c9'; for (let y = -9; y <= 9; y++) { const w = Math.round(Math.sqrt(90 - y * y)); x.fillRect(mx - w, my + y, w * 2, 1); } x.fillStyle = '#e6d2a6'; x.fillRect(mx - 4, my - 4, 4, 3); x.fillRect(mx + 2, my + 2, 3, 3); x.fillRect(mx - 5, my + 4, 2, 2); x.globalAlpha = 1; }
+}
+
+/* ---------- the campsite around the frame, only on wide screens. Same sky, same time of day ---------- */
+const camp = $('#camp'), cg = camp.getContext('2d'); let C = null, campT = 1;
+function pitch() {
+  if (getComputedStyle(camp).display === 'none') { C = null; return; } const s = lim(Math.round(innerHeight / 250), 2, 5), w = Math.ceil(innerWidth / s), h = Math.ceil(innerHeight / s), b = pond.getBoundingClientRect(); camp.width = w; camp.height = h; camp.style.width = w * s + 'px'; camp.style.height = h * s + 'px'; cg.imageSmoothingEnabled = false;
+  const l = b.left / s, rr = b.right / s, room = w - rr; C = { w, h, l, r: rr, top: b.top / s, gy: h - 52, k: -1, fx: Math.round(l >= 176 ? (l - 176) * .4 : l - 170), tx: Math.round(room >= 176 ? rr + 6 + (room - 176) * .4 : rr + room / 2 - 74), room, leaves: Array.from({ length: Math.round(w / 34) }, () => ({ x: rnd(0, w), y: rnd(0, h - 40), v: rnd(5, 11), p: rnd(0, 6), c: pick(['#ee9b68', '#e8775f', '#f0b94a']) })) }; campT = 1;
+}
+function campBase(k) {
+  const { w, h, gy } = C, tint = (c, a) => { const x = c.getContext('2d'); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = '#231f55'; x.fillRect(0, 0, w, h); return c; };
+  C.k = k; C.base = mk(w, h); const x = C.base.getContext('2d'); bands(x, w, gy, k); if (k > .4) STARS.forEach(([a, b, c]) => { x.globalAlpha = (k - .4) * 1.5 * (.4 + c * .6); x.fillStyle = '#fff4df'; x.fillRect(a * w | 0, b * (gy - 60) | 0, 1, 1); }); x.globalAlpha = 1;
+  const o = mk(w, h), y = o.getContext('2d'); for (let a = -(480 - w % 480) / 2 | 0; a < w; a += 480) y.drawImage(A.trees, a, gy - 64); for (let a = 0; a < w; a += 160) y.drawImage(A['camp-floor'], a, gy);
+  if (C.room > 300) y.drawImage(A['camp-right'], w - 136, gy - 124); y.drawImage(A['camp-mid'], C.tx, gy - 124); y.drawImage(A['camp-left'], C.fx, gy - 124); x.drawImage(tint(o, .12 + k * .46), 0, 0);
+  C.over = mk(w, h); C.over.getContext('2d').drawImage(A['camp-front'], C.fx, gy - 124); tint(C.over, .08 + k * .34);
+  for (const q of [.16, .84]) { const a = Math.round(mix(C.l, C.r, q)); for (let b = 0; b < C.top - 4; b++) { x.fillStyle = '#3a2230'; x.fillRect(a - 1, b, 4, 1); x.fillStyle = b % 4 < 2 ? '#d9a060' : '#9c6a41'; x.fillRect(a, b, 2, 1); } x.fillStyle = '#3a2230'; x.fillRect(a - 3, C.top - 9 | 0, 8, 7); x.fillStyle = '#f0b94a'; x.fillRect(a - 2, C.top - 8 | 0, 6, 5); }
+}
+function drawCamp(dt) {
+  if (!C || !A.trees || !A['camp-left']) return; campT += dt; if (campT < .08) return; const step = campT; campT = 0; if (C.k < 0) campBase(Math.max(0, skyAt)); const k = C.k, fx = C.fx + 112, fy = C.gy - 2;
+  cg.drawImage(C.base, 0, 0); cg.drawImage(A.flame, (calm.matches ? 0 : clock * 7 | 0) % 4 * 30, 0, 30, 30, fx, fy, 30, 30); cg.drawImage(C.over, 0, 0);
+  const G = cg.createRadialGradient(fx + 15, fy + 16, 2, fx + 15, fy + 16, 105), a = (.2 + k * .34) * (calm.matches ? 1 : .92 + Math.sin(clock * 9) * .04 + Math.sin(clock * 23) * .04); G.addColorStop(0, `rgba(255,170,80,${a})`); G.addColorStop(.45, `rgba(255,140,64,${a * .36})`); G.addColorStop(1, 'rgba(255,120,50,0)'); cg.globalCompositeOperation = 'lighter'; cg.fillStyle = G; cg.fillRect(fx - 95, fy - 95, 220, 220); cg.globalCompositeOperation = 'source-over';
+  if (!calm.matches) for (const f of C.leaves) { f.p += step; f.y += f.v * step; f.x -= (4 + Math.sin(f.p * 2) * 9) * step; if (f.y > C.gy + 30) { f.y = -6; f.x = rnd(0, C.w + 40); } leafAt(cg, f.x, f.y, Math.sin(f.p * 3) > 0, f.c, k); }
+}
+
+const LEAF = [['.oo', 'ooo', 'oo.', 'k..'], ['oo..', 'oook', '.oo.']];
+function leafAt(x, fx, fy, turn, c, k) { x.globalAlpha = 1 - k * .5; LEAF[turn ? 1 : 0].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ch === 'k' || (i + j) % 3 === 2 ? '#a8453a' : c; x.fillRect(Math.round(fx) + i, Math.round(fy) + j, 1, 1); })); x.globalAlpha = 1; }
+
+/* ---------- small things in the air and on the water ---------- */
+function ring(x, y, n = 2) { for (let i = 0; i < n; i++) rings.push({ x, y, a: -i * .22 }); }
+function splash(n) { for (let i = 0; i < n; i++) bits.push({ k: 'drop', x: hook.x, y: hook.y, vx: rnd(-26, 26), vy: rnd(-62, -24), a: 0, l: .7 }); }
+function leaf(x) { bits.push({ k: 'leaf', x: x + 20, y: L.foot - 76, vx: -9, vy: 13, a: 0, l: 2.2, c: pick(['#ee9b68', '#e8775f', '#f0b94a']) }); }
+
+/* ---------- drawing ---------- */
+const HANDS = [31, 30];
+function px(x0, y0, x1, y1, c, w = 1) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); g.fillStyle = c; for (let i = 0; i <= n; i++) g.fillRect(Math.round(mix(x0, x1, i / n)), Math.round(mix(y0, y1, i / n)), w, w); }
+function rod(ink) {   // returns the tip; ink = draw it
+  let a = -44, bend = 0; const e = v => v * v * (3 - 2 * v);
+  if (st === 'cast') a = t < .34 ? mix(-44, -128, e(t / .34)) : t < .5 ? mix(-128, -14, e((t - .34) / .16)) : mix(-14, -44, e(lim((t - .5) / .3, 0, 1)));
+  if (st === 'power') a = -44 - 62 * e(power);
+  if (st === 'hooked') { bend = 9; a = -44 - 16 * e(lim(t / .3, 0, 1)); } if (st === 'fight') { const out = reelSpeed() < 0; bend = 8 + (out ? 4 + Math.sin(clock * 26) : 0) - F.pump * 3; a = -50 - F.pump * 18 - F.side * 7; } if (st === 'pull') { bend = 7 * (1 - t / .6); a = mix(-56, -82, e(lim(t / .6, 0, 1))); } if (st === 'jump' || st === 'card') a = mix(-82, -66, e(lim(st === 'card' ? 1 : t / .9, 0, 1)));
+  const bx = L.me + HANDS[0], by = L.foot - 59 + HANDS[1], r = a * Math.PI / 180, N = 46; let q = [bx - 5 * Math.cos(r), by - 5 * Math.sin(r)];
+  for (let i = 1; i <= 8; i++) { const d = i / 8 * N, p = [bx + Math.cos(r) * d + bend * (i / 8) ** 2 * .7, by + Math.sin(r) * d + bend * (i / 8) ** 2]; if (ink && i < 6) px(q[0], q[1] + 1, p[0], p[1] + 1, '#3a2230'); if (ink) px(q[0], q[1], p[0], p[1], i < 3 ? '#8a4a2c' : '#d9a060'); q = p; }
+  if (!ink) return q; g.fillStyle = '#3a2230'; g.fillRect(bx + 3, by - 1, 6, 6); g.fillStyle = '#c9ccd8'; g.fillRect(bx + 4, by, 4, 4); g.fillStyle = '#74566a'; g.fillRect(bx + 5, by + 1, 2, 2); const cx = Math.round(bx + 5 + Math.cos(crank) * 4), cy = Math.round(by + 1 + Math.sin(crank) * 4); px(bx + 5, by + 1, cx, cy, '#3a2230'); g.fillStyle = '#e8775f'; g.fillRect(cx, cy, 2, 2); return q;
+}
+function line(p) {
+  const out = ['wait', 'hooked', 'fight', 'pull'].includes(st) || (st === 'cast' && t > .42) || (st === 'miss' && t < .5); if (!out) { if (st !== 'jump' && st !== 'card') { const y = p[1] + 9 + Math.sin(clock * 2); px(p[0], p[1], p[0], y, 'rgba(255,244,223,.85)'); bobber(p[0], y + 4); } return; }
+  let x = hook.x, y = hook.y - 3, sag = 9, float = st === 'wait'; if (st === 'cast') { const k = lim((t - .42) / .42, 0, 1); x = mix(p[0], x, k); y = mix(p[1], y, k) - Math.sin(k * Math.PI) * 26; sag = 4; float = true; }
+  if (st === 'fight' || st === 'hooked') sag = -1; if (st === 'pull') sag = 0; if (st === 'miss') { const k = t / .5; x = mix(x, p[0], k); y = mix(y, p[1] + 9, k); sag = 6; float = true; }
+  let dip = 0; if (st === 'wait') { dip = Math.sin(clock * 2.4) * .8; if (bite.twitch > 0) dip = 2 + Math.sin(bite.twitch * 40) * 1.6; if (bite.under) dip = 7; }
+  let q = p; for (let i = 1; i <= 16; i++) { const k = i / 16, n = [mix(p[0], x, k), mix(p[1], y + dip - (float ? 4 : 0), k) + Math.sin(k * Math.PI) * sag]; px(q[0], q[1], n[0], n[1], 'rgba(255,244,223,.8)'); q = n; }
+  if (float) bobber(x, y + dip, st === 'wait' ? hook.y + 1 : 0);
+  if (st === 'wait' && bite.under) mark(hook.x, hook.y - 14, t - bite.under);
+}
+/* red and white bobber; whatever is below the water line is not drawn */
+const BOB = ['..k..', '..k..', '.kkk.', 'krrrk', 'krrrk', 'kwwwk', 'kwwwk', '.kkk.'], INK = { k: '#3a2230', r: '#e8553f', w: '#fff4df' };
+function bobber(x, y, wet) { x = Math.round(x) - 2; y = Math.round(y) - 4; BOB.forEach((r, j) => { if (wet && y + j > wet) return; [...r].forEach((c, i) => { if (c !== '.') { g.fillStyle = INK[c]; g.fillRect(x + i, y + j, 1, 1); } }); }); }
+/* the exclamation point */
+function mark(x, y, s) { const up = Math.round(Math.min(1, s / .1) * 8 + (s < .3 ? Math.sin(s / .3 * Math.PI) * 5 : 0)); x = Math.round(lim(x, 10, W - 10)) - 8; y = Math.round(y) - up - 14; g.fillStyle = '#3a2230'; g.fillRect(x + 1, y, 15, 22); g.fillRect(x, y + 1, 17, 20); g.fillRect(x + 6, y + 22, 5, 2); g.fillRect(x + 7, y + 24, 3, 1); g.fillStyle = '#fff4df'; g.fillRect(x + 1, y + 1, 15, 20); g.fillRect(x + 7, y + 21, 3, 2); g.fillStyle = '#e8553f'; g.fillRect(x + 6, y + 3, 5, 6); g.fillRect(x + 7, y + 9, 3, 4); g.fillRect(x + 7, y + 15, 3, 3); }
+/* a shadow under the surface, smaller when it is far away */
+function shadow(f) {
+  const far = lim((f.y - L.hor) / (L.deck - L.hor), 0, 1), k = .62 + far * .38, face = f.face ?? f.d, dir = face < 0 ? -1 : 1, l = LONG[f.size] * k * Math.max(.4, Math.abs(face)), h = LONG[f.size] * k * (f.size === 'b' ? .13 : .17), fast = f.away ? 16 : f === prey && F ? 13 : 5; g.fillStyle = blend('#4a3560', '#15122f', dusk); g.globalAlpha = f.away ? Math.min(.72, f.away) * .8 : .72;
+  for (let i = 0; i < l; i++) { const u = i / l, y = Math.sin(f.w * fast - u * 3.2) * (1 - u) * 2, w = u < .2 ? (1 - u / .2) * h * .95 + .7 : Math.sin(Math.min(1, (u - .14) / .86) * Math.PI) ** .7 * h; g.fillRect(Math.round(f.x + dir * (i - l / 2)), Math.round(f.y + y - w), 1, Math.max(1, Math.round(w * 2))); } g.globalAlpha = 1;
+}
+function target() { const x = Math.round(aim.x), y = Math.round(aim.y), k = st === 'power' ? 1 : 1 + Math.sin(clock * 5) * .12, rx = 10 * k, ry = 4 * k; for (const [c, o] of [['#3a2230', 1], ['#fff4df', 0]]) { g.fillStyle = c; for (let i = 0; i < 30; i++) { if (i % 5 > 2) continue; const a = i / 30 * 6.283 + clock * .8; g.fillRect(Math.round(x + Math.cos(a) * rx), Math.round(y + Math.sin(a) * ry) + o, 2, 1); } g.fillRect(x - 1, y - 2 + o, 2, 4); g.fillRect(x - 2, y - 1 + o, 4, 2); } }
+function shade(x, w, y) { g.fillStyle = 'rgba(58,34,48,.28)'; g.fillRect(Math.round(x - w), y, w * 2, 2); g.fillRect(Math.round(x - w + 3), y + 2, w * 2 - 6, 1); }
+function cat(i) {
+  const s = clock - seen[i], a = act[i]; let f, dy = 0; const sit = (v, o = 0) => 14 + [0, 1, 2, 3, 4, 5, 4, 3, 2, 1][Math.floor((clock + o) * v) % 10];
+  if (i === 0) f = a === 'stretch' ? 23 + lim(s / 1.3 * 6 | 0, 0, 5) : a === 'roll' ? 29 + (s * 5 | 0) % 6 : a === 'up' ? 14 : a === 'glad' ? sit(6) : 21 + (clock * 1.1 | 0) % 2;
+  if (i === 1) f = a === 'tail' ? 41 : a === 'roll' ? 29 + (s * 5 | 0) % 6 : a === 'blink' ? 20 : a === 'glad' ? 35 + (s * 8 | 0) % 6 : clock % 3.7 < .13 ? 20 : sit(5, 1);
+  if (i === 2) { f = a === 'leaf' || a === 'wave' || a === 'glad' ? 35 + (s * 11 | 0) % 6 : a === 'hop' ? 14 : clock % 2.9 < .12 ? 20 : sit(9, 2); if (a && !calm.matches) dy = -Math.abs(Math.sin(s * 7)) * (a === 'wave' ? 3 : a === 'leaf' ? 6 : 9); }
+  const x = L.cats[i], y = L.foot - 42; shade(x + 29, i ? 13 : 16, L.foot - 1); g.drawImage(A.cats, f * CAT, i * 42, CAT, 42, x, Math.round(y + dy), CAT, 42);
+  if (i === 0 && f > 20 && f < 23) for (let k = 0; k < 2; k++) { const v = (clock * .5 + k * .5) % 1, zx = Math.round(x + 40 + v * 7), zy = Math.round(y + 24 - v * 15); g.globalAlpha = Math.sin(v * Math.PI); g.fillStyle = '#fff4df'; g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; }
+}
+function water() {
+  const { hor, deck } = L, h = H - hor, k = dusk; for (let y = 0; y < h; y++) { const v = y / h; g.fillStyle = v < .5 ? blend(blend('#e59577', '#7a5a86', v * 2), blend('#54406e', '#2e2c5c', v * 2), k) : blend(blend('#7a5a86', '#433c70', v * 2 - 1), blend('#2e2c5c', '#191b40', v * 2 - 1), k); g.fillRect(0, hor + y, W, 1); }
+  if (far) { g.globalAlpha = mix(.5, .4, k); for (let y = 0; y < Math.min(62, deck - hor); y++) { const o = Math.round(Math.sin(y * .7 + clock * .8) * (.4 + y * .035)); g.drawImage(far, 0, 62 - y, W, 1, o, hor + y, W, 1); } g.globalAlpha = 1; }
+  const sx = W * (k < .5 ? .7 : .86), c = k < .5 ? '#ffd9a0' : '#fff1c9'; g.fillStyle = c; for (let y = 2; y < deck - hor; y += 2) { const n = Math.sin(y * 1.9 + clock * 1.1), w = Math.max(0, 5 + y * .1 + n * 5) * (k < .5 ? 1 - k * 1.6 : (k - .5) * 1.6); g.globalAlpha = .62; if (w > .8) g.fillRect(Math.round(sx - w + n * 2), hor + y, Math.round(w * 2), 1); }
+  g.globalAlpha = .3; g.fillStyle = blend('#ffd9c0', '#9a8fd0', k); for (let i = 0; i < W / 5; i++) { const y = (i * 37 % 97) / 97, a = Math.sin(clock * .9 + i * 2.3); if (a > .1) g.fillRect(Math.round((i * 53.7 + clock * (1.4 + y * 3)) % (W + 20)) - 10, Math.round(hor + 3 + y * y * (deck - hor - 4)), Math.round(3 + y * 9), 1); } g.globalAlpha = 1;
+  pool.forEach(shadow); if (st === 'ready' || st === 'power') target();
+  for (const r of rings) if (r.a > 0) { const w = r.a * 17, q = w * .34, n = 26; g.fillStyle = `rgba(255,244,223,${(1 - r.a / 1.1) * .8})`; for (let i = 0; i < n; i++) { const o = i / n * 6.283; g.fillRect(Math.round(r.x + Math.cos(o) * w), Math.round(r.y + Math.sin(o) * q), 2, 1); } }
+}
+function draw() {
+  if (!A.cats) return; const { deck, hor, foot } = L; drawSky(); g.drawImage(sky, 0, 0);
+  if (dusk > .45) STARS.forEach(([a, b, c], i) => { g.globalAlpha = (dusk - .45) * 1.8 * (.5 + .5 * Math.sin(clock * (1 + c) + i)); g.fillStyle = '#fff4df'; g.fillRect(a * W | 0, b * (hor - 60) | 0, 1, 1); }); g.globalAlpha = 1;
+  water(); if (far) g.drawImage(far, 0, hor - 63); const n = dusk;
+  g.drawImage(dock, 0, 0);
+  { const y = foot - 104; g.fillStyle = '#3a2230'; g.fillRect(1, y, 5, 103); g.fillRect(1, y, 20, 4); g.fillStyle = '#8d5c3a'; g.fillRect(2, y + 1, 3, 102); g.fillRect(2, y + 1, 18, 2); g.fillStyle = '#b57f50'; g.fillRect(2, y + 1, 1, 102); g.drawImage(A.lantern, 9, y + 4); }
+  const m = (st === 'card' || st === 'jump') ? 2 + (clock * 5 | 0) % 2 : clock % 4.3 < .14 ? 1 : 0, tip = rod(); g.drawImage(A.me, m * 69, 0, 69, 61, L.me, foot - 59, 69, 61); rod(true); line(tip);
+  for (let i = 0; i < 3; i++) cat(i);
+  if (mewing) { const s = clock - mewing.at; if (s > .8) mewing = null; else { const x = L.cats[mewing.who] + 42, y = foot - 29; g.fillStyle = '#fff4df'; for (const [a, b, c] of [[0, 0, 3], [1, 4, 4], [0, 8, 3]]) g.fillRect(x + a + (s * 4 | 0), y + b, c, 1); } }
+  if (st === 'jump') { const k = lim(t / .85, 0, 1), x = mix(hook.x, L.me + 78, k), y = mix(hook.y, foot - 92, k) - Math.sin(k * Math.PI) * 46; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(-1, 1); g.rotate(calm.matches ? 0 : (1 - k) * .9 - .2); g.drawImage(A.fish, fish * 80, 0, 80, 44, -40, -22, 80, 44); g.restore(); }
+  for (const b of bits) { if (b.k === 'drop') { g.fillStyle = '#ffe9d6'; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 2); } else { leafAt(g, b.x, b.y, Math.sin(b.a * 7) > 0, b.c, 0); } }
+  if (n > .02) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = n * .62; g.fillStyle = '#8e88c4'; g.fillRect(0, deck, W, H - deck); g.globalCompositeOperation = 'lighter'; const lx = 15, ly = foot - 86, G = g.createRadialGradient(lx, ly, 2, lx, ly, 125); G.addColorStop(0, 'rgba(255,176,86,.42)'); G.addColorStop(.4, 'rgba(255,150,70,.15)'); G.addColorStop(1, 'rgba(255,140,60,0)'); g.globalAlpha = n; g.fillStyle = G; g.fillRect(0, ly - 125, W, H - ly + 125); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(A.lantern, 9, foot - 100); }
+}
+/* ---------- time ---------- */
+function step(dt) {
+  clock += dt; t += dt; const goal = st === 'intro' ? 0 : lim(cast / (CASTS - 1), 0, 1); dusk += (goal - dusk) * Math.min(1, dt * .7);
+  for (const b of bits) { b.a += dt; b.x += b.vx * dt + (b.k === 'leaf' ? Math.sin(b.a * 5) * 14 * dt : 0); b.y += b.vy * dt; if (b.k === 'drop') b.vy += 150 * dt; } bits = bits.filter(b => b.a < b.l); for (const r of rings) r.a += dt; rings = rings.filter(r => r.a < 1.1);
+  spool = Math.max(0, spool - dt); crank += reelSpeed() * dt * .5; if (st !== 'intro') drift(dt);
+  if (st === 'power') { power = .5 - .5 * Math.cos(t * 2.5); M.pin.style.left = power * 100 + '%'; }
+  else if (st === 'cast' && t > .86) landed();
+  else if (st === 'wait') waiting(dt);
+  else if (st === 'hooked' && t > .55) { does(2, 'wave'); go('fight'); phase('pull'); }
+  else if (st === 'fight') fighting(dt);
+  else if (st === 'hooked') tow(dt);
+  else if (st === 'pull' && t <= .6) { const k = lim(t / .6, 0, 1), b = box(), q = k * k * (3 - 2 * k); hook.x = mix(F.x0, L.me + 88, q); hook.y = mix(F.y0, b.y1, q); tow(dt); if (Math.random() < dt * 14) { splash(2); ring(hook.x, hook.y, 1); } }
+  else if (st === 'pull') { pool = pool.filter(f => f !== prey); splash(14); ring(hook.x, hook.y, 3); turnSound(1.1, 'leap'); [0, 1, 2].forEach(i => does(i, 'glad')); go('jump'); }
+  else if (st === 'jump' && t > .95) show();
+  else if (st === 'miss') { if (t > .4) rest(); if (t > 3.6) ready(); }
+}
+let was = 0; function tick(n) { requestAnimationFrame(tick); const dt = Math.min(.05, (n - was) / 1000); was = n; if (document.hidden) return; if (!dex.open) step(dt); hear(dt); draw(); drawCamp(dt); }
+
+/* ---------- sound: everything is made here, there are no audio files. It starts with the first click ---------- */
+const HUSH = 'gone-fishing-sound'; let ac = null, out = null, on = true, wash = null, mewAt = rnd(24, 45), mewing = null; try { on = localStorage.getItem(HUSH) !== 'off'; } catch {}
+function sound(k) {
+  if (!on || !ac) return; const now = ac.currentTime, soft = (f, a, d, v, to) => { const o = ac.createOscillator(), q = ac.createGain(); o.frequency.setValueAtTime(f, now + a); if (to) o.frequency.exponentialRampToValueAtTime(to, now + a + d); q.gain.setValueAtTime(0, now + a); q.gain.linearRampToValueAtTime(v, now + a + .012); q.gain.exponentialRampToValueAtTime(.0005, now + a + d); o.connect(q).connect(out); o.start(now + a); o.stop(now + a + d + .02); };
+  ({ tick: () => click(ac, out, cl, now), perfect: () => { soft(587, 0, .4, .03); soft(880, .1, .5, .025); }, nib: () => soft(300, 0, .07, .06, 470), bite: () => { soft(740, 0, .14, .07); soft(988, .1, .24, .07); }, low: () => soft(262, 0, .4, .04, 208), win: () => [523, 659, 784].forEach((f, i) => soft(f, i * .13, .7, .026)) })[k]?.();
+}
+/* real water, recorded outdoors. All of it is public domain (CC0): lake by Yuval, splash by tran5ient, bloop by You're Perfect Studio */
+const raw = Object.fromEntries(['lake.mp3', 'splashes.wav', 'swim.wav', 'mews.wav'].map(n => [n, fetch('sound/' + n).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]));
+const decode = async (c, n) => { const b = await raw[n]; return b ? c.decodeAudioData(b.slice(0)) : null; };
+/* a big calm lake: a small wave reaches the dock every few seconds, and it is still in between. The file repeats every 48 seconds with no seam */
+function lake(c, to) { const all = c.createGain(); all.gain.value = 0; all.connect(to); decode(c, 'lake.mp3').then(b => { if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .7; s.loopEnd = 48.7; s.connect(all); s.start(0, rnd(.7, 40)); }).catch(() => {}); return { all }; }
+/* real kittens, three different mews. who: 0 Rolly is a little deeper, 2 Olly is the smallest and highest */
+const MEWS = [[0.0, 0.6], [0.66, 0.55], [1.27, 0.59]];
+function mew(c, to, who) {
+  if (!mews) return; const [a, d] = pick(MEWS), s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = mews; s.playbackRate.value = [.86, .97, 1.08][who] * rnd(.97, 1.03); g.gain.value = .3; p.pan.value = [-.15, .15, .4][who]; s.connect(g).connect(p).connect(to); s.start(c.currentTime, a, d);
+  const echo = c.createDelay(1), soft = c.createBiquadFilter(), far = c.createGain(); echo.delayTime.value = .24; soft.frequency.value = 1800; far.gain.value = .14; p.connect(echo).connect(soft).connect(far).connect(to);   // a faint echo from across the lake
+}
+/* the reel: one short clack, repeated. Slow and solid when line comes in, quick and thin when the fish takes it out */
+function clack(c) { const b = c.createBuffer(1, c.sampleRate * .03, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { const s = i / c.sampleRate; d[i] = ((Math.random() * 2 - 1) * .5 + Math.sin(s * 13200) * .5 + Math.sin(s * 21400) * .3) * Math.exp(-s / .0022) + Math.sin(s * 4600) * .5 * Math.exp(-s / .005); } return b; }
+function click(c, to, buf, at, out) { const s = c.createBufferSource(), a = c.createGain(); s.buffer = buf; s.playbackRate.value = (out ? 1.55 : .95) * rnd(.96, 1.04); a.gain.value = (out ? .1 : .17) * rnd(.8, 1); s.connect(a).connect(to); s.start(at); }
+/* how fast the reel turns, in clacks a second: above 0 is reeling in, below 0 is line running out */
+function reelSpeed() {
+  if (st === 'cast' && t > .36) return -mix(72, 20, lim((t - .36) / .5, 0, 1)); if (st === 'pull') return 30; if (st === 'miss' && t < .5) return 28; if (st !== 'fight') return 0;
+  return F.phase === 'hold' && !spool && Math.abs(F.x) > F.L.zone ? -44 : spool > 0 ? 27 : F.phase === 'hold' ? 8 : 0;
+}
+/* where each sound starts in its file, and how long it is */
+const CUT = { splash: ['wet', [0, .98]], bloop: ['wet', [1.03, .55]], turn: ['swim', [0.0, 0.79], [0.84, 1.37], [2.26, 0.95]], swim: ['swim', [3.26, 1.1], [4.41, 1.46], [5.92, 0.98], [6.95, 1.2], [8.2, 1.45]], run: ['swim', [9.7, 0.58], [10.33, 0.58], [10.96, 0.64]] };
+let reels = {}, last = {};
+/* from, to: where it starts and ends between left (-1) and right (1) */
+function pour(name, v, rate = 1, wait = 0, from = 0, to = from) {
+  const [file, ...cuts] = CUT[name]; if (!on || !ac || !reels[file]) return; let k = Math.random() * cuts.length | 0; if (cuts.length > 1 && k === last[name]) k = (k + 1) % cuts.length; last[name] = k;   // never the same one twice in a row
+  const [a, d] = cuts[k], s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(), now = ac.currentTime + wait, at = x => lim(side() + x, -.9, .9); s.buffer = reels[file]; s.playbackRate.value = rate * rnd(.94, 1.06) * ({ s: 1.06, m: .96, b: .8 }[prey && prey.size] || 1); g.gain.value = v;
+  p.pan.setValueAtTime(at(from), now); p.pan.linearRampToValueAtTime(at(to), now + d * .7); s.connect(g).connect(p).connect(out); s.start(now, a, d);
+}
+let spool = 0, crank = 0, nextClack = 0, mews = null, cl = null;
+const side = () => lim((hook.x / W - .5) * 1.4, -.8, .8);
+/* kind: nothing = one splash, 'swim' = moving calmly, 'run' = pulling away, 'turn' = changing direction, 'leap' = jumping out */
+function turnSound(v, kind) {
+  if (kind === 'leap') { pour('splash', v * .75, .84); pour('bloop', v * .3, .8, .05); pour('splash', v * .34, 1.2, .3); }
+  else if (kind === 'turn') pour('turn', v, 1, 0, -F.d * .5, F.d * .5);   // the slosh crosses over with the fish
+  else if (kind) pour(kind, v, 1, 0, F ? -F.d * .15 : 0, F ? F.d * .25 : 0); else pour('splash', v * .5, 1.05);
+}
+function reelSound() { const now = ac.currentTime, v = reelSpeed(); if (v) { if (nextClack < now) nextClack = now + .01; while (nextClack < now + .07) { click(ac, out, cl, nextClack, v < 0); nextClack += rnd(.93, 1.07) / Math.abs(v); } } }
+function listen() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); wash = lake(ac, out); cl = clack(ac); for (const [k, n] of [['wet', 'splashes.wav'], ['swim', 'swim.wav']]) decode(ac, n).then(b => { reels[k] = b; }).catch(() => {}); decode(ac, 'mews.wav').then(b => { mews = b; }).catch(() => {}); } ac.resume(); wash.all.gain.setTargetAtTime(on ? .95 : 0, ac.currentTime, on ? 1.6 : .15); } catch { on = false; } }
+function hear(dt) {
+  if (!on || !ac || ac.state !== 'running') return; reelSound();
+  mewAt -= dt; if (mewAt < 0 && ['ready', 'wait', 'card', 'end'].includes(st) && !(bite && bite.under)) { mewAt = rnd(50, 110); const who = pick(act[0] === '' ? [1, 1, 2, 2] : [0, 1, 2]); mew(ac, out, who); mewing = { who, at: clock }; }
+}
+const label = () => { $('#snd').setAttribute('aria-pressed', on); $('#snd').title = on ? 'Turn sound off' : 'Turn sound on'; $('#snd').innerHTML = `<svg viewBox="0 0 13 11" width="26" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#3a2230" d="M0 3h3V2h1V1h1V0h2v11H5v-1H4V9H3V8H0z${on ? 'M8 4h1v3H8zM9 2h1v2H9zM9 7h1v2H9zM10 4h1v3h-1zM11 1h1v2h-1zM12 3h1v5h-1zM11 8h1v2h-1z' : 'M8 3h1v1H8zM9 4h1v1H9zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v1h-1zM12 3h1v1h-1zM11 4h1v1h-1zM9 6h1v1H9zM8 7h1v1H8z'}"/></svg>`; };
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); });
+
+/* ---------- controls ---------- */
+const dex = $('#dex');
+const spot = e => { const b = pond.getBoundingClientRect(); choose((e.clientX - b.left) / S, (e.clientY - b.top) / S); };
+$('#lake').addEventListener('pointerdown', e => { fingers = e.pointerType === 'touch'; if (e.target.closest('button,.big') || e.button > 0) return; e.preventDefault(); try { pond.setPointerCapture(e.pointerId); } catch {} held = true; if (st === 'ready' && t > .25) spot(e); press(); });
+const letGo = () => { held = false; };
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') letGo(); });
+pond.addEventListener('contextmenu', e => e.preventDefault());   // a long press on a phone should only pull the line
+$('#lake').addEventListener('pointermove', e => { if (st === 'ready' && e.pointerType === 'mouse' && !e.target.closest('button')) spot(e); });
+const STEP = { ArrowLeft: [-7, 0], ArrowRight: [7, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] };
+addEventListener('keydown', e => {
+  if (dex.open) return; if (STEP[e.key] && st === 'ready') { e.preventDefault(); choose(aim.x + STEP[e.key][0], aim.y + STEP[e.key][1]); return; }
+  if (e.key !== ' ' && e.key !== 'Enter') return; if (e.target.closest && e.target.closest('button') && e.target.offsetParent) return; e.preventDefault(); if (e.repeat) return; fingers = false; held = true;
+  if (st === 'intro' || (st === 'end' && t > .8)) begin(); else press();
+});
+$('#start').onclick = begin; $('#end .go').onclick = begin; $('#card .go').onclick = e => { e.currentTarget.blur(); if (st === 'card' && t > .5) ready(); };
+$('#snd').onclick = e => { e.currentTarget.blur(); if (ac || !on) on = !on; try { localStorage.setItem(HUSH, on ? 'on' : 'off'); } catch {} listen(); label(); sound('tick'); };
+$('#book').onclick = e => { e.currentTarget.blur(); $('#all').innerHTML = FISH.map((f, i) => `<li><canvas width="80" height="44"></canvas><b>${found.has(i) ? f[0] : 'Not caught yet'}</b><p>${found.has(i) ? f[2] : { s: 'Small shadow. ', m: 'Medium shadow. ', b: 'Big shadow. Rolly wakes up for it. ' }[f[1]] + HARD[f[3]] + '.'}</p></li>`).join(''); $('#all').querySelectorAll('canvas').forEach((c, i) => paint(c, i, !found.has(i))); $('#free').hidden = !found.size; $('#free').textContent = 'Let them all go'; dex.showModal(); };
+$('#free').onclick = e => { if (e.currentTarget.textContent !== 'Tap again to start over') { e.currentTarget.textContent = 'Tap again to start over'; return; } found.clear(); keep(); count(); $('#start').textContent = 'Start fishing'; dex.close(); if (st === 'ready') stock(); };
+$('#shut').onclick = () => dex.close(); dex.addEventListener('click', e => { if (e.target === dex) dex.close(); });
+
+/* ---------- start ---------- */
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ cast, got, open: st !== 'intro' && st !== 'end' }));
+const boot = d => { if (d && d.open && Array.isArray(d.got) && d.cast < CASTS) { begin(); cast = d.cast | 0; got = d.got.filter(i => FISH[i]); worms(); } };
+worms(); count(); label(); if (!left().length) $('#start').textContent = 'Let them go and start over'; layout(); new ResizeObserver(layout).observe(pond); addEventListener('resize', layout);
+Promise.all(['me', 'cats', 'fish', 'trees', 'lantern', 'flame', 'camp-left', 'camp-front', 'camp-mid', 'camp-right', 'camp-floor'].map(async n => { A[n] = await load(n); })).then(() => { layout(); requestAnimationFrame(tick); if (hot?.ready) hot.ready(boot); else boot(hot?.data); });
+window.fishing = { stock, get wet() { return !!reels.wet && !!reels.swim && !!mews; }, step, lake, mew, get audio() { return { ac, out, reel: reelSpeed() }; }, draw, press, get now() { return { st, t, cast, got, power, aim, hook, under: !!bite?.under, F: F && { phase: F.phase, m: F.m, x: F.x, d: F.d, zone: F.L.zone, lv: FISH[fish][3] }, pool: pool.map(f => ({ x: f.x, y: f.y, size: f.size, away: f.away })), act: [...act], W, H, S }; } };
+}
+</script>
+</body>
+</html>

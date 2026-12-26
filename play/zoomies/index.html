@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zoomies Cup</title>
+<meta name="claude:search" content="A short kart racing game with three voxel cats who drive a delivery box, a peach carton and a milk carton around a house. The player steers left and right to collect treats, eats cat grass for speed, and gets a hairball after too much of it. There is a normal mode with a wide road and a hard mode with smarter rivals. The winner sits on top of a cat tree with a crown and wet food. Also called a cat kart game or a portfolio mini game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Same look as the room: cream panels, plum outlines, coral buttons, pixel headings. The game is always a tall phone shape. */
+@font-face{font-family:Pix;font-weight:700;font-display:swap;src:url(fonts/room-pixel-700.woff2) format("woff2")}
+@font-face{font-family:Txt;font-weight:400;font-display:swap;src:url(fonts/room-text-400.woff2) format("woff2")}
+@font-face{font-family:Txt;font-weight:700;font-display:swap;src:url(fonts/room-text-700.woff2) format("woff2")}
+:root{color-scheme:light;--cream:#fff4df;--plum:#3a2230;--plum2:#74566a;--coral:#e8775f;--gold:#f0b94a;--green:#74b955}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#f3cfae;color:var(--plum);font:400 16px/1.4 Txt,"Gothic A1",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ol{margin:0;padding:0}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#frame{position:fixed;inset:0}#stage{position:absolute;inset:0;overflow:hidden;background:#fbe3c6;container-type:size}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* on a computer: a tall cardboard box standing in the room */
+@media (min-width:521px) and (min-aspect-ratio:7/10){
+  body{background:#f3cfae url(art/room.webp) 50% 50%/cover}
+  #frame{inset:auto;left:50%;top:50%;--h:min(100dvh - 104px,940px,(100vw - 90px)*16/9);height:var(--h);width:calc(var(--h)*9/16);transform:translate(-50%,calc(-50% + 16px));filter:drop-shadow(0 22px 18px rgba(74,34,30,.38))}
+  #frame::before{content:"";position:absolute;inset:-18px;background:repeating-linear-gradient(90deg,#c99a62 0 3px,#c39259 3px 6px);box-shadow:inset 0 0 0 3px #a87a45,inset 0 4px 0 3px #dcb27a}
+  #frame::after{content:"";position:absolute;left:calc(50% - 30px);top:-18px;width:60px;height:18px;background:#e2c48c;box-shadow:inset 3px 0 #f0dcae,inset -3px 0 #c9a566}
+  .flap{position:absolute;top:-52px;height:36px;width:52%;background:repeating-linear-gradient(90deg,#d3a56c 0 3px,#cd9d62 3px 6px)}
+  .flap.l{left:-52px;clip-path:polygon(0 0,86% 0,100% 100%,12% 100%)}.flap.r{right:-52px;clip-path:polygon(14% 0,100% 0,88% 100%,0 100%)}
+  #stage{box-shadow:0 0 0 4px var(--plum)}
+}
+.win{background:var(--cream);box-shadow:0 -.8cqw var(--plum),0 .8cqw var(--plum),-.8cqw 0 var(--plum),.8cqw 0 var(--plum)}
+.face{display:block;background:var(--cream) center/cover;flex:none}
+:focus-visible{outline:3px solid #2c5f94;outline-offset:3px}
+#stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+#load{z-index:5;position:absolute;inset:0;display:grid;place-content:center;font:700 5cqw/1 Pix,monospace;background:#fbe3c6;transition:opacity .4s}.ready #load{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="frame"><span class="flap l"></span><span class="flap r"></span>
+<div id="stage">
+<h1 class="sr">Zoomies Cup, a cat kart race</h1>
+<canvas id="c" role="img" aria-label="Three voxel cats racing around a house in cardboard boxes on wheels"></canvas>
+
+<style>
+#pad{position:absolute;inset:0;touch-action:none;cursor:default}
+#pad i{position:absolute;bottom:calc(37cqw + var(--sab));width:14cqw;height:14cqw;background:rgba(255,244,223,.5);opacity:0;transition:opacity .15s}#pad i::after{content:"";position:absolute;inset:3.6cqw 4.3cqw;background:var(--plum);clip-path:polygon(0 50%,100% 0,100% 100%)}
+#pad i:first-child{left:3.4cqw}#pad i:last-child{right:3.4cqw;transform:scaleX(-1)}
+#hud.steer+#pad i{opacity:.8}@media (pointer:fine){#hud.steer+#pad i{animation:fade 6s forwards}}#pad[data-d=l] i:first-child,#pad[data-d=r] i:last-child{background:var(--gold);opacity:1}
+#hud{position:absolute;inset:calc(3.4cqw + var(--sat)) 3.4cqw calc(4.6cqw + var(--sab));pointer-events:none;z-index:2}
+#way{position:absolute;left:0;right:29cqw;top:1cqw;height:6.4cqw;padding:0 4cqw}#way::before{content:"";position:absolute;inset:2.3cqw 2cqw;background:repeating-linear-gradient(90deg,var(--coral) 0 2cqw,#f3a08c 2cqw 4cqw)}
+#way>span{position:absolute;inset:0 4cqw}#way .face{position:absolute;top:-.9cqw;width:8cqw;height:8cqw;margin-left:-4cqw;box-shadow:0 0 0 .6cqw var(--plum);transition:left .2s linear}#way .face.me{box-shadow:0 0 0 .6cqw var(--plum),0 0 0 1.3cqw var(--gold);z-index:2}
+#lap{position:absolute;left:0;top:11cqw;font:700 4.4cqw/1 Pix,monospace;color:#fff;text-shadow:0 .5cqw var(--plum),.5cqw 0 var(--plum),-.5cqw 0 var(--plum),0 -.5cqw var(--plum),.4cqw .4cqw var(--plum),-.4cqw .4cqw var(--plum)}
+#chips{position:absolute;left:0;top:18cqw;list-style:none}#chips li{position:absolute;top:calc(var(--n,0)*11.4cqw);display:flex;align-items:center;transition:top .35s cubic-bezier(.3,1.5,.6,1);box-shadow:0 0 0 .6cqw var(--plum);background:var(--cream);opacity:.93}
+#chips .face{width:9.4cqw;height:9.4cqw}#chips b{min-width:9.6cqw;text-align:center;font:700 5cqw/1 Pix,monospace}#chips .me{background:var(--gold);opacity:1}
+#btns{position:absolute;right:0;top:0;display:flex;gap:3cqw}#btns button{width:12cqw;height:12cqw;pointer-events:auto;display:grid;place-items:center}#btns svg{width:6.6cqw;height:6.6cqw}
+#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=true] .x{display:none}
+#low{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:3.4cqw}
+#bar{display:flex;align-items:center;gap:2cqw;padding:1.3cqw 1.6cqw 1.3cqw 2.4cqw;width:55cqw}#bar small{font:700 3.7cqw/1 Pix,monospace}#bar div{position:relative;flex:1;height:4.6cqw;background:#e9d5b8;overflow:hidden}#bar div::before{content:"";position:absolute;inset:0;width:calc(var(--v,0)*100%);background:linear-gradient(90deg,#8ccf63,#b9c94e 55%,#a8743f);transition:width .18s}#bar div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.33% - .3cqw),var(--plum) 0 calc(33.33% + .3cqw),transparent 0 calc(66.66% - .3cqw),var(--plum) 0 calc(66.66% + .3cqw),transparent 0)}
+#bar u{position:absolute;top:0;bottom:0;left:calc(var(--last,0)*100%);width:33.34%;background:#fff4df;opacity:0}#bar.soon u{animation:blink .4s steps(2,jump-none) infinite alternate}@keyframes blink{to{opacity:.8}}#bar>i{width:8.4cqw;height:8.4cqw;margin:-1cqw 0;background:center/cover}#bar.hot{animation:shake .28s linear infinite}@keyframes shake{25%{transform:translate(-.5cqw,.3cqw) rotate(-.8deg)}75%{transform:translate(.5cqw,-.3cqw) rotate(.8deg)}}
+#talk{display:flex;align-items:center;gap:3cqw;width:88cqw;min-height:17cqw;padding:2cqw 3.4cqw 2cqw 2cqw;visibility:hidden}#talk.on{visibility:visible;animation:up .22s cubic-bezier(.3,1.6,.6,1)}@keyframes up{from{transform:translateY(4cqw) scale(.94)}}
+#talk .face{width:15cqw;height:15cqw}#talk b{display:block;font:700 3.9cqw/1.2 Pix,monospace;color:#b24a35}#talk p{font-size:4.5cqw;line-height:1.28;text-wrap:balance}
+.quiet #way,.quiet #chips,.quiet #lap,.quiet #bar,.quiet #pz{visibility:hidden}.quiet #talk{margin-bottom:-3cqw}#tip{display:none}.steer #tip{display:block;position:absolute;left:0;right:0;bottom:37.4cqw;text-align:center;font-weight:700;font-size:4.3cqw;color:#fff;text-shadow:0 .4cqw .2cqw var(--plum),0 0 1.4cqw var(--plum)}
+#hud.steer #tip{animation:fade 5.2s forwards}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+#pops{z-index:1;position:absolute;inset:0;pointer-events:none;overflow:hidden}.pop{position:absolute;opacity:0;font:700 7.4cqw/1 Pix,monospace;color:#fff;white-space:nowrap;text-shadow:0 .7cqw var(--plum),.7cqw 0 var(--plum),-.7cqw 0 var(--plum),0 -.7cqw var(--plum),.6cqw .6cqw var(--plum),-.6cqw .6cqw var(--plum),.6cqw -.6cqw var(--plum),-.6cqw -.6cqw var(--plum)}
+.pop.fly{animation:pop .8s ease-out}.pop.churu{color:#ffb3a4}.pop.egg{color:#ffd76a}.pop.salmon{color:#ffb48f}.pop.g,.pop.h{color:#c6ee94}.pop.quick{animation-duration:.5s}.pop.big{font-size:11cqw}@keyframes pop{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}18%{opacity:1;transform:translate(-50%,-130%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-250%)}}
+#big{position:absolute;left:0;right:0;top:27cqh;text-align:center;opacity:0;pointer-events:none;font:700 27cqw/1 Pix,monospace;color:#fff;text-shadow:0 1.4cqw var(--plum),1.2cqw 0 var(--plum),-1.2cqw 0 var(--plum),0 -1.2cqw var(--plum),1cqw 1cqw var(--plum),-1cqw 1cqw var(--plum),1cqw -1cqw var(--plum),-1cqw -1cqw var(--plum)}#big.on{animation:big .74s ease-out}#big.meow{font-size:20cqw;color:var(--gold);animation-duration:1s}#big.small{font-size:9.5cqw;color:var(--gold);animation-duration:1.7s}@keyframes big{0%{opacity:0;transform:scale(1.7)}22%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+#wipe{position:absolute;z-index:4;inset:0;background:var(--plum);clip-path:circle(0 at 50% 45%);pointer-events:none}#wipe.on{animation:wipe .95s ease-in-out}@keyframes wipe{0%{clip-path:circle(0 at 50% 45%)}42%,58%{clip-path:circle(100cqh at 50% 45%)}100%{clip-path:circle(0 at 50% 45%)}}
+</style>
+<div id="hud" hidden>
+  <div id="way" class="win" aria-hidden="true"><span><i class="face" id="dot-rolly" data-pic="rollyopen"></i><i class="face" id="dot-polly" data-pic="pollyopen"></i><i class="face" id="dot-olly" data-pic="ollyopen"></i></span></div>
+  <div id="lap"></div>
+  <ol id="chips" aria-label="Treat points"><li id="chip-rolly"><i class="face" data-pic="rollyopen"></i><span class="sr">Rolly</span><b>0</b></li><li id="chip-polly"><i class="face" data-pic="pollyopen"></i><span class="sr">Polly</span><b>0</b></li><li id="chip-olly"><i class="face" data-pic="ollyopen"></i><span class="sr">Olly</span><b>0</b></li></ol>
+  <div id="btns"><button type="button" class="win" id="snd" aria-pressed="true" aria-label="Turn sound off"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path class="w" d="M7 4h1v4H7zM9 2h1v8H9z"/><path class="x" d="M7 4h1v1H7zM8 5h2v2H8zM10 4h1v1h-1zM7 7h1v1H7zM10 7h1v1h-1z"/></svg></button><button type="button" class="win" id="pz" aria-label="Pause"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M2 2h3v8H2zM7 2h3v8H7z"/></svg></button></div>
+  <div id="low"><div id="talk" class="win" aria-live="polite"><i class="face"></i><div><b></b><p></p></div></div>
+  <div id="bar" class="win" role="meter" aria-label="Hairball" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><small>Hairball</small><div><u></u></div><i data-pic="hair"></i></div></div>
+  <div id="tip"></div>
+</div>
+<div id="pad"><i></i><i></i></div>
+<div id="pops" aria-hidden="true"></div><div id="big" aria-live="assertive"></div>
+
+<style>
+#title{z-index:3;position:absolute;left:12cqw;right:12cqw;top:calc(5cqw + var(--sat));padding:3.2cqw 0 3.4cqw;text-align:center;font:700 9.4cqw/1 Pix,monospace;white-space:nowrap;pointer-events:none;background:linear-gradient(var(--coral) 0 1.2cqw,var(--cream) 0 calc(100% - 1.2cqw),var(--coral) 0)}
+.panel{position:absolute;z-index:3;left:4cqw;right:4cqw;bottom:calc(4.4cqw + var(--sab));padding:3.8cqw 4.4cqw 4.4cqw}
+.go{display:block;width:100%;min-height:13cqw;background:var(--coral);color:#fff;font:700 6cqw/1 Pix,monospace;text-shadow:0 .5cqw #8c3426;box-shadow:inset 0 -1.2cqw #c4553f,0 0 0 .8cqw var(--plum)}.go:hover{background:#ee8670}.go:active{box-shadow:inset 0 1cqw #c4553f,0 0 0 .8cqw var(--plum)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3.4cqw}.hard{background:#a8455a;text-shadow:0 .5cqw #5f1f30;box-shadow:inset 0 -1.2cqw #873246,0 0 0 .8cqw var(--plum)}.hard:hover{background:#b9526a}.hard:active{box-shadow:inset 0 1cqw #873246,0 0 0 .8cqw var(--plum)}
+.lite{display:block;width:100%;min-height:12cqw;margin-top:3cqw;background:#fbe3c0;font:700 4.6cqw/1 Pix,monospace;box-shadow:0 0 0 .8cqw var(--plum)}.lite:hover{background:var(--gold)}
+#cats{position:absolute;left:0;right:0;top:-19.4cqw;display:flex;justify-content:center;gap:3.4cqw}#cats button{width:16cqw;height:16cqw;padding:0;box-shadow:0 0 0 .8cqw var(--plum);background:center/cover}#cats [aria-pressed=true]{box-shadow:0 0 0 .8cqw var(--plum),0 0 0 2cqw var(--gold),0 0 0 2.7cqw var(--plum)}
+#pick header{display:flex;align-items:baseline;gap:2.6cqw}#pick h2{font:700 8.4cqw/1 Pix,monospace}#what{font-size:4.1cqw;color:var(--plum2)}#about{font-size:4.3cqw;margin:1.4cqw 0 1.8cqw;min-height:2.5em;line-height:1.25}
+.stat{display:grid;grid-template-columns:21cqw 1fr;align-items:center;font-size:4cqw;line-height:1.2;margin-top:1.2cqw}.stat span{display:flex;gap:1.1cqw}.stat i{flex:1;height:3.4cqw;background:#ead6ba}.stat i.on{background:var(--c)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin:2.4cqw 0 3cqw;padding-top:1.6cqw;border-top:.6cqw solid #ead6ba;text-align:center;font-size:3.6cqw;line-height:1.2}.how .cell>div{height:11cqw;display:flex;justify-content:center}.how i{width:11cqw;height:11cqw;background:center/cover}.how .t i{margin:0 -1.9cqw}
+</style>
+<div id="title" class="win" aria-hidden="true" hidden>Zoomies Cup</div>
+<section id="pick" class="panel win" aria-label="Choose your cat">
+  <div id="cats"><button type="button" aria-label="Rolly" data-pic="rollyhappy"></button><button type="button" aria-label="Polly" data-pic="pollyhappy"></button><button type="button" aria-label="Olly" data-pic="ollyhappy"></button></div>
+  <header><h2 id="who">Rolly</h2><span id="what">Delivery box</span></header><p id="about"></p>
+  <div class="stat" style="--c:#e8775f">Speed<span id="s-speed" role="img"></span></div><div class="stat" style="--c:#4a90c9">Turning<span id="s-turn" role="img"></span></div><div class="stat" style="--c:#74b955">Tummy<span id="s-tummy" role="img"></span></div>
+  <div class="how"><div class="cell t"><div><i data-pic="churu"></i><i data-pic="salmon"></i><i data-pic="egg"></i></div>Most treat points wins</div><div class="cell"><div><i data-pic="grass"></i></div>Cat grass makes you fast</div><div class="cell"><div><i data-pic="hair"></i></div>3 in a row is a hairball</div></div>
+  <div class="two"><button type="button" class="go" id="go-normal">Normal</button><button type="button" class="go hard" id="go-hard">Hard</button></div>
+</section>
+
+<style>
+#rows{list-style:none;margin:2.4cqw 0 3.4cqw}#rows li{display:grid;grid-template-columns:12cqw auto 1fr auto;align-items:center;gap:2.4cqw;padding:1.2cqw 2.4cqw 1.2cqw 1.2cqw;margin-top:1.4cqw;background:#fbe8cc}#rows .me{background:var(--gold)}#rows .face{width:10cqw;height:10cqw}#rows b{font:700 4.6cqw/1 Pix,monospace;min-width:14cqw}#rows span{display:flex;justify-content:flex-end;gap:1.5cqw;font-size:3.7cqw}#rows em{font-style:normal;display:flex;align-items:center}#rows em i{width:6cqw;height:6cqw;background:center/cover}#rows .flag i{width:3.4cqw;height:3.4cqw;margin-right:.6cqw;background:conic-gradient(var(--plum) 25%,#fff 0 50%,var(--plum) 0 75%,#fff 0)}#rows strong{font:700 6.4cqw/1 Pix,monospace;min-width:9cqw;text-align:right}
+#end h2,#paused h2{font:700 8.6cqw/1 Pix,monospace;text-align:center}#end .two button{margin:0;min-height:12.4cqw;font-size:4.8cqw}
+#paused{bottom:auto;top:32cqh}#paused h2{margin-bottom:4cqw}
+</style>
+<section id="end" class="panel win" hidden><h2 id="endh"></h2><ol id="rows"></ol><div class="two"><button type="button" class="lite" id="swap">Start screen</button><button type="button" class="go" id="again">Race again</button></div></section>
+<section id="paused" class="panel win" hidden><h2>Paused</h2><button type="button" class="go" id="goon">Keep racing</button><button type="button" class="lite" id="quit">Start screen</button></section>
+<div id="wipe"></div><div id="load">Finding the boxes…</div>
+</div></main>
+<style>@media (prefers-reduced-motion:reduce){#bar.soon u{animation:none;opacity:.5}#bar.hot,#talk.on,#hud.steer #tip{animation:none}}</style>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

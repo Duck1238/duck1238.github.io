@@ -11,7 +11,8 @@ cv.width = R.BW; cv.height = R.BH; ctx.imageSmoothingEnabled = false;
 /* a critically damped spring: smooth, never overshoots into jitter */
 const spring = (v, w = 9) => ({ v, t: v, s: 0, w, step(dt) { const a = -2 * this.w * this.s - this.w * this.w * (this.v - this.t); this.s += a * dt; this.v += this.s * dt; return this.v; }, snap(x) { this.v = this.t = x; this.s = 0; } });
 
-let atlas, sky = {}, alpha, night = spring(0, 5), lampOn = true, light;
+let atlas, sky = {}, alpha, night = spring(0, 5), lampOn = true, light, neon, paused = false;
+const GAMES = new Set(['play', 'fishing', 'zoomies']);   // the sign and the two machines: LED arrows point at them, so they get no gold marker
 const hour = new Date().getHours(), isNight = hour < 6 || hour >= 18, skyKey = hour < 6 || hour >= 20 ? 'night' : hour >= 17 || hour < 8 ? 'dusk' : 'day';
 const P = (x, y, z = 0) => [x - y - R.X0, (x + y) / 2 - z - R.Y0];
 
@@ -50,7 +51,7 @@ function path(x, y, tx, ty) {
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, hop: 0, sp: 40, hearts: 0 }, o);
 const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
-const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 6, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 2, 3, { name: 'Olly' })];
+const cats = [mob(R.cats.orange, 1, 6, { name: 'Rolly', mode: 'sleep', wait: 9 }), mob(R.cats.gray, 9, 3, { name: 'Polly', follow: true }), mob(R.cats.brown, 2, 3, { name: 'Olly' })];
 cats.forEach((c, i) => { c.beat = [.34, .3, .34][i]; c.sp = [21, 20, 19][i]; });
 const PACE = { walk: .065, run: .065, sit: .16, sleep: 1.3 };
 const mobs = [me, ...cats];
@@ -97,13 +98,13 @@ function stepMob(m, dt) {
 /* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
 const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const asked = new URLSearchParams(location.search).get('season'), season = SEASONS.includes(asked) ? asked : SEASONS[Math.floor(month % 12 / 3)];
-const YW = 1160, YH = 640, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
+const YW = 1256, YH = 688, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
 const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], summer: [[45, 108], [25, 59]], fall: [[45, 108], [38, 31]] }[season];
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
   const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.y) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
-  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6, 11]];
+  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [7.4, 11]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
   spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree; if (!i) { sway.x = Math.round(x); sway.y = Math.round(y); }   // kept clear of the project bar
     if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
@@ -111,7 +112,7 @@ function drawYard() {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
     // warm light from the open side of the room
-    for (const [x, y] of [[2.5, 9.6], [7.5, 9.8], [12.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
+    for (const [x, y] of [[3.5, 9.6], [10, 9.8], [15.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
     g.globalCompositeOperation = 'source-over';
   }
 }
@@ -158,13 +159,20 @@ function drawFrame(now) {
       if (hotCat === d) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
       if (d.hearts > 0) heart(px, py - 38 - (2 - d.hearts) * 8);
     } else {
-      const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
+      const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go && !d.led ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
     }
   }
   if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  leds(now);
   // markers
-  if (!open) for (const k in spot) { if (hot === k || k === 'about') continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
+  if (!open) for (const k in spot) { if (hot === k || k === 'about' || GAMES.has(k)) continue; const s = spot[k], y = Math.round(s.top - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.x), y); }
+}
+/* the LED sign and arrows shine on top of the evening light, and glow on the wall and the carpet */
+function leds(now) {
+  if (!neon) return; const n = clamp(night.v, 0, 1), beat = calm.matches ? 1 : .94 + Math.sin(now / 700) * .06;
+  if (n > .01) { ctx.globalAlpha = n; for (const d of drawn) if (d.i?.led) ctx.drawImage(atlas, d.f[0], d.f[1], d.f[2], d.f[3], d.X, d.Y, d.f[2], d.f[3]); }
+  ctx.globalAlpha = (.2 + n * .5) * beat; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(neon, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 function halo(f, X, Y) { const s = silhouette(f); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(s, X + a, Y + b); }
 function gem(x, y) { const row = (w, dy, c) => { ctx.fillStyle = c; ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }; row(1, -1, '#3a2230'); row(2, 0, '#3a2230'); row(3, 1, '#3a2230'); row(4, 2, '#3a2230'); row(4, 3, '#3a2230'); row(3, 4, '#3a2230'); row(2, 5, '#3a2230'); row(1, 6, '#3a2230'); row(0, 7, '#3a2230'); row(0, 0, '#fff1b8'); row(1, 1, '#ffe08a'); row(2, 2, '#f7c14a'); row(2, 3, '#f7c14a'); row(1, 4, '#e89a3c'); row(0, 5, '#e89a3c'); }
@@ -177,7 +185,12 @@ function makeLight() {
   const lamp = items.find(i => i.lamp), s = spot;
   if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['report-builder'].x + 20, s['report-builder'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
-  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.r + 6, s.mobicare.b - 8, 58, 'rgba(255,230,160,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); glow(...P(0, 6.5 * T, 82), 58, 'rgba(255,120,190,.6)', 1);
+  glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.r + 6, s.mobicare.b - 8, 58, 'rgba(255,230,160,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); 
+  glow(...P(5 * T, 0, 98), 60, 'rgba(255,190,220,.8)', .8); glow(...P(7 * T, 0, 98), 60, 'rgba(190,255,245,.8)', .8); glow(s.fishing.x, s.fishing.y + 14, 52, 'rgba(255,214,170,.75)', 1); glow(s.zoomies.x - 6, s.zoomies.y + 6, 66, 'rgba(255,206,170,.8)', 1); glow(...P(4.05 * T, 0, 56), 46, 'rgba(255,150,205,.7)', 1.5); glow(...P(7.95 * T, 0, 56), 46, 'rgba(130,240,225,.7)', 1.5);
+  // the coloured part of the LED light, added on its own
+  neon = mk(R.BW, R.BH); { const g = neon.getContext('2d'), beam = (x, y, r, c, sq) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+    g.globalCompositeOperation = 'lighter'; beam(...P(4.95 * T, 0, 98), 46, 'rgba(255,90,170,.6)', .8); beam(...P(6.7 * T, 0, 98), 54, 'rgba(60,220,205,.5)', .8); beam(...P(165, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(215, 0, 76), 26, 'rgba(255,180,70,.55)', 1); beam(...P(4.05 * T, 0, 60), 34, 'rgba(255,90,170,.35)', 1.6); beam(...P(7.95 * T, 0, 60), 34, 'rgba(60,220,205,.35)', 1.6); beam(...P(5.2 * T, 2.4 * T), 84, 'rgba(255,90,170,.3)', .5); beam(...P(7 * T, 2.6 * T), 84, 'rgba(60,220,205,.26)', .5);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); }
   // keep the light inside the room
   g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0);
 }
@@ -203,22 +216,22 @@ function focusOn(k) {
 const toRoom = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * R.BW, (e.clientY - b.top) / b.height * R.BH]; };
 function pick(x, y, near) {
   // the marker itself is a target too
-  if (!open) for (const k in spot) if (Math.abs(x - spot[k].x) <= 9 && Math.abs(y - spot[k].top + 10) <= 10) return { i: groups[k][0] };
+  if (!open) for (const k in spot) if (!GAMES.has(k) && Math.abs(x - spot[k].x) <= 9 && Math.abs(y - spot[k].top + 10) <= 10) return { i: groups[k][0] };
   for (let i = drawn.length - 1; i >= 0; i--) { const d = drawn[i], px = x - d.X | 0, py = y - d.Y | 0; if (px < 0 || py < 0 || px >= d.f[2] || py >= d.f[3]) continue; if (alpha[((d.f[1] + py) * atlas.width + d.f[0] + px)] > 40) return d; }
   if (near) { let best = null, bd = 18; for (const k in spot) { const s = spot[k], d = Math.hypot(Math.max(s.l - x, 0, x - s.r), Math.max(s.top - y, 0, y - s.b)); if (d < bd) { bd = d; best = k; } } if (best) return { i: groups[best][0] }; }
   return null;
 }
 function placeTag() {
   const k = hot; if (!k || open) { tag.classList.remove('on'); return; }
-  const s = spot[k], b = cv.getBoundingClientRect(), w = world.getBoundingClientRect(), x = b.left - w.left + s.x / R.BW * b.width, y = b.top - w.top + (s.top - 6) / R.BH * b.height;
-  tag.style.transform = `translate(${clamp(x, 110, W - 110)}px,${Math.max(y, 60)}px) translate(-50%,-100%)`; tag.classList.add('on');
+  const low = GAMES.has(k), s = spot[k], b = cv.getBoundingClientRect(), w = world.getBoundingClientRect(), x = b.left - w.left + s.x / R.BW * b.width, y = b.top - w.top + (low ? (k === 'play' ? spot.zoomies : s).b + 6 : s.top - 6) / R.BH * b.height;   // under the machines, so the label never covers the sign
+  tag.style.transform = `translate(${clamp(x, 110, W - 110)}px,${Math.max(y, 60)}px) translate(-50%,${low ? 0 : -100}%)`; tag.classList.add('on');
 }
 function setHot(k) { if (hot === k) return; if (hot && lift[hot]) lift[hot].t = 0; hot = k; if (k) { lift[k].t = 4; tag.innerHTML = Room.label(k); } Room.onHot?.(k); }
 
 /* ---------- frame ---------- */
 let last = 0, sleepAt = 0;
 function tick(now) {
-  requestAnimationFrame(tick); if (!visible || !atlas) { last = now; return; }
+  requestAnimationFrame(tick); if (paused || !visible || !atlas) { last = now; return; }
   let dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (dt <= 0) return;
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
   if (zoom5 > 0) zoom5 -= dt;
@@ -279,6 +292,7 @@ addEventListener('resize', () => layout());
 
 const api = {
   spot, zoomies, cats, me, season, month,
+  pause: v => { paused = v; },
   walk: (x, y) => { me.wait = 9; send(me, x, y); },
   open(k) {
     open = k; setHot(null); if (!k) return home();

@@ -1,0 +1,12 @@
+Sounds used in Gone fishing
+
+Public domain (CC0)
+  Lake: edited from env_sounds_water 1-4 by Yuval, from Luanti's Minetest Game (github.com/luanti-org/minetest_game)
+  Splash: splash7 by tran5ient (freesound.org/people/tran5ient/sounds/190080), from VoxeLibre
+  Bloop: You're Perfect Studio, Fish Effects (opengameart.org/content/fisheefects), from VoxeLibre
+
+From Stendhal (github.com/arianne/stendhal), released under the GNU GPL version 2
+  Mews: edited from kitten-meow 1-3
+  Swimming: edited from water-slosh 1 and 3, and water-sloshing 1
+  Changes: trimmed, cleaned of background noise, faded and leveled in December 2026
+  The individual recordists of these files are not named in the game's credits.
