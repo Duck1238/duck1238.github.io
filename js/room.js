@@ -16,6 +16,11 @@ const GAMES = new Set(['play', 'fishing', 'zoomies']);   // the sign and the two
 const hour = new Date().getHours(), isNight = hour < 6 || hour >= 18, skyKey = hour < 6 || hour >= 20 ? 'night' : hour >= 17 || hour < 8 ? 'dusk' : 'day';
 const P = (x, y, z = 0) => [x - y - R.X0, (x + y) / 2 - z - R.Y0];
 
+/* the garage lies lower than the house, on the ground. Three steps lead down to it. How high is the floor here? */
+const PIT = R.pit, STEP = R.steps, inPit = (x, y) => !!PIT && x >= PIT[0] * T && y >= PIT[1] * T && x < (PIT[0] + PIT[2]) * T && y < (PIT[1] + PIT[3]) * T;
+const floorAt = (x, y) => !inPit(x, y) ? 0 : (y / T | 0) === STEP[1] ? -PIT[4] * clamp((x - STEP[0] * T + 4) / (T * .62), 0, 1) : -PIT[4];
+const on = (m, up = 0) => P(m.x, m.y, (m.z || 0) + floorAt(m.x, m.y) + up);
+
 /* ---------- objects ---------- */
 const items = R.items.map(i => { const [x0, x1, y0, y1, z0, z1] = i.box; const [px, py] = P(i.ax, i.ay, i.z); return { ...i, box: { x0, x1, y0, y1, z0, z1 }, px: Math.round(px), py: Math.round(py) }; });
 const groups = {}; items.forEach(i => { if (i.go) (groups[i.go] ||= []).push(i); });
@@ -65,7 +70,7 @@ const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() 
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
 function aside(dt) {
   let ox = 0, oy = 0;
-  if (me.path.length) { const [tx, ty] = me.path[0], d = Math.hypot(tx - me.x, ty - me.y) || 1, ux = (tx - me.x) / d, uy = (ty - me.y) / d; for (const c of cats) { const dx = c.x - me.x, dy = c.y - me.y, ahead = dx * ux + dy * uy, off = dx * -uy + dy * ux; if (ahead < -16 || ahead > 34 || Math.abs(off) > 17) continue; const s = off > 0 ? -1 : 1, by = 18 - Math.abs(off), ok = s => free((me.x - uy * s * by) / T | 0, (me.y + ux * s * by) / T | 0), k = ok(s) ? s : -s; ox = -uy * k * by; oy = ux * k * by; } }
+  if (me.path.length) { const [tx, ty] = me.path[0], d = Math.hypot(tx - me.x, ty - me.y) || 1, ux = (tx - me.x) / d, uy = (ty - me.y) / d; for (const c of cats) { const dx = c.x - me.x, dy = c.y - me.y, ahead = dx * ux + dy * uy, off = dx * -uy + dy * ux; if (ahead < -16 || ahead > 34 || Math.abs(off) > 17) continue; const s = off > 0 ? -1 : 1, by = 18 - Math.abs(off), ok = s => { const X = me.x - uy * s * by, Y = me.y + ux * s * by; return free(X / T | 0, Y / T | 0) && inPit(X, Y) === inPit(me.x, me.y); }, k = ok(s) ? s : -s; ox = -uy * k * by; oy = ux * k * by; } }
   const v = Math.min(1, dt * 7); me.ox = (me.ox || 0) + (ox - (me.ox || 0)) * v; me.oy = (me.oy || 0) + (oy - (me.oy || 0)) * v;
 }
 function walk(m, dt, speed) {
@@ -84,15 +89,15 @@ function stepMe(m, dt) {
 }
 
 /* ---------- the cats decide for themselves (see cats.js). They never leave because I come near ---------- */
-const { ACT, R: rnd, any } = Cats, puffs = [], RUN = 84, BED = items.find(i => i.id === 'catbed'), toy = { x: 0, y: 0, vx: 0, vy: 0, q: 0 }; [toy.x, toy.y] = any([[3, 4], [5, 5], [9, 2]]).map(v => (v + .5) * T);
+const { ACT, R: rnd, any } = Cats, puffs = [], RUN = 84, BED = items.find(i => i.id === 'catbed')?.tiles, NEXT = BED && [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [BED[0] + a, BED[1] + b]).find(([a, b]) => free(a, b)), toy = { x: 0, y: 0, vx: 0, vy: 0, q: 0 }; [toy.x, toy.y] = any([[4, 4], [6, 6], [7, 3]]).map(v => (v + .5) * T);
 const love = (x, y) => puffs.push({ x, y, t: 0 }), mid = v => (v + .5) * T, room = (x, y, m, near = 30) => mobs.every(o => o === m || Math.hypot((o.path.length ? o.path[o.path.length - 1][0] : o.x) - x, (o.path.length ? o.path[o.path.length - 1][1] : o.y) - y) > near);
 const tile = (m, lo, hi) => { for (let i = 0; i < 60; i++) { const [x, y] = anywhere(), d = Math.hypot(mid(x) - m.x, mid(y) - m.y) / T; if (d >= lo && d <= hi && room(mid(x), mid(y), m)) return [x, y]; } return null; };
-const go = (x, y, v, fine) => ({ go: [x, y], v, fine }), to = (X, Y, v) => go(X / T | 0, Y / T | 0, v, [X, Y]), inside = (X, Y) => free(Math.floor(X / T), Math.floor(Y / T)), right = m => m.dir > 1;
+const go = (x, y, v, fine) => ({ go: [x, y], v, fine }), to = (X, Y, v) => go(X / T | 0, Y / T | 0, v, [X, Y]), inside = (X, Y) => free(Math.floor(X / T), Math.floor(Y / T)) && !inPit(X, Y), right = m => m.dir > 1;
 let busy = null;
 cats.forEach((m, i) => {
   const c = m.mind = Cats.make(null, i, {}); c.m = m; const turn = o => { m.dir = o.x - o.y > m.x - m.y ? 3 : 1; };
   c.home = {
-    bed: () => BED && Math.random() < [.75, .25, .25][i] && cats.every(o => o === m || Math.hypot(o.x - mid(2), o.y - mid(8)) > 40) ? [{ go: [3, 8], v: 1 }, { go: [3, 8], v: .8, fine: [mid(2), mid(8)], bed: 1 }] : [],
+    bed: () => BED && Math.random() < [.75, .25, .25][i] && cats.every(o => o === m || Math.hypot(o.x - mid(BED[0]), o.y - mid(BED[1])) > 40) ? [{ go: NEXT, v: 1 }, { go: NEXT, v: .8, fine: [mid(BED[0]), mid(BED[1])], bed: 1 }] : [],
     wander() { if (i === 1 && Math.random() < .4 && gap(m, me) > 90 && !me.path.length) return c.home.visit(); const a = tile(m, 1.5, 6.5); if (!a) return null; const p = [go(...a, any([.85, 1, 1, 1.3]))]; if (Math.random() < .45) p.push(any([ACT.sniff, ACT.stand])()); return p; },
     visit() { const [x, y] = tileOf(me), a = any([[[1, 0], [0, 1]], [[0, 1], [1, 0]], [[-1, 0], [1, 0]]]).map(([a, b]) => [x + a, y + b]).find(([a, b]) => free(a, b) && room(mid(a), mid(b), m, 24)); return a ? [go(...a, 1.2), () => turn(me), ACT.sit(rnd(3, 6))] : null; },   // Polly likes to come and sit with me
     zoom() { const a = gap(m, me) > 130 && tile(m, 4, 12); return a ? [{ go: a, run: 1 }, ACT.stand(.5), ACT.look()] : null; },
@@ -101,7 +106,7 @@ cats.forEach((m, i) => {
       busy = c; b.mind.hold = true; b.mind.plan = b.mind.plan.filter(q => typeof q !== 'function' && q.go == null); const done = () => { b.mind.hold = false; busy = null; };
       return [to(b.x + s * 19, b.y - s * 19, any([1, 1.3])), () => {
         if (gap(m, b) > 44) { done(); return; } turn(b); if (b.mind.a?.zz) { c.plan = [ACT.stand(.8), ACT.loaf(rnd(5, 8)), done]; return; }
-        b.mind.plan = [{ len: rnd(2, 2.6), look: m, f: () => 14 }, any([ACT.wash, ACT.loaf, ACT.sit])()]; Cats.next(b.mind); const [ax, ay] = P(m.x, m.y), [bx, by] = P(b.x, b.y); setTimeout(() => love((ax + bx) / 2, (ay + by) / 2 - 34), 500); c.plan = [ACT.stand(1.9), any([ACT.sit, ACT.loaf, ACT.wash])(), done];
+        b.mind.plan = [{ len: rnd(2, 2.6), look: m, f: () => 14 }, any([ACT.wash, ACT.loaf, ACT.sit])()]; Cats.next(b.mind); const [ax, ay] = on(m), [bx, by] = on(b); setTimeout(() => love((ax + bx) / 2, (ay + by) / 2 - 34), 500); c.plan = [ACT.stand(1.9), any([ACT.sit, ACT.loaf, ACT.wash])(), done];
       }];
     },
     play(hits = 2 + (Math.random() * 3 | 0)) {                                                      // creeps up on the toy, bats it across the floor and goes after it
@@ -119,7 +124,7 @@ function stepCat(m, dt) {
     else { const v = m.run ? RUN : m.sp * (c.go.v || 1); m.ph += dt * (m.run ? 14 : v * .6); if (walk(m, dt, v)) Cats.next(c); }
   } else if (c.a) Cats.rest(c, dt);
   for (let n = 0; !c.a && !m.path.length && n < 9; n++) { const g = c.go; m.path = path(...tileOf(m), ...g.go); m.run = !!g.run; const e = m.path[m.path.length - 1]; if (e && ((e[0] / T | 0) !== g.go[0] || (e[1] / T | 0) !== g.go[1])) m.path = []; else if (g.fine) { if (e && !g.bed) m.path.pop(); m.path.push([...g.fine]); } if (!m.path.length) Cats.next(c); else if (g.fine && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.y) < .5 && m.path.length < 2) { m.path = []; Cats.next(c); } }
-  const inBed = BED && Math.hypot(m.x - mid(2), m.y - mid(8)) < 17; m.z += clamp((inBed ? 9 : 0) - m.z, -60 * dt, 60 * dt);
+  const inBed = BED && Math.hypot(m.x - mid(BED[0]), m.y - mid(BED[1])) < 17; m.z += clamp((inBed ? 9 : 0) - m.z, -60 * dt, 60 * dt);
 }
 /* the drawing for this moment. A sitting cat looks up at me when I walk by, and follows the toy */
 function pose(m) {
@@ -128,12 +133,12 @@ function pose(m) {
 }
 function stepToy(dt) {
   if (me.path.length && Math.hypot(me.x - toy.x, me.y - toy.y) < 12 && Math.hypot(toy.vx, toy.vy) < 20) { const [tx, ty] = me.path[0], d = Math.hypot(tx - me.x, ty - me.y) || 1; toy.vx = (tx - me.x) / d * 90 + rnd(-20, 20); toy.vy = (ty - me.y) / d * 90 + rnd(-20, 20); }
-  if (!toy.vx && !toy.vy) return; const x = toy.x + toy.vx * dt, y = toy.y + toy.vy * dt, pad = 5, ok = (x, y) => inside(x - pad, y - pad) && inside(x + pad, y - pad) && inside(x - pad, y + pad) && inside(x + pad, y + pad) && !(x > 10 * T - pad && y > 5 * T - pad);
+  if (!toy.vx && !toy.vy) return; const x = toy.x + toy.vx * dt, y = toy.y + toy.vy * dt, pad = 5, ok = (x, y) => inside(x - pad, y - pad) && inside(x + pad, y - pad) && inside(x - pad, y + pad) && inside(x + pad, y + pad) && !inPit(x + pad, y + pad);
   if (ok(x, toy.y)) toy.x = x; else toy.vx *= -.55; if (ok(toy.x, y)) toy.y = y; else toy.vy *= -.55; const k = Math.exp(-1.35 * dt); toy.q += (toy.vx - toy.vy) * dt / 7; toy.vx *= k; toy.vy *= k; if (Math.hypot(toy.vx, toy.vy) < 5) toy.vx = toy.vy = 0;
 }
 /* pet a cat: a heart, then its own answer. Every third time they all get the zoomies */
 function pet(m) {
-  const c = m.mind, [x, y] = P(m.x, m.y, m.z); love(x, y - 36); m.pets = (m.pets || 0) + 1; if (busy === c || c.hold) return; if (m.pets % 3 === 0) return zoomies();
+  const c = m.mind, [x, y] = on(m); love(x, y - 36); m.pets = (m.pets || 0) + 1; if (busy === c || c.hold) return; if (m.pets % 3 === 0) return zoomies();
   m.path = []; c.plan = c.a?.zz ? [ACT.yawn(), ACT.stretch(), ACT.sit()] : [[ACT.knead, ACT.roll, ACT.wave][c.i](), ACT.sit()]; Cats.next(c);
 }
 function zoomies() { cats.forEach(m => { const c = m.mind; if (busy === c || c.hold) return; m.path = []; c.plan = [1, 2, 3].map(() => ({ go: anywhere(), run: 1 })).concat(ACT.stand(.6), ACT.sit()); Cats.next(c); }); }
@@ -141,13 +146,13 @@ function zoomies() { cats.forEach(m => { const c = m.mind; if (busy === c || c.h
 /* ---------- the yard: four seasons, by the month in Michigan (add ?season=fall to the address to see another) ---------- */
 const month = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'numeric' }).format(new Date()), SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const asked = new URLSearchParams(location.search).get('season'), season = SEASONS.includes(asked) ? asked : SEASONS[Math.floor(month % 12 / 3)];
-const YW = 1224, YH = 672, YX = 264, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
+const YW = 1224, YH = 672, YX = 232, YY = 43, yard = $('#yard'), front = $('#front'), yg = yard.getContext('2d'), fg = front.getContext('2d'), land = {};   // YX, YY: where the room sits on the lawn
 const FEET = { winter: [[53, 109], [22, 57]], spring: [[45, 108], [25, 26]], summer: [[45, 108], [25, 59]], fall: [[45, 108], [38, 31]] }[season];
 yard.width = front.width = YW; yard.height = front.height = YH; let yardAt = '';
 const onLawn = (x, y) => [YX - R.X0 + (x - y) * T, YY - R.Y0 + (x + y) * T / 2 + 16];
 function drawYard() {
   const n = clamp(night.v, 0, 1), near = W / 2 + home.x - (R.BW / 2 + 90) * base < 0, floorY = (($('#dock').offsetTop - 6 - H / 2 - home.yard) / base) + YY + R.BH / 2, key = n.toFixed(2) + near + Math.round(floorY) + base; if (key === yardAt || !land.ground) return; yardAt = key;
-  const spots = near ? [[8.3, 12.3], [10.2, 11.2]] : [[1, 11.8], [6.8, 11]];
+  const spots = near ? [[-.6, 12.8], [8.2, 12.9]] : [[-.6, 12.8], [5.6, 12.6]];
   yg.clearRect(0, 0, YW, YH); yg.drawImage(land.ground, 0, 0); fg.clearRect(0, 0, YW, YH);
   spots.forEach((q, i) => { const [x, y0] = onLawn(...q), y = y0 - clamp(y0 - floorY, 0, i ? 36 : 14), im = i ? land.thing : land.tree; if (!i) { sway.x = Math.round(x); sway.y = Math.round(y); }   // kept clear of the project bar
     if (!im) return; yg.fillStyle = season === 'winter' ? 'rgba(96,120,176,.28)' : 'rgba(30,40,50,.24)'; for (let k = -4; k <= 4; k++) { const w = Math.round((i ? 22 : 30) * Math.sqrt(1 - (k / 4.6) ** 2)); yg.fillRect(Math.round(x) - w, Math.round(y) + k, w * 2, 1); } fg.drawImage(im, Math.round(x) - FEET[i][0], Math.round(y) - FEET[i][1]); });
@@ -155,7 +160,7 @@ function drawYard() {
     g.globalAlpha = n; g.globalCompositeOperation = 'multiply'; const keep = mk(YW, YH), k = keep.getContext('2d'); k.drawImage(g.canvas, 0, 0); g.fillStyle = season === 'winter' ? '#8f95cf' : '#7f84c0'; g.fillRect(0, 0, YW, YH);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-atop';
     // warm light from the open side of the room
-    for (const [x, y] of [[3, 9.6], [9.5, 9.8], [14.7, 5]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
+    for (const [x, y] of [[2.6, 11.7], [6.4, 11.8], [12.7, 3.4]]) { const [a, b] = onLawn(x, y); g.save(); g.translate(a, b); g.scale(1, .5); const q = g.createRadialGradient(0, 0, 0, 0, 0, 130); q.addColorStop(0, `rgba(255,196,120,${(g === yg ? .3 : .07) * n})`); q.addColorStop(1, 'rgba(255,196,120,0)'); g.fillStyle = q; g.fillRect(-130, -130, 260, 260); g.restore(); }
     g.globalCompositeOperation = 'source-over';
   }
 }
@@ -193,25 +198,38 @@ let drawn = [], hot = null, open = null, hotCat = null;
 function drawFrame(now) {
   ctx.drawImage(sky[skyKey], 0, 0); if (land.cap) ctx.drawImage(land.cap, 0, 0);
   for (const i of rugs) { const [x, y, w, h, ox, oy] = i.frames[0]; ctx.drawImage(atlas, x, y, w, h, i.px + ox, i.py + oy, w, h); }
-  for (const m of mobs) { const r = m.me ? 7 : 8, x = m.x + (m.ox || 0), y = m.y + (m.oy || 0), z = m.z > 2 ? 17 : 0; m.box = { x0: x - r, x1: x + r, y0: y - r, y1: y + r, z0: z, z1: z + (m.me ? 46 : 26) }; }
+  fanLight(now, 0);
+  for (const m of mobs) { const r = m.me ? 7 : 8, x = m.x + (m.ox || 0), y = m.y + (m.oy || 0), z = (m.z > 2 ? 17 : 0) + floorAt(m.x, m.y); m.box = { x0: x - r, x1: x + r, y0: y - r, y1: y + r, z0: z, z1: z + (m.me ? 46 : 26) }; }
   if (things) toy.box = { x0: toy.x - 4, x1: toy.x + 4, y0: toy.y - 4, y1: toy.y + 4, z0: 0, z1: 9 };
   drawn = [];
   for (const d of order(things ? [...solids, ...mobs, toy] : [...solids, ...mobs])) {
     if (d === toy) { const [px, py] = P(toy.x, toy.y), X = Math.round(px) - 6, Y = Math.round(py) - 9, n = ((Math.floor(toy.q) % 4) + 4) % 4; ctx.fillStyle = 'rgba(58,34,48,.22)'; ctx.fillRect(X + 1, Y + 10, 10, 3); ctx.drawImage(things, n * 12, SEASONS.indexOf(season) * 12, 12, 12, X, Y, 12, 12); drawn.push({ toy: 1, f: [0, 0, 12, 12], X, Y }); continue; }
     if (d.path) {
-      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), [px, py] = P(gx, gy, d.z || 0), fr = d.me && (d.set[d.mode + d.dir] || d.set['stand' + d.dir]), f = d.me ? fr[Math.floor(d.t / .13) % fr.length] : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
-      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; if (!(d.z > 2)) { ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((gx + gy) / 2 - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((gx + gy) / 2 - R.Y0) - 3, s * 2 - 6, 6); }
+      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), low = floorAt(d.x, d.y), [px, py] = P(gx, gy, (d.z || 0) + low), fr = d.me && (d.set[d.mode + d.dir] || d.set['stand' + d.dir]), f = d.me ? fr[Math.floor(d.t / .13) % fr.length] : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
+      const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; if (!(d.z > 2)) { ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((gx + gy) / 2 - low - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((gx + gy) / 2 - low - R.Y0) - 3, s * 2 - 6, 6); }
       if (hotCat === d) halo(f, X, Y, src, right(d) ? 'r' : 'l'); ctx.drawImage(src, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
     } else {
-      const f = d.frames[d.frames.length > 1 ? Math.floor(now / 240) % d.frames.length : 0], up = d.go && !d.led ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
+      const f = d.frames[d.frames.length > 1 ? Math.floor(now / (d.ms || 240)) % d.frames.length : 0], up = d.go && !d.led ? Math.round(lift[d.go].v) : 0, X = d.px + f[4], Y = d.py + f[5] - up;
       if (d.go && (hot === d.go || open === d.go)) halo(f, X, Y); ctx.drawImage(atlas, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ i: d, f, X, Y });
     }
   }
   if (night.v > .01 && light) { ctx.globalAlpha = clamp(night.v, 0, 1); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(light, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-  leds(now);
-  for (const q of puffs) heart(q.x, q.y - q.t * 9); for (const m of cats) if (m.mind.a?.zz) { const [px, py] = P(m.x, m.y, m.z); for (const o of [0, 1.6]) { const t = (m.mind.t + o) % 3.2 / 3.2; if (m.mind.t + .01 > o) zee(px + (right(m) ? -13 : 9) + t * 5, py - 21 - t * 13, t); } }
+  leds(now); fanLight(now, 1);
+  for (const q of puffs) heart(q.x, q.y - q.t * 9); for (const m of cats) if (m.mind.a?.zz) { const [px, py] = on(m); for (const o of [0, 1.6]) { const t = (m.mind.t + o) % 3.2 / 3.2; if (m.mind.t + .01 > o) zee(px + (right(m) ? -13 : 9) + t * 5, py - 21 - t * 13, t); } }
   // markers
   if (!open) for (const k in spot) { if (hot === k || k === 'about' || GAMES.has(k)) continue; const s = spot[k], y = Math.round(s.mt - 13 + (calm.matches ? 0 : Math.sin(now / 420 + s.x) * 2)); gem(Math.round(s.mx), y); }
+}
+/* the ceiling fan: its blades pass slowly over the rug as a faint shadow, and its lamp glows, by day too */
+const FAN = items.find(i => i.id === 'p_fan'), BULB = 76, shade = [];
+if (FAN) for (let n = 0; n < FAN.frames.length; n++) {
+  const c = mk(100, 52), g = c.getContext('2d'), a0 = n / FAN.frames.length * Math.PI / 2 + .12; g.fillStyle = '#3a2230';
+  for (let py = 0; py < 52; py++) for (let px = 0; px < 100; px++) { const sx = px - 50, sy = (py - 26) * 2, X = (sy + sx) / 2, Y = (sy - sx) / 2; for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2, u = X * Math.cos(a) + Y * Math.sin(a), v = Y * Math.cos(a) - X * Math.sin(a); if (Math.abs(v) < 4.4 && u > 6 && u < 31) { g.fillRect(px, py, 1, 1); break; } } }
+  shade.push(c);
+}
+function fanLight(now, top) {
+  if (!FAN) return; const n = clamp(night.v, 0, 1), [x, y] = P(FAN.ax, FAN.ay), soft = (cx, cy, r, c, sq) => { ctx.save(); ctx.translate(cx, cy); ctx.scale(1, sq); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = q; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); };
+  if (!top) { ctx.globalAlpha = .1 + n * .06; ctx.drawImage(shade[Math.floor(now / FAN.ms) % shade.length], Math.round(x) - 50, Math.round(y) - 26); ctx.globalAlpha = 1; return; }
+  const beat = calm.matches ? 1 : .94 + Math.sin(now / 1900) * .06; ctx.globalCompositeOperation = 'lighter'; soft(x, y - BULB, 34, `rgba(255,205,130,${((.42 + n * .3) * beat).toFixed(3)})`, 1); soft(x, y, 118, `rgba(255,190,110,${((.13 + n * .1) * beat).toFixed(3)})`, .52); ctx.globalCompositeOperation = 'source-over';
 }
 /* the LED sign and arrows shine on top of the evening light, and glow on the wall and the carpet */
 function leds(now) {
@@ -229,7 +247,7 @@ function makeLight() {
   mg.drawImage(light, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#aaa6d6'; g.fillRect(0, 0, R.BW, R.BH); g.globalCompositeOperation = 'lighter';
   const glow = (x, y, r, c, sq = .62) => { g.save(); g.translate(x, y); g.scale(1, sq); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
   const lamp = items.find(i => i.lamp), s = spot, gx = items.find(i => i.id === 'p_sign').ax;
-  if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - 44, 60, 'rgba(255,214,140,1)', 1); glow(x - 30, y + 10, 210, 'rgba(255,190,120,.62)'); }
+  if (lampOn) { const x = lamp.px, y = lamp.py; glow(x, y - BULB, 70, 'rgba(255,214,140,1)', 1); glow(x, y + 6, 250, 'rgba(255,190,120,.72)'); glow(x, y, 120, 'rgba(255,206,140,.5)'); }
   glow(s.retrospect.x + 6, s.retrospect.y + 6, 96, 'rgba(255,190,140,.7)'); glow(s['report-builder'].x + 20, s['report-builder'].y, 84, 'rgba(150,200,255,.6)'); glow(s.recipeat.x, s.recipeat.y, 70, 'rgba(210,255,200,.5)', 1);
   glow(s['nfc-linkerage'].x, s['nfc-linkerage'].top + 14, 62, 'rgba(110,230,255,.8)'); glow(s['trend-newsletter'].x - 10, s['trend-newsletter'].top + 22, 44, 'rgba(120,240,220,.6)'); glow(s.mobicare.r + 6, s.mobicare.b - 8, 58, 'rgba(255,230,160,.6)'); glow(s.fleet.r + 6, s.fleet.b - 10, 66, 'rgba(255,230,160,.6)'); 
   glow(...P(gx + 32, 0, 98), 60, 'rgba(255,190,220,.8)', .8); glow(...P(gx + 96, 0, 98), 60, 'rgba(190,255,245,.8)', .8); glow(s.fishing.x, s.fishing.y + 14, 52, 'rgba(255,214,170,.75)', 1); glow(s.zoomies.x - 6, s.zoomies.y + 6, 66, 'rgba(255,206,170,.8)', 1); glow(...P(gx + 2, 0, 56), 46, 'rgba(255,150,205,.7)', 1.5); glow(...P(gx + 126, 0, 56), 46, 'rgba(130,240,225,.7)', 1.5);
@@ -326,13 +344,13 @@ addEventListener('pointerup', () => { setTimeout(() => drag = null); });
 addEventListener('pointercancel', () => drag = null);
 cv.addEventListener('click', e => {
   if (drag?.on) return; const p = toRoom(e), d = pick(...p, e.pointerType === 'touch');
-  if (d?.m && !d.m.me) return calm.matches ? love(...P(d.m.x, d.m.y - 36, 18)) : pet(d.m);
+  if (d?.m && !d.m.me) return calm.matches ? love(...on(d.m, 36)) : pet(d.m);
   if (d?.toy) { if (calm.matches) return; const s = Math.random() < .5 ? 1 : -1, v = 80; toy.vx = s * v; toy.vy = -s * v; const c = [2, 1, 0].map(i => cats[i].mind).find(c => !c.a?.zz && !c.hold && busy !== c), q = c && setTimeout(() => { const p = c.home.play(); if (p) { c.m.path = []; c.plan = p; c.past.unshift('play'); Cats.next(c); } }, 900); return; }
   if (d?.m?.me) { me.path = []; me.mode = 'wave'; me.dir = 0; me.wait = 2.4; setTimeout(() => { if (me.mode === 'wave') me.mode = 'stand'; }, 1700); return; }
   if (d?.i?.lamp) return api.lights();
   if (d?.i?.go) return Room.onPick?.(d.i.go);
   if (open) return Room.onPick?.(null);
-  const sx = p[0] + R.X0, sy = p[1] + R.Y0, x = (sy * 2 + sx) / 2 / T | 0, y = (sy * 2 - sx) / 2 / T | 0; if (x >= 0 && y >= 0 && x < R.RW && y < R.RD) send(me, x, y);
+  for (const down of PIT ? [0, PIT[4]] : [0]) { const sx = p[0] + R.X0, sy = p[1] + R.Y0 - down, x = Math.floor((sy * 2 + sx) / 2 / T), y = Math.floor((sy * 2 - sx) / 2 / T); if (x >= 0 && y >= 0 && x < R.RW && y < R.RD && inPit(mid(x), mid(y)) === !!down) { send(me, x, y); break; } }
 });
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(world);
 addEventListener('resize', () => layout());
@@ -344,7 +362,7 @@ const api = {
   open(k) {
     open = k; setHot(null); if (!k) return home();
     focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
-    for (let a = x - 1; a <= x + w; a++) for (let b = y - 1; b <= y + d; b++) if (free(a, b)) { const q = Math.hypot(a - x - w / 2 + .5 - .4, b - y - d / 2 + .5 - .4) - (a >= x + w || b >= y + d ? .6 : 0); if (q < bd) { bd = q; best = [a, b]; } }
+    for (let a = x - 1; a <= x + w; a++) for (let b = y - 1; b <= y + d; b++) if (free(a, b)) { const q = Math.hypot(a - x - w / 2 + .5 - .4, b - y - d / 2 + .5 - .4) - (a >= x + w || b >= y + d ? .6 : 0) + (inPit(mid(a), mid(b)) === inPit(mid(x), mid(y)) ? 0 : 9); if (q < bd) { bd = q; best = [a, b]; } }
     if (best) { me.face = best[0] >= x + w ? 1 : best[1] >= y + d ? 2 : best[0] < x ? 3 : 0; send(me, ...best); if (!me.path.length) me.dir = me.face; }
   },
   hot: k => setHot(k && !open ? k : null),

@@ -1,6 +1,6 @@
 # Gloria Goh’s portfolio
 
-[![The home page of gloriagoh.com: a pixel-art house with an office, a living room, a kitchen, a workshop, a garage and a game room, with three cats walking around](share/home.jpg)](https://gloriagoh.com)
+[![The home page of gloriagoh.com: a pixel-art house with an office, a living room, a kitchen, a craft corner, a garage and a game room, with three cats walking around](share/home.jpg)](https://gloriagoh.com)
 
 **See it at [gloriagoh.com](https://gloriagoh.com)**
 
