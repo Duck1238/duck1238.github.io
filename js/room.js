@@ -292,8 +292,8 @@ const api = {
   sprite: (g, f) => g.drawImage(atlas, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]),
   layout, home
 };
-const yardArt = ['', '-tree', '-thing', ...(season === 'winter' ? ['-cap'] : [])].map(k => load(`img/yard-${season}${k}.webp`));
-api.ready = Promise.all([load('img/room-atlas.png'), load(`img/room-${skyKey}.png`), ...yardArt]).then(([a, b, ground, tree, thing, cap]) => {
+const yardArt = ['', '-tree', '-thing', ...(season === 'winter' ? ['-cap'] : [])].map(k => load(`img/room/yard-${season}${k}.webp`));
+api.ready = Promise.all([load('img/room/room-atlas.png'), load(`img/room/room-${skyKey}.png`), ...yardArt]).then(([a, b, ground, tree, thing, cap]) => {
   const ok = i => i?.naturalWidth ? i : null; Object.assign(land, { ground: ok(ground), tree: ok(tree), thing: ok(thing), cap: ok(cap) });
   atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }
   makeLight(); layout(true); if (isNight) { night.snap(1); world.classList.add('night'); Room.onLight?.(true); } requestAnimationFrame(tick); world.classList.add('ready');

@@ -23,8 +23,8 @@ let openKey = null, opener = null;
 function cardHTML(k) {
   const p = byId(k), x = `<button type="button" class="x" aria-label="Close"><svg viewBox="0 0 5 5" width="15" height="15" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h1v1H0zM4 4h1v1H4z"/></svg></button>`;
   const arrow = (n, t) => `<button type="button" class="step" data-step="${n}" aria-label="${t}"><svg viewBox="0 0 4 7" width="12" height="21" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="${n > 0 ? 'M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z' : 'M4 0H3v1H2v1H1v1H0v1h1v1h1v1h1v1h1z'}"/></svg></button>`;
-  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
-  if (k === 'about') return `${x}<img src="${img('garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
+  if (p) return `${x}<a class="cv" href="#${p.id}" tabindex="-1" aria-hidden="true"><img src="${img('covers/cover-' + p.id)}" width="1240" height="800" alt=""></a><div class="in">${p.type ? `<p class="ty ${p.type}">${TYPE[p.type][0]}</p>` : ''}<h2 tabindex="-1">${p.name}</h2><p>${p.line}</p><p class="k">${p.facts.Role}, ${p.facts.Timeline}</p><p class="acts"><a class="btn" href="#${p.id}">Open case study</a><span class="steps">${arrow(-1, 'Previous project')}${arrow(1, 'Next project')}</span></p></div>`;
+  if (k === 'about') return `${x}<img src="${img('about-photos/garden')}" width="1186" height="518" alt="Potted plants along a sunny patio railing"><div class="in"><h2 tabindex="-1">About me</h2><p>I paint, garden on the patio, make keycaps and live with three cats. You can pet them.</p><p class="acts"><a class="btn" href="#about">Read about me</a></p></div>`;
   return `${x}<div class="in"><h2 tabindex="-1">Say hello</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}</p></div>`;
 }
 function pick(k, from) {
@@ -54,7 +54,7 @@ const shot = (s, i, a) => `<figure class="${s.w || (a.filter(x => !x.w).length =
 const lead = l => `<div class="lead"><div class="pic"${l.ratio ? ` style="--ar:${l.ratio}"` : ''}>${zoom(l)}${l.pins.map((p, i) => `<i class="pin" style="left:${p[0]}%;top:${p[1]}%" aria-hidden="true">${i + 1}</i>`).join('')}</div>
   <ol class="keys" style="--n:${l.pins.length}">${l.pins.map((p, i) => `<li><i aria-hidden="true">${i + 1}</i><div><b>${p[2]}</b>${p[3]}</div></li>`).join('')}</ol></div>`;
 function problem(q) {
-  const i = q.img, art = !i ? '' : i.pixel ? `<div class="dino" role="img" aria-label="${i.alt}"><i></i><img src="${img('dino')}" width="376" height="326" alt=""></div>` : `<img src="${img(i.src)}" alt="${i.alt}" loading="lazy">`;
+  const i = q.img, art = !i ? '' : i.pixel ? `<div class="dino" role="img" aria-label="${i.alt}"><i></i><img src="${img('projects/receipt-wrangler/dino')}" width="376" height="326" alt=""></div>` : `<img src="${img(i.src)}" alt="${i.alt}" loading="lazy">`;
   const text = `<div class="tx">${q.p.map(x => `<p>${x}</p>`).join('')}${q.link ? `<p><a class="go" href="${q.link}">Open the research notes</a></p>` : ''}</div>`;
   return (art ? `<div class="two">${text}${art}</div>` : text)
     + (q.quotes ? `<div class="quotes${Array.isArray(q.quotes[0]) ? ' q3' : ''}">${q.quotes.map(x => Array.isArray(x) ? `<blockquote><b>${x[0]}</b><p>“${x[1]}”</p><footer>${x[2]}<br><a href="${x[4]}">${x[3]}</a></footer></blockquote>` : `<blockquote>“${x}”</blockquote>`).join('')}</div>` : '')
@@ -69,11 +69,11 @@ const voice = ps => `<dl class="vo">${ps.map(([k, a, b]) => `<div><dt>${k}</dt><
 /* who does what, in order */
 const steps = (src, a) => `<ol class="how">${a.map(([who, t, d], i) => `<li><i class="ic" style="--i:${i};background-image:url(${img(src)})" aria-hidden="true"></i><span class="who ${slug(who)}">${who}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>`;
 /* short clips from the game: pick an option, watch the character do it */
-const player = q => `<div class="play"><h3 id="ph">${q.h}</h3><div class="opts" role="group" aria-labelledby="ph">${q.items.map(([id, t, d], i) => `<button type="button" data-clip="${id}" aria-pressed="${!i}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="scr"><video muted loop playsinline preload="none" width="1200" height="696" src="video/care-${q.items[0][0]}.mp4" poster="${img('care-' + q.items[0][0])}" aria-label="${q.items[0][3]}"></video><button type="button" class="pp">Play</button></div></div>`;
+const player = q => `<div class="play"><h3 id="ph">${q.h}</h3><div class="opts" role="group" aria-labelledby="ph">${q.items.map(([id, t, d], i) => `<button type="button" data-clip="${id}" aria-pressed="${!i}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="scr"><video muted loop playsinline preload="none" width="1200" height="696" src="video/care-${q.items[0][0]}.mp4" poster="${img('projects/pixel-diary/care-' + q.items[0][0])}" aria-label="${q.items[0][3]}"></video><button type="button" class="pp">Play</button></div></div>`;
 function playClips(q) {
   const el = page.querySelector('.play'); if (!el) return; const v = el.querySelector('video'), b = el.querySelector('.pp'); let on = !still.matches, seen = false;
   const go = () => { if (on && seen) v.play().catch(() => {}); else v.pause(); b.textContent = on ? 'Pause' : 'Play'; };
-  el.addEventListener('click', e => { const o = e.target.closest('[data-clip]'); if (o) { const c = q.items.find(x => x[0] === o.dataset.clip); el.querySelectorAll('[data-clip]').forEach(x => x.setAttribute('aria-pressed', x === o)); v.poster = img('care-' + c[0]); v.src = `video/care-${c[0]}.mp4`; v.setAttribute('aria-label', c[3]); on = seen = true; go(); } else if (e.target.closest('.pp')) { on = !on; if (on) seen = true; go(); } });
+  el.addEventListener('click', e => { const o = e.target.closest('[data-clip]'); if (o) { const c = q.items.find(x => x[0] === o.dataset.clip); el.querySelectorAll('[data-clip]').forEach(x => x.setAttribute('aria-pressed', x === o)); v.poster = img('projects/pixel-diary/care-' + c[0]); v.src = `video/care-${c[0]}.mp4`; v.setAttribute('aria-label', c[3]); on = seen = true; go(); } else if (e.target.closest('.pp')) { on = !on; if (on) seen = true; go(); } });
   new IntersectionObserver(a => { seen = a[0].isIntersecting; go(); }, { threshold: .35 }).observe(v); go();
 }
 const jump = (parts, cat) => `<nav class="jump" aria-label="Sections"><div class="jl">${parts.map(k => `<button type="button" data-to="s-${slug(k)}">${k}</button>`).join('')}<i></i></div><div class="track" aria-hidden="true"><i class="cs" data-row="${cat}"></i></div></nav>`;
@@ -93,11 +93,11 @@ function casePage(p) {
   <header class="head"><div class="head-l"><a class="back" href="#work">Back to the room</a><h1 tabindex="-1">${p.name}</h1><p class="lede">${p.line}</p>
     ${p.links.length ? `<p class="links">${p.links.map(([t, u], j) => `<a class="${j || /Watch/.test(t) ? 'go' : 'btn'}" href="${u}">${t}</a>`).join('')}</p>` : ''}
     <dl class="facts">${Object.entries({ Project: p.project || TYPE[p.type][1], ...p.facts }).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
-  <div class="field ${p.hero.cover ? 'cover' : 'shot'}" style="--plate:${p.plate}"><img src="${img(p.hero.cover ? 'cover-' + p.id : p.hero.src)}" alt="${p.hero.alt}"></div></header>
+  <div class="field ${p.hero.cover ? 'cover' : 'shot'}" style="--plate:${p.plate}"><img src="${img(p.hero.cover ? 'covers/cover-' + p.id : p.hero.src)}" alt="${p.hero.alt}"></div></header>
   <div class="glance"><div><h2>The problem</h2><p>${p.glance[0]}</p></div><div><h2>What I did</h2><p>${p.glance[1]}</p></div><div><h2>How it turned out</h2><p>${p.glance[2]}</p></div></div>
   ${jump(parts.map(x => x[0]), idx % 3)}
   ${parts.map(x => x[1]).join('')}
-  </article><a class="next" href="#${n.id}"><div><small>Next project</small><h2>${n.name}</h2><p>${n.line}</p></div><img src="${img('cover-' + n.id)}" alt="" loading="lazy" style="object-position:${n.focus} 40%"></a>`;
+  </article><a class="next" href="#${n.id}"><div><small>Next project</small><h2>${n.name}</h2><p>${n.line}</p></div><img src="${img('covers/cover-' + n.id)}" alt="" loading="lazy" style="object-position:${n.focus} 40%"></a>`;
 }
 
 /* on small screens two markers can land on each other: slide the later one along until it is clear */
@@ -120,9 +120,9 @@ const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class
 const cornerLine = o => { const n = 36, p = ['0 0', 'calc(var(--s)*72) 0']; for (let k = 0; k <= n; k++) p.push(`calc(var(--s)*${72 - 2 * k}) calc(var(--s)*${o + k})`, `calc(var(--s)*${Math.max(0, 70 - 2 * k)}) calc(var(--s)*${o + k})`); return `polygon(${p.join(',')})`; };
 /* winter is by the fireplace; the rest of the year is outside: a patio garden in spring, the beach in summer, a campfire in fall */
 /* each scene is layered: far strip, things behind her, her, things in front, then the middle and the right-hand side */
-const layers = (k, her) => `<img class="px lay left" src="img/about-${k}-left.png" alt=""><i class="px lay right"></i><i class="px lay mid"></i>${her}<img class="px lay front" src="img/about-${k}-front.png" alt="">`;
+const layers = (k, her) => `<img class="px lay left" src="img/about/about-${k}-left.png" alt=""><i class="px lay right"></i><i class="px lay mid"></i>${her}<img class="px lay front" src="img/about/about-${k}-front.png" alt="">`;
 const indoors = () => `    <div class="corner" aria-hidden="true"><i class="nook"></i>${[['c1', 8], ['c2', 7], ['c1', 3], ['c3', 2]].map(([c, o]) => `<i class="${c}" style="clip-path:${cornerLine(o)}"></i>`).join('')}</div>
-    <img class="px rug" src="img/about-rug.png" alt="">
+    <img class="px rug" src="img/about/about-rug.png" alt="">
     <i class="px fire"></i><i class="glow"></i>
     <canvas class="px view va" width="31" height="33"></canvas><canvas class="px view vb" width="63" height="34"></canvas>
     ${layers('winter', '<button type="button" class="px rock" aria-label="Pixel Gloria reading in a rocking chair by the fire. Wave to her"></button>')}
@@ -140,13 +140,13 @@ const aboutPage = (S = Room.season) => `<article class="ab">
     <p>I also have three cats. You’ll see them around.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <div class="hung">
-    ${hang('p1', 'pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
-    ${hang('p7', 'me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
-    ${hang('p2', 'keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
-    ${hang('p3', '3d-models', 'Three 3D models: a phone holder clamped to a pole, a photo box with a pink lid, and four stacked Polaroid boxes locked together with a flower key', '3D modeling/printing')}
-    ${hang('p4', 'garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
-    ${hang('p6', 'ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
-    ${hang('p5', 'cats-photo', 'Three cats side by side: Rolly, an orange tabby; Polly, a gray tabby; and Olly, a brown tabby', 'Rolly, Polly and Olly')}
+    ${hang('p1', 'about-photos/pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
+    ${hang('p7', 'about-photos/me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
+    ${hang('p2', 'about-photos/keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
+    ${hang('p3', 'about-photos/3d-models', 'Three 3D models: a phone holder clamped to a pole, a photo box with a pink lid, and four stacked Polaroid boxes locked together with a flower key', '3D modeling/printing')}
+    ${hang('p4', 'about-photos/garden', 'Potted plants along a sunny patio railing', 'The patio in summer')}
+    ${hang('p6', 'about-photos/ribs', 'Ribs cooking on a grill', 'Dinner on the grill')}
+    ${hang('p5', 'about-photos/cats-photo', 'Three cats side by side: Rolly, an orange tabby; Polly, a gray tabby; and Olly, a brown tabby', 'Rolly, Polly and Olly')}
   </div>
   <div class="ground">
 ${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"></i><i class="cs"></i>
@@ -156,7 +156,7 @@ ${S === 'winter' ? indoors() : outdoors(S)}    <i class="cs"></i><i class="cs"><
 <section class="bye"><h2>Say hi</h2><p>Message me on LinkedIn or send me an email.</p><p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a>${mail()}<a class="go" href="#work">See my projects</a></p></section>
 </article>`;
 /* pixel Gloria reads in a rocking chair by the fire, and waves when you arrive, point at her or tap her */
-/* img/about-chair.png: 9 leans across; reading, blinking, waving, waving */
+/* img/about/about-chair.png: 9 leans across; reading, blinking, waving, waving */
 /* outside she sits in a chair: resting, blinking, waving, waving. Petals or leaves drift past */
 function outside(m) {
   const g = m.querySelector('.seat'), k = Room.season; let until = 0, was = -1; const pose = f => { if (f !== was) { was = f; g.style.backgroundPosition = `${f / 3 * 100}% 0`; } };
@@ -187,7 +187,7 @@ function fireside(m) {
   requestAnimationFrame(tick);
 }
 /* each cat has its own habits: Rolly stretches and naps, Polly flops onto her back, Olly races around and waves */
-/* frames in img/cats.png: walk 0-7, run 8-13, sit 14-19 with a slow tail, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40 */
+/* frames in img/shared/cats.png: walk 0-7, run 8-13, sit 14-19 with a slow tail, blink 20, sleep 21-22, stretch 23-28, roll 29-34, wave 35-40 */
 const walkF = s => (s | 0) % 8, runF = s => 8 + (s | 0) % 6;
 const ACT = {
   sit: t => t % 4700 > 4540 ? 20 : 14 + (t / 300 | 0) % 6,

@@ -3,7 +3,7 @@
 const box = document.querySelector('.close'), cv = document.querySelector('#swing'), btn = box.querySelector('.ava'), text = box.querySelector('div'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const { season, month } = Room, CATS = season === 'winter' && month === 12 ? 'xmas' : season;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, rnd = (a, b) => a + Math.random() * (b - a);
-const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `img/hi-${n}.webp`; });
+const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `img/say-hi/hi-${n}.webp`; });
 /* sprite sizes: the swing sheet goes from far back (up and to the right) to far forward, 21 steps across; holding on, blinking, waving, waving */
 const SW = { w: 80, h: 94, ax: 43, ay: 73 }, TREE = { ax: 75, ay: 127 + 24 }, CW = 56, CH = 56, DROP = 22;
 const MOUTH = [[6,-36],[5,-35],[4,-34],[3,-33],[2,-32],[1,-32],[0,-31],[-1,-30],[-3,-30],[-4,-29],[-5,-28],[-6,-28],[-7,-27],[-8,-27],[-10,-26],[-11,-26],[-12,-26],[-13,-25],[-14,-25],[-15,-25],[-16,-25]], /* where the seat is over the ground at each step */ SHIFT = [[20,-8],[18,-8],[16,-7],[14,-6],[12,-5],[10,-4],[8,-3],[6,-3],[4,-2],[2,-1],[0,0],[-2,1],[-4,2],[-6,3],[-8,3],[-10,4],[-12,5],[-14,6],[-16,7],[-18,8],[-20,8]];

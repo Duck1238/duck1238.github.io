@@ -8,10 +8,10 @@ const PROJECTS = [
   line: 'A dashboard for people who manage several vehicle fleets. I redesigned the filters, alerts and software updates.',
   facts: { Role: 'UX/UI design, research', Timeline: '2024', Platform: 'Web and tablet' },
   links: [['Watch the product video', 'https://www.youtube.com/watch?v=ZGVWS0NGfvY']],
-  hero: { src: 'fleet-list', alt: 'Vehicle list with fleet tabs, status, alert and software update columns' },
+  hero: { src: 'projects/fleet/fleet-list', alt: 'Vehicle list with fleet tabs, status, alert and software update columns' },
   glance: ['Fleet managers look after several regions, fleet groups, alerts and software updates at once. The dashboard showed everything to everyone, so it was hard to see which vehicles needed action first.', 'I redesigned the filters, alerts, software updates and vehicle details, using the existing design library.', 'Filters stay put, failed updates are easy to spot and retry, and each role has its own view.'],
   screens: { h: 'The vehicle list', p: 'One list for every fleet. You can see what’s wrong without opening a vehicle.',
-    lead: { src: 'fleet-list', ratio: '1454/640', alt: 'Vehicle list across fleets with status, alert and software update tags', pins: [
+    lead: { src: 'projects/fleet/fleet-list', ratio: '1454/640', alt: 'Vehicle list across fleets with status, alert and software update tags', pins: [
       [41.5, 14.2, 'Fleet tabs', 'Look at one fleet or all of them.'], [51.6, 22.4, 'Status', 'Critical, warning or active, in words and color.'], [61.8, 22.4, 'Alert', 'What is wrong with the vehicle.'], [69.8, 22.4, 'Software update', 'Done, pending or failed. These are over-the-air (OTA) updates.']] } },
   problem: { h: 'One screen for everyone, with too much on it',
     aims: [
@@ -37,14 +37,14 @@ const PROJECTS = [
   line: 'Collects articles and PDFs in one place, then helps a team turn them into reviewed reports.',
   facts: { Role: 'UX/UI design', Timeline: '2024', Platform: 'Web' },
   links: [['Open the prototype', 'https://sculpt-clad-88838427.figma.site/']],
-  hero: { src: 'aidoc-reports', alt: 'Generated Reports page with report counts, filters and a list' },
+  hero: { src: 'projects/report-builder/aidoc-reports', alt: 'Generated Reports page with report counts, filters and a list' },
   glance: ['Articles, PDFs and links were spread over SharePoint, Outlook and personal files. Teams gathered, checked, summarized and formatted every report by hand, so work got repeated and sources were hard to find later.', 'I designed the whole flow: add sources, review them, summarize with AI, then export.', 'The whole process is in one place. People review what the AI writes, and can trace it back to the source.'],
   screens: { h: 'From articles to a report', p: 'Articles come in, someone checks them, and the checked ones become a report.',
-    lead: { src: 'aidoc-articles', alt: 'Articles Manager with article counts, filters and a review table', pins: [
+    lead: { src: 'projects/report-builder/aidoc-articles', alt: 'Articles Manager with article counts, filters and a review table', pins: [
       [98.4, 25.6, 'Where it came from', 'Scraped from a website, sent in by a person, or uploaded as a file.'], [98.4, 39, 'What’s new', 'How many articles there are, and how many still need a look.'], [98.4, 73.8, 'Generate report', 'Pick the articles you’ve checked and turn them into a report.'], [98.4, 85, 'Source details', 'The source, date and status show before anything is used.']] },
     items: [
-      { src: 'aidoc-teams', alt: 'Team and Domain Management screen', t: 'Teams and websites', d: 'Set up a team, choose its websites and how often to check them.' },
-      { src: 'aidoc-prompts', alt: 'Prompt Library screen', t: 'Saved prompts', d: 'Reuse the same AI instructions, so reports stay consistent.' }] },
+      { src: 'projects/report-builder/aidoc-teams', alt: 'Team and Domain Management screen', t: 'Teams and websites', d: 'Set up a team, choose its websites and how often to check them.' },
+      { src: 'projects/report-builder/aidoc-prompts', alt: 'Prompt Library screen', t: 'Saved prompts', d: 'Reuse the same AI instructions, so reports stay consistent.' }] },
   problem: { h: 'Every step was done by hand',
     aims: [
       ['Keep the whole process in one place', 'Collecting, checking, summarizing and sharing each happened somewhere else. I wanted one path from the first source to the finished report.'],
@@ -67,9 +67,9 @@ const PROJECTS = [
   line: 'A weekly and monthly newsletter about industry trends. ChatGPT Agent collects the articles and writes it up, and people choose what goes in.',
   facts: { Role: 'User research, prompts, email design', Timeline: 'About a year', Platform: 'Email, made with ChatGPT Agent' },
   links: [],
-  hero: { src: 'trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries' },
+  hero: { src: 'projects/trend-newsletter/trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries' },
   glance: ['Industry news is spread over many sites. It takes time to find the articles, check the source and work out what matters, and most people at work can’t do that every week.', 'I set up the agent, wrote its prompts and rules from user research, and designed the email in HTML.', 'It goes out weekly and monthly to the wider group in the company. Reader surveys shape what comes next.'],
-  how: { h: 'How each issue is made', p: 'The agent does the collecting and writing. People choose the sources and the articles.', src: 'trend-steps', steps: [
+  how: { h: 'How each issue is made', p: 'The agent does the collecting and writing. People choose the sources and the articles.', src: 'projects/trend-newsletter/trend-steps', steps: [
     ['Team members', 'Choose the sources', 'They name the credible sites they want to follow.'],
     ['Agent', 'Collects articles', 'It gathers articles from those sites and sends them to the members.'],
     ['Team members', 'Pick the best ones', 'They choose the articles worth sharing and send me their picks.'],
@@ -77,7 +77,7 @@ const PROJECTS = [
     ['Agent', 'Writes and sends', 'It fills in the template and emails it to the wider group.'],
     ['Readers', 'Answer a survey', 'I use their feedback to improve the topics and content.']] },
   screens: { label: 'Sample issue', h: 'What readers get', p: 'This is a sample for my portfolio. The stories are made up.',
-    lead: { src: 'trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries', ratio: '1427/1000', pins: [
+    lead: { src: 'projects/trend-newsletter/trend-issue', alt: 'Sample issue of the newsletter with two themes and four article summaries', ratio: '1427/1000', pins: [
       [28.6, 31.3, 'Theme', 'Articles about the same thing sit together, so the trend is easy to see.'], [28.6, 44.4, 'Insight', 'What those articles mean when you read them side by side.'], [62.4, 51.9, 'Summary', 'Each article in the agent’s own words, short enough to read in the email.'], [51.5, 58.1, 'Original article', 'Every summary links to the source, for anyone who wants the full story.']] } },
   problem: { h: 'Too much news, not enough time',
     aims: [
@@ -104,12 +104,12 @@ const PROJECTS = [
   hero: { cover: true, alt: 'Receipt Wrangler group list on a laptop with the receipts list on a phone in front' },
   glance: ['Receipt Wrangler could already track receipts and split bills, but there was no interface for everyday people, so you needed technical know-how to use it. It also wasn’t clear who paid, who owed and what was still open.', 'I was the only designer. I designed the first public interface, then led a full redesign for web and mobile.', 'It’s public and open source, with a mobile early access release and a review in Android Authority.'],
   screens: { h: 'Scan it, split it, track it', p: 'The main screens on mobile, then the same group on the web.', items: [
-    { src: 'receipt-home', w: 'phone', alt: 'Mobile home screen listing receipts with owed, owe, resolved and draft states', t: 'Home', d: 'Recent receipts, and who owes what.' },
-    { src: 'receipt-groups', w: 'phone', alt: 'Mobile groups screen with balances', t: 'Groups', d: 'Shared costs, with each group’s balance.' },
-    { src: 'receipt-search', w: 'phone', alt: 'Mobile search screen showing receipts and groups together', t: 'Search', d: 'Receipts and groups in one place.' },
-    { src: 'receipt-add', w: 'phone', alt: 'Mobile add menu with Wrangler, Group, Receipt and Quick Scan', t: 'Add', d: 'Scan a receipt or add one by hand.' },
-    { src: 'receipt-dashboard', alt: 'Web dashboard for a Vacation group with spending, activity and remaining balance', t: 'Group dashboard', d: 'Spending, activity and balances for one group.' },
-    { src: 'receipt-add-web', alt: 'Web form for adding a receipt with an image panel on the right', t: 'Add a receipt', d: 'The receipt image sits next to the details.' }] },
+    { src: 'projects/receipt-wrangler/receipt-home', w: 'phone', alt: 'Mobile home screen listing receipts with owed, owe, resolved and draft states', t: 'Home', d: 'Recent receipts, and who owes what.' },
+    { src: 'projects/receipt-wrangler/receipt-groups', w: 'phone', alt: 'Mobile groups screen with balances', t: 'Groups', d: 'Shared costs, with each group’s balance.' },
+    { src: 'projects/receipt-wrangler/receipt-search', w: 'phone', alt: 'Mobile search screen showing receipts and groups together', t: 'Search', d: 'Receipts and groups in one place.' },
+    { src: 'projects/receipt-wrangler/receipt-add', w: 'phone', alt: 'Mobile add menu with Wrangler, Group, Receipt and Quick Scan', t: 'Add', d: 'Scan a receipt or add one by hand.' },
+    { src: 'projects/receipt-wrangler/receipt-dashboard', alt: 'Web dashboard for a Vacation group with spending, activity and remaining balance', t: 'Group dashboard', d: 'Spending, activity and balances for one group.' },
+    { src: 'projects/receipt-wrangler/receipt-add-web', alt: 'Web form for adding a receipt with an image panel on the right', t: 'Add a receipt', d: 'The receipt image sits next to the details.' }] },
   problem: { h: 'Useful, but hard to pick up',
     aims: [
       ['Make sense without technical know-how', 'It needed a first public interface that someone could open and understand, without knowing how the app is hosted.'],
@@ -133,12 +133,12 @@ const PROJECTS = [
   line: 'A library and journal for the games you’ve played, on web and mobile.',
   facts: { Role: 'Product design', Timeline: '2025–now', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://laurel-matrix-32494874.figma.site']],
-  hero: { src: 'retrospect-contents', alt: 'My Contents page grouping journal entries by game' },
+  hero: { src: 'projects/retrospect/retrospect-contents', alt: 'My Contents page grouping journal entries by game' },
   glance: ['People’s gaming history is scattered across notebooks, spreadsheets, notes apps, store libraries, screenshots and memory. The app could store it, but it felt more like a database than a place to keep memories.', 'I designed search, the library, the journal and the profile as one product, for web and mobile.', 'There are four ways to write, clearer save buttons and a feed you can filter.'],
   screens: { h: 'Find a game, save it, write about it', p: 'Everything starts from one search page.',
-    lead: { src: 'retrospect-discover', alt: 'Discover page with search, filters and a list of games', pins: [
+    lead: { src: 'projects/retrospect/retrospect-discover', alt: 'Discover page with search, filters and a list of games', pins: [
       [76.2, 32, 'Filters', 'By type, genre, platform, year or rating.'], [74.2, 38.4, 'I’m Feeling Lucky', 'For when you just want to browse.'], [98.6, 48.5, 'Journal and library', 'Save a game or start writing about it straight from the results.']] },
-    items: [{ src: 'retrospect-contents', w: 'full', alt: 'My Contents page grouping journal entries by game', t: 'My contents', d: 'Journals and posts together, grouped by game.' }] },
+    items: [{ src: 'projects/retrospect/retrospect-contents', w: 'full', alt: 'My Contents page grouping journal entries by game', t: 'My contents', d: 'Journals and posts together, grouped by game.' }] },
   problem: { h: 'Part collection, part memory',
     aims: [
       ['Put memories first', 'Your own history should come before how much of a backlog you’ve finished.'],
@@ -149,7 +149,7 @@ const PROJECTS = [
     p: ['People who love games want to know what they’ve played, what they own and what’s next. That history ends up in notebooks, spreadsheets, notes apps, store libraries, screenshots and memory, and none of them connect.',
       'There are two needs here. One is practical: a clear list of games you’ve played, own, want or are playing now. The other is personal: the stories, screenshots and opinions that come with a game. The product was already useful for the first one. It needed to be easier to use every day, and to have room for the second.',
       'I compared Backloggd, Letterboxd and Steam before I started.'],
-    img: { src: 'retrospect-cartridge', alt: 'A Game Boy Advance cartridge standing on a translucent handheld' }, link: 'https://docs.google.com/spreadsheets/d/153BuThTgJ4kAp5Z5m7AuLiZMRUHyxm7s/edit?usp=drive_link&ouid=112147369712065988706&rtpof=true&sd=true' },
+    img: { src: 'projects/retrospect/retrospect-cartridge', alt: 'A Game Boy Advance cartridge standing on a translucent handheld' }, link: 'https://docs.google.com/spreadsheets/d/153BuThTgJ4kAp5Z5m7AuLiZMRUHyxm7s/edit?usp=drive_link&ouid=112147369712065988706&rtpof=true&sd=true' },
   part: ['Built a design system for quick notes and longer journals', 'Kept forms short, with more fields if you want them', 'Designed game cards that work in a list and on a full page', 'Worked out filters and mobile interactions with the developers'],
   changes: { h: 'What changed after testing', rows: [
     ['People liked filtering by platform, genre, year and rating.', 'All of those work, and you can filter by game type too.'],
@@ -165,8 +165,8 @@ const PROJECTS = [
   hero: { cover: true, alt: 'Tag list and create-tag screens in front of stacks of blank NFC discs and cards' },
   glance: ['Setting up an NFC tag meant dealing with URLs, redirects and tag writing. And once you have a lot of tags, it’s hard to keep track of what each one does and whether it’s active.', 'I designed creating a tag, the tag list, the detail view and settings.', 'Setup is clearer, status is easy to see, and you can check a tag before it goes live.'],
   screens: { h: 'Two main screens', p: 'See your tags, and make a new one.', side: .6, items: [
-    { src: 'nfc-tags', alt: 'Your Tags screen with folders for Home, Office and Movies', t: 'Your tags', d: 'Folders and search keep a long list easy to use.' },
-    { src: 'nfc-create', alt: 'Create Tag form with name, destination, folder and password protection', t: 'Create a tag', d: 'Name it, choose where it goes, then write it.' }] },
+    { src: 'projects/nfc-linkerage/nfc-tags', alt: 'Your Tags screen with folders for Home, Office and Movies', t: 'Your tags', d: 'Folders and search keep a long list easy to use.' },
+    { src: 'projects/nfc-linkerage/nfc-create', alt: 'Create Tag form with name, destination, folder and password protection', t: 'Create a tag', d: 'Name it, choose where it goes, then write it.' }] },
   problem: { h: 'People just want to pick what a tag does',
     aims: [
       ['Guide people through setup', 'Name the tag, choose where it goes, write it. Each step should be in everyday words.'],
@@ -191,11 +191,11 @@ const PROJECTS = [
   hero: { cover: true, alt: 'RecipEat! cooking mode running on a refrigerator touchscreen in a kitchen' },
   glance: ['People buy fresh food with good intentions, then order takeout while it goes bad. Nothing connected what was in the fridge with what they could cook, and saved recipes didn’t come up when they’d be useful.', 'I did the research, rethought the product, and designed the web, mobile and refrigerator screens.', 'It went from a list of saved recipes to a weekly plan that starts with what’s about to expire.'],
   screens: { h: 'From a recipe list to a weekly plan', p: 'The new home page shows what to cook next. The old one only showed what you’d saved.',
-    lead: { src: 'recipeat-dashboard', alt: 'Redesigned dashboard with quick stats, meal plan and pantry suggestions', pins: [
+    lead: { src: 'projects/recipeat/recipeat-dashboard', alt: 'Redesigned dashboard with quick stats, meal plan and pantry suggestions', pins: [
       [97.8, 28.3, 'Expiring soon', 'What to use first.'], [97.8, 39.3, 'This week’s plan', 'Dinner for each day, with room to add more.'], [97.8, 80.6, 'From your pantry', 'Recipes that use what you already have.']] },
     items: [
-      { src: 'recipeat-before', alt: 'Original recipe collection page', t: 'Before', d: 'A collection of recipes. It didn’t help you decide what to make.' },
-      { src: 'recipeat-recipes', alt: 'My Recipes page with category filters and recipe cards', t: 'My recipes, now', d: 'Filter by meal, diet or time, or import a recipe from a link.' }] },
+      { src: 'projects/recipeat/recipeat-before', alt: 'Original recipe collection page', t: 'Before', d: 'A collection of recipes. It didn’t help you decide what to make.' },
+      { src: 'projects/recipeat/recipeat-recipes', alt: 'My Recipes page with category filters and recipe cards', t: 'My recipes, now', d: 'Filter by meal, diet or time, or import a recipe from a link.' }] },
   problem: { h: 'Why food goes to waste at home',
     aims: [
       ['Start with “what can I make?”', 'Suggest meals from what’s already in the fridge, not from a long list of saved recipes.'],
@@ -225,15 +225,15 @@ const PROJECTS = [
   line: 'A new website for a renovation shop in Southeast Michigan. I designed and built it.',
   facts: { Role: 'Website design', Timeline: '2025', Platform: 'Web and mobile' },
   links: [['Open the prototype', 'https://staff-dude-70821780.figma.site/']],
-  hero: { src: 'thumb-trades', alt: 'Our Core Trades section with kitchen, living and outdoor projects' },
+  hero: { src: 'projects/thumb-coast-customs/thumb-trades', alt: 'Our Core Trades section with kitchen, living and outdoor projects' },
   glance: ['A trusted local builder does careful custom work, but his website didn’t show it. New visitors couldn’t quickly tell what he builds, what it looks like or how to start a project.', 'I planned the site around his work, then designed and built it.', 'It has his own photos, his own words and a contact page people can find.'],
   screens: { h: 'The new site', p: 'It shows the work first, then how a project goes and how to start one.',
-    lead: { src: 'thumb-home', alt: 'Home page: Crafted With Care, Built To Stay', pins: [
+    lead: { src: 'projects/thumb-coast-customs/thumb-home', alt: 'Home page: Crafted With Care, Built To Stay', pins: [
       [98, 5.6, 'Contact', 'In the header, and again in the footer.'], [40, 38.5, 'The promise', 'Short, and in the owner’s own style.'], [39.5, 76, 'Two clear choices', 'Ask for a consultation or look at the work.']] },
     items: [
-      { src: 'thumb-trades', w: 'third', alt: 'Our Core Trades section', t: 'Trades', d: 'Kitchens, living rooms, outdoor and more.' },
-      { src: 'thumb-process', w: 'third', alt: 'Start to Finish five-step process', t: 'Start to finish', d: 'Five steps, from first visit to final walkthrough.' },
-      { src: 'thumb-materials', w: 'third', alt: 'Materials We Trust section', t: 'Materials', d: 'Where the hardwood comes from.' }] },
+      { src: 'projects/thumb-coast-customs/thumb-trades', w: 'third', alt: 'Our Core Trades section', t: 'Trades', d: 'Kitchens, living rooms, outdoor and more.' },
+      { src: 'projects/thumb-coast-customs/thumb-process', w: 'third', alt: 'Start to Finish five-step process', t: 'Start to finish', d: 'Five steps, from first visit to final walkthrough.' },
+      { src: 'projects/thumb-coast-customs/thumb-materials', w: 'third', alt: 'Materials We Trust section', t: 'Materials', d: 'Where the hardwood comes from.' }] },
   problem: { h: 'Three questions the old site didn’t answer',
     aims: [
       ['Earn trust before asking for anything', 'Open with a promise he can keep, and photos of work he has actually finished.'],
@@ -255,7 +255,7 @@ const PROJECTS = [
   line: 'A diary inside a cozy pixel house. You log your real day, and your character lives it with you.',
   facts: { Role: 'Concept, UX and visual design', Timeline: 'Dec 2026, ongoing', Platform: 'Web, desktop and phone' },
   links: [],
-  hero: { src: 'diary-clock', alt: 'Pixel Diary open on today’s page, with a plan, a clock ring of the day and the pixel house behind it' },
+  hero: { src: 'projects/pixel-diary/diary-clock', alt: 'Pixel Diary open on today’s page, with a plan, a clock ring of the day and the pixel house behind it' },
   glance: ['Diaries are easy to start and hard to keep. People miss a day, fall behind and stop. An empty page is a lot to face, and logging a bad mood usually leads nowhere.', 'I put the diary inside a small house you want to come back to, and made a day quick to log. After a hard feeling, it does something small with you.', 'It runs in the browser on desktop and phone. I’m still building it, and I haven’t tested it with other people yet.'],
   order: ['Research', 'Screens', 'Part 1', 'Part 2', 'My part'],
   problem: { label: 'Research', h: 'Easy to start, hard to keep',
@@ -279,16 +279,16 @@ const PROJECTS = [
       ['Some people skip the bad days.', 'Stressed and sad are as easy to pick as happy.'],
       ['Logging a bad mood leads nowhere.', 'After a hard feeling, it offers something small to try, like slow breathing or opening a window.']] } },
   screens: { h: 'A day in the diary', p: 'Everything here is in the game now. The entries are samples.',
-    lead: { src: 'diary-clock', alt: 'Today’s page with a plan, a writing box, three ways to log and a 24-hour clock ring', ratio: '1240/775', pins: [
+    lead: { src: 'projects/pixel-diary/diary-clock', alt: 'Today’s page with a plan, a writing box, three ways to log and a 24-hour clock ring', ratio: '1240/775', pins: [
       [93.4, 22.6, 'Plan', 'What you want to do today. Tick it off, or start a timer.'], [93.4, 36, 'One line', 'Write as much or as little as you like.'], [93.4, 45, 'Three ways to log', 'A checklist, typing or a clock. Pick the one that suits you.'], [21, 56, 'Clock', 'Drag around the ring to show when things happened.']] },
     items: [
-      { src: 'diary-night', alt: 'Evening check-in asking what you did today, with items from the plan ready to tap', t: 'Evening', d: 'It starts from your plan, so most of the day is already there.' },
-      { src: 'diary-mood', alt: 'Mood page with six faces to choose from and a row of small faces for the last two weeks', t: 'Mood', d: 'Six faces for a quick answer, or a longer list if you want to be exact. The last two weeks sit below.' },
-      { src: 'diary-type', alt: 'Typing the day as plain lines, which turn into time blocks and to-dos', t: 'Type it', d: 'Plain lines like “9-12 work” turn into blocks and to-dos.' },
-      { src: 'diary-plan', alt: 'Week view with colored blocks for each day', t: 'Plan the week', d: 'Tap any day to plan ahead, or copy last week.' },
-      { src: 'diary-home', w: 'full', ratio: '1240/775', alt: 'The pixel house seen from above, with a character, kitchen, bedroom and living room', t: 'Home', d: 'The house is yours to build and furnish. Your character does what you log.' }] },
+      { src: 'projects/pixel-diary/diary-night', alt: 'Evening check-in asking what you did today, with items from the plan ready to tap', t: 'Evening', d: 'It starts from your plan, so most of the day is already there.' },
+      { src: 'projects/pixel-diary/diary-mood', alt: 'Mood page with six faces to choose from and a row of small faces for the last two weeks', t: 'Mood', d: 'Six faces for a quick answer, or a longer list if you want to be exact. The last two weeks sit below.' },
+      { src: 'projects/pixel-diary/diary-type', alt: 'Typing the day as plain lines, which turn into time blocks and to-dos', t: 'Type it', d: 'Plain lines like “9-12 work” turn into blocks and to-dos.' },
+      { src: 'projects/pixel-diary/diary-plan', alt: 'Week view with colored blocks for each day', t: 'Plan the week', d: 'Tap any day to plan ahead, or copy last week.' },
+      { src: 'projects/pixel-diary/diary-home', w: 'full', ratio: '1240/775', alt: 'The pixel house seen from above, with a character, kitchen, bedroom and living room', t: 'Home', d: 'The house is yours to build and furnish. Your character does what you log.' }] },
   changes: { label: 'Part 1', h: 'Part 1: A quicker check-in', p: 'The first round was about getting a day down without much effort.', cols: ['Before', 'Now'],
-    shots: [['diary-before', 'Earlier version', '32 feelings and 11 activities on one screen.', 'Earlier check-in: a grid of 32 feelings above a list of 11 activities'], ['diary-after', 'Now', 'Pick a group, then the word. The plan comes next.', 'Current check-in: five feeling groups, with ten calm feelings open below']],
+    shots: [['projects/pixel-diary/diary-before', 'Earlier version', '32 feelings and 11 activities on one screen.', 'Earlier check-in: a grid of 32 feelings above a list of 11 activities'], ['projects/pixel-diary/diary-after', 'Now', 'Pick a group, then the word. The plan comes next.', 'Current check-in: five feeling groups, with ten calm feelings open below']],
     rows: [
       ['It started as a house to build and decorate.', 'The diary comes first. The house reflects your real day.'],
       ['You could plan three things a day.', 'Plan as many as you like, and add your own.'],
@@ -296,7 +296,7 @@ const PROJECTS = [
       ['The same check-in showed at any hour.', 'It asks for plans in the daytime, and what you did in the evening.'],
       ['The mood you logged changed your character’s face.', 'Your character keeps the face you chose.']] },
   guide: { label: 'Part 2', h: 'Part 2: The app does it with you', p: 'Part 1 made a feeling quick to log, but nothing came after it. Now you pick something small, and your character does it along with you.',
-    lead: { src: 'diary-care', alt: 'After choosing Stressed, the diary suggests two-breath sighs first, with three other choices, a way to skip and a small link to keep planning', ratio: '1400/875', pins: [
+    lead: { src: 'projects/pixel-diary/diary-care', alt: 'After choosing Stressed, the diary suggests two-breath sighs first, with three other choices, a way to skip and a small link to keep planning', ratio: '1400/875', pins: [
       [26.3, 41, 'One to try first', 'Matched to the feeling you picked, so there’s nothing to work out.'], [26.3, 61.5, 'Three other choices', 'If the first one isn’t right today. It only offers things that are in your house.'], [73.4, 73.4, 'A way out', '“Not now, just be” closes it and asks nothing else.'], [37.6, 79.4, 'Plans can wait', 'You can still plan the day, from a small link.']] },
     play: { h: 'Pick one to see it', items: [
       ['sigh', 'Two-breath sighs', 'You breathe together for a minute. The circle grows and shrinks to show when.', 'The character breathes slowly with a hand on the chest while a circle grows and shrinks next to the words breathe in and slowly out'],
@@ -318,9 +318,9 @@ const PROJECTS = [
   hero: { cover: true, alt: 'VaulTea vault on a laptop, login on a tablet and folders on a phone' },
   glance: ['The security was strong, but the app was hard to approach if you weren’t technical. Warnings didn’t say what to do, useful tools were hidden, and it wasn’t clear what someone could do with a password you shared.', 'I designed onboarding, the vault, adding a password, the generator and the dashboard, for web and mobile.', 'Warnings use plain words and say what to do next. You see who gets access before you share.'],
   screens: { h: 'From paper to wireframe', p: 'I sketched the main flows on paper first, then worked out the layout in gray before adding any color.',
-    lead: { src: 'vaultea-lofi', alt: 'Grayscale wireframe of creating a vault item with a password generator', pins: [
+    lead: { src: 'projects/vaultea/vaultea-lofi', alt: 'Grayscale wireframe of creating a vault item with a password generator', pins: [
       [18.8, 20.5, 'Folders', 'Everything in the vault, always in reach.'], [98, 31.6, 'Pick a type', 'Password, note, payment card or ID. The form changes to match.'], [98, 73, 'Password generator', 'Make a strong password without leaving the form.']] },
-    items: [{ src: 'vaultea-sketch', w: 'full', paper: true, alt: 'Hand-drawn wireframes covering home, sign-in, vault, cards, sidebar and profile', t: 'Paper sketches', d: 'Navigation, page structure and how a password opens on mobile and web.' }] },
+    items: [{ src: 'projects/vaultea/vaultea-sketch', w: 'full', paper: true, alt: 'Hand-drawn wireframes covering home, sign-in, vault, cards, sidebar and profile', t: 'Paper sketches', d: 'Navigation, page structure and how a password opens on mobile and web.' }] },
   problem: { h: 'Safe, but not easy to use',
     aims: [
       ['Welcome people who aren’t technical', 'Show what the app does for them before asking them to trust it with their passwords.'],
@@ -346,9 +346,9 @@ const PROJECTS = [
   hero: { cover: true, alt: 'Three MobiCare screens: cabin overview, one passenger’s signals, and recent alerts' },
   glance: ['Cars keep track of the road, the cabin and the driver, but not how passengers feel. Early signs of motion sickness, overheating or stress are hard to notice, and every seat is different.', 'I researched what sensors and wearables can pick up, then designed the screens, alerts and wording.', 'It notices a change, asks about it, then offers something small. It never diagnoses.'],
   screens: { h: 'Everyone in the car', p: 'Start with the whole cabin, then look at one person.', side: .5, items: [
-    { src: 'mobicare-home', alt: 'Cabin overview listing four passengers with normal, warning and critical states', t: 'Cabin', d: 'How each seat is doing.' },
-    { src: 'mobicare-passenger', alt: 'One passenger’s vital signs and climate presets', t: 'Passenger', d: 'One person’s signals and seat controls.' },
-    { src: 'mobicare-alerts', alt: 'Live heart rates chart with recent alerts below', t: 'Alerts', d: 'Changes over time, and recent alerts.' }] },
+    { src: 'projects/mobicare/mobicare-home', alt: 'Cabin overview listing four passengers with normal, warning and critical states', t: 'Cabin', d: 'How each seat is doing.' },
+    { src: 'projects/mobicare/mobicare-passenger', alt: 'One passenger’s vital signs and climate presets', t: 'Passenger', d: 'One person’s signals and seat controls.' },
+    { src: 'projects/mobicare/mobicare-alerts', alt: 'Live heart rates chart with recent alerts below', t: 'Alerts', d: 'Changes over time, and recent alerts.' }] },
   problem: { h: 'What a car can’t notice yet',
     aims: [
       ['Catch discomfort early', 'Put the signals together, so a small change gets noticed before someone feels worse.'],
