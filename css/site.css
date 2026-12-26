@@ -185,7 +185,7 @@ s{text-decoration-thickness:1px;opacity:.75}
 .px{position:absolute;image-rendering:pixelated;background-repeat:no-repeat}
 .rug{width:calc(var(--s)*70);left:calc(var(--s)*(var(--fx) + 68));top:calc(var(--s)*6)}
 .fire{width:calc(var(--s)*83);height:calc(var(--s)*90);left:calc(var(--s)*var(--fx));top:calc(var(--s)*-48);background-image:url(../img/about/about-fire.png);background-size:800% 100%;z-index:1}
-.rock{width:calc(var(--s)*49);height:calc(var(--s)*68);left:calc(var(--s)*(var(--fx) + 82));top:calc(var(--s)*-35);padding:0;border:0;background-color:transparent;background-image:url(../img/about/about-chair.png);background-size:900% 400%;z-index:2}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rock{width:calc(var(--s)*49);height:calc(var(--s)*67);left:calc(var(--s)*(var(--fx) + 82));top:calc(var(--s)*-34);padding:0;border:0;background-color:transparent;background-image:url(../img/about/about-chair.png);background-size:900% 400%;z-index:2}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .glow{position:absolute;z-index:2;pointer-events:none;left:calc(var(--s)*(var(--fx) - 26));top:calc(var(--s)*-44);width:calc(var(--s)*146);height:calc(var(--s)*110);background:radial-gradient(closest-side,rgba(255,186,96,.34),rgba(255,160,80,.16) 45%,transparent);mix-blend-mode:soft-light}
 /* the scene's layers share one height: 124 art pixels above the floor line, 52 below. Left is fixed, right hugs the edge, the middle floats between */
 .lay{top:calc(var(--s)*-124);height:calc(var(--s)*176);background-size:100% 100%;pointer-events:none}
