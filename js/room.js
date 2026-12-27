@@ -56,7 +56,7 @@ function path(x, y, tx, ty, around) {
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, sp: 40 }, o);
 const me = mob(R.me, 4, 4, { me: true, mode: 'stand', wait: 9, dir: 2, to: 2, ph: .2, go: 0, tq: 0 });   // dir and to: which way I face, in eighths of a turn, starting toward +x
-let gait = R.me.walks[Object.keys(R.me.walks)[0]];
+const gait = R.me.walks.easy;
 const cats = [[1, 6], [11, 3], [4, 3]].map(([x, y], i) => mob(null, x, y, { cat: i, name: ['Rolly', 'Polly', 'Olly'][i], sp: [21, 20, 19][i], z: 0, ph: 0, dir: [3, 1, 3][i] }));
 const mobs = [me, ...cats];
 const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)], gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -83,7 +83,7 @@ function walk(m, dt, speed) {
 function stepMe(m, dt) {
   m.t += dt; aside(dt); m.tq -= dt; if (m.dir !== m.to && m.tq <= 0) { m.dir = (m.dir + ((m.to - m.dir + 8) % 8 > 4 ? 7 : 1)) % 8; m.tq = .06; }
   if (m.path.length) {
-    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 5 ? 1.25 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
+    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 4 ? 1.35 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
     const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
     if (there) { m.mode = 'stand'; m.go = 0; m.ph = .2; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.to = m.face; m.face = null; } }
     else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
@@ -363,7 +363,6 @@ const api = {
   spot, zoomies, cats, me, season, month,
   pause: v => { paused = v; },
   walk: (x, y) => { me.wait = 9; send(me, x, y); },
-  gait: k => { gait = R.me.walks[k] || gait; },
   open(k) {
     open = k; setHot(null); if (!k) return home();
     focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
