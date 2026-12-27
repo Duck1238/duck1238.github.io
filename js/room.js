@@ -55,7 +55,7 @@ function path(x, y, tx, ty, around) {
 
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, sp: 40 }, o);
-const me = mob(R.me, 4, 4, { me: true, mode: 'stand', wait: 9, dir: 2, to: 2, ph: .2, go: 0, tq: 0 });   // dir and to: which way I face, in eighths of a turn, starting toward +x
+const me = mob(R.me, 4, 4, { me: true, mode: 'stand', wait: 9, dir: 2, to: 2, ph: .2, go: 0, tq: 0, ux: 0, uy: 0 });   // dir and to: which way I face, in eighths of a turn, starting toward +x
 const gait = R.me.walks.easy;
 const cats = [[1, 6], [11, 3], [4, 3]].map(([x, y], i) => mob(null, x, y, { cat: i, name: ['Rolly', 'Polly', 'Olly'][i], sp: [21, 20, 19][i], z: 0, ph: 0, dir: [3, 1, 3][i] }));
 const mobs = [me, ...cats];
@@ -83,8 +83,8 @@ function walk(m, dt, speed) {
 function stepMe(m, dt) {
   m.t += dt; aside(dt); m.tq -= dt; if (m.dir !== m.to && m.tq <= 0) { m.dir = (m.dir + ((m.to - m.dir + 8) % 8 > 4 ? 7 : 1)) % 8; m.tq = .06; }
   if (m.path.length) {
-    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 4 ? 1.35 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
-    const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
+    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 8 ? 1.5 : n > 5 ? 1.2 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
+    const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) { m.ux = dx / d; m.uy = dy / d; } if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
     if (there) { m.mode = 'stand'; m.go = 0; m.ph = .2; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.to = m.face; m.face = null; } }
     else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
     return;
@@ -209,7 +209,8 @@ function drawFrame(now) {
   for (const d of order(things ? [...solids, ...mobs, toy] : [...solids, ...mobs])) {
     if (d === toy) { const [px, py] = P(toy.x, toy.y), X = Math.round(px) - 6, Y = Math.round(py) - 9, n = ((Math.floor(toy.q) % 4) + 4) % 4; ctx.fillStyle = 'rgba(58,34,48,.22)'; ctx.fillRect(X + 1, Y + 10, 10, 3); ctx.drawImage(things, n * 12, SEASONS.indexOf(season) * 12, 12, 12, X, Y, 12, 12); drawn.push({ toy: 1, f: [0, 0, 12, 12], X, Y }); continue; }
     if (d.path) {
-      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), low = floorAt(d.x, d.y), [px, py] = P(gx, gy, (d.z || 0) + low), f = d.me ? (d.mode === 'wave' ? d.set.wave[Math.floor(d.t / .13) % 2] : d.path.length ? gait.f[d.dir][Math.floor(d.ph * gait.f[0].length) % gait.f[0].length] : d.set.still[d.dir]) : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
+      const st = d.me && d.path.length ? (d.ph * gait.f[0].length % 1) * gait.step / gait.f[0].length : 0;   // I move one drawing at a time, so a foot on the floor stays on its spot
+      const gx = d.x + (d.ox || 0) - (st && st * d.ux), gy = d.y + (d.oy || 0) - (st && st * d.uy), low = floorAt(d.x, d.y), [px, py] = P(gx, gy, (d.z || 0) + low), f = d.me ? (d.mode === 'wave' ? d.set.wave[Math.floor(d.t / .13) % 2] : d.path.length ? gait.f[d.dir][Math.floor(d.ph * gait.f[0].length) % gait.f[0].length] : d.set.still[d.dir]) : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
       const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; if (!(d.z > 2)) { ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((gx + gy) / 2 - low - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((gx + gy) / 2 - low - R.Y0) - 3, s * 2 - 6, 6); }
       if (hotCat === d) halo(f, X, Y, src, right(d) ? 'r' : 'l'); ctx.drawImage(src, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
     } else {
