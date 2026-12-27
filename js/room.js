@@ -67,6 +67,8 @@ function send(m, x, y) {
   if (m.path.length) m.mode = 'walk'; else if (m.me && m.mode === 'walk') m.mode = 'stand';
 }
 const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
+/* on my own I only stroll a few steps away */
+const nearby = m => { const [x, y] = tileOf(m); for (let i = 0; i < 40; i++) { const p = anywhere(), d = Math.hypot(p[0] - x, p[1] - y); if (d >= 2 && d <= 5) return p; } return anywhere(); };
 /* a cat stops when it comes up to me */
 const closing = (m, o, near) => { const [tx, ty] = m.path[0], d = Math.hypot(tx - m.x, ty - m.y) || 1, q = Math.hypot(o.x - m.x, o.y - m.y); return q < near && Math.hypot(o.x - m.x - (tx - m.x) / d * 3, o.y - m.y - (ty - m.y) / d * 3) < q; };
 function aside(dt) {
@@ -83,13 +85,13 @@ function walk(m, dt, speed) {
 function stepMe(m, dt) {
   m.t += dt; aside(dt); m.tq -= dt; if (m.dir !== m.to && m.tq <= 0) { m.dir = (m.dir + ((m.to - m.dir + 8) % 8 > 4 ? 7 : 1)) % 8; m.tq = .06; }
   if (m.path.length) {
-    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 8 ? 1.5 : n > 5 ? 1.2 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
+    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 6 ? 1.25 : 1; m.go += clamp(want - m.go, -dt * 3, dt * 3);
     const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) { m.ux = dx / d; m.uy = dy / d; } if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
     if (there) { m.mode = 'stand'; m.go = 0; m.ph = .2; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.to = m.face; m.face = null; } }
     else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
     return;
   }
-  m.wait -= dt; if (m.wait > 0) return; if (!open) send(m, ...anywhere()); m.wait = 9;
+  m.wait -= dt; if (m.wait > 0) return; if (!open) send(m, ...nearby(m)); m.wait = 9;
 }
 
 /* ---------- the cats decide for themselves (see cats.js). They never leave because I come near ---------- */
