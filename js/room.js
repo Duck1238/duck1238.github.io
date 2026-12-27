@@ -379,7 +379,7 @@ const api = {
   layout, home
 };
 const yardArt = ['', '-tree', '-thing', ...(season === 'winter' ? ['-cap'] : [])].map(k => load(`img/room/yard-${season}${k}.webp`));
-api.ready = Promise.all([load('img/room/room-atlas.png?v=84'), load(`img/room/room-${skyKey}.png`), load('img/shared/cats.png'), load('img/shared/cat-things.png'), ...yardArt]).then(([a, b, k, th, ground, tree, thing, cap]) => {
+api.ready = Promise.all([load('img/room/room-atlas.png?v=85'), load(`img/room/room-${skyKey}.png`), load('img/shared/cats.png'), load('img/shared/cat-things.png'), ...yardArt]).then(([a, b, k, th, ground, tree, thing, cap]) => {
   kit = k; things = th.naturalWidth ? th : null; kitL = mk(k.width, k.height); const kg = kitL.getContext('2d', { willReadFrequently: true }); kg.drawImage(k, 0, 0); try { const d = kg.getImageData(0, 0, k.width, k.height).data; kitA = new Uint8Array(k.width * k.height); for (let i = 0; i < kitA.length; i++) kitA[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access: a tap anywhere on the cat's box counts */ } kg.clearRect(0, 0, k.width, k.height); for (let n = 0; n < k.width / 56; n++) { kg.setTransform(-1, 0, 0, 1, (n + 1) * 56, 0); kg.drawImage(k, n * 56, 0, 56, k.height, 0, 0, 56, k.height); }
   const ok = i => i?.naturalWidth ? i : null; Object.assign(land, { ground: ok(ground), tree: ok(tree), thing: ok(thing), cap: ok(cap) });
   atlas = a; sky[skyKey] = b; const c = mk(a.width, a.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a, 0, 0); alpha = new Uint8Array(a.width * a.height).fill(255); try { const d = g.getImageData(0, 0, a.width, a.height).data; for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3]; } catch (e) { /* no pixel access here: fall back to box hits */ }

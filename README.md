@@ -21,7 +21,7 @@ The yard and the About page change with the seasons in Michigan. You can also pi
 | `css` | Colors, type and layout |
 | `play` | Two small games I made, Gone fishing and Zoomies Cup. You can play them from the game room. |
 | `img` | Pictures, sorted by page and project |
-| `video` | Clips from Pixel Diary |
+| `video` | Clips from Bits of Diary |
 | `share` | The preview pictures people see when a link is shared |
 | `fonts` | Galmuri, Gothic A1 and Hahmlet, under the SIL Open Font License |
 | `retrospect`, `vaultea` and similar | Web addresses. They keep project links and links from my old site working. |

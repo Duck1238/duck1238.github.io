@@ -89,11 +89,11 @@ const voice = ps => `<dl class="vo">${ps.map(([k, a, b]) => `<div><dt>${k}</dt><
 /* who does what, in order */
 const steps = (src, a) => `<ol class="how">${a.map(([who, t, d], i) => `<li><i class="ic" style="--i:${i};background-image:url(${img(src)})" aria-hidden="true"></i><span class="who ${slug(who)}">${who}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>`;
 /* short clips from the game: pick an option, watch the character do it */
-const player = q => `<div class="play"><h3 id="ph">${q.h}</h3><div class="opts" role="group" aria-labelledby="ph">${q.items.map(([id, t, d], i) => `<button type="button" data-clip="${id}" aria-pressed="${!i}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="scr"><video muted loop playsinline preload="none" width="1200" height="696" src="video/care-${q.items[0][0]}.mp4" poster="${img('projects/pixel-diary/care-' + q.items[0][0])}" aria-label="${q.items[0][3]}"></video><button type="button" class="pp">Play</button></div></div>`;
+const player = q => `<div class="play"><h3 id="ph">${q.h}</h3><div class="opts" role="group" aria-labelledby="ph">${q.items.map(([id, t, d], i) => `<button type="button" data-clip="${id}" aria-pressed="${!i}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="scr"><video muted loop playsinline preload="none" width="1200" height="696" src="video/care-${q.items[0][0]}.mp4" poster="${img('projects/bits-of-diary/care-' + q.items[0][0])}" aria-label="${q.items[0][3]}"></video><button type="button" class="pp">Play</button></div></div>`;
 function playClips(q) {
   const el = page.querySelector('.play'); if (!el) return; const v = el.querySelector('video'), b = el.querySelector('.pp'); let on = !still.matches, seen = false;
   const go = () => { if (on && seen) v.play().catch(() => {}); else v.pause(); b.textContent = on ? 'Pause' : 'Play'; };
-  el.addEventListener('click', e => { const o = e.target.closest('[data-clip]'); if (o) { const c = q.items.find(x => x[0] === o.dataset.clip); el.querySelectorAll('[data-clip]').forEach(x => x.setAttribute('aria-pressed', x === o)); v.poster = img('projects/pixel-diary/care-' + c[0]); v.src = `video/care-${c[0]}.mp4`; v.setAttribute('aria-label', c[3]); on = seen = true; go(); } else if (e.target.closest('.pp')) { on = !on; if (on) seen = true; go(); } });
+  el.addEventListener('click', e => { const o = e.target.closest('[data-clip]'); if (o) { const c = q.items.find(x => x[0] === o.dataset.clip); el.querySelectorAll('[data-clip]').forEach(x => x.setAttribute('aria-pressed', x === o)); v.poster = img('projects/bits-of-diary/care-' + c[0]); v.src = `video/care-${c[0]}.mp4`; v.setAttribute('aria-label', c[3]); on = seen = true; go(); } else if (e.target.closest('.pp')) { on = !on; if (on) seen = true; go(); } });
   new IntersectionObserver(a => { seen = a[0].isIntersecting; go(); }, { threshold: .35 }).observe(v); go();
 }
 const jump = (parts, cat) => `<nav class="jump" aria-label="Sections"><div class="jl">${parts.map(k => `<button type="button" data-to="s-${slug(k)}">${k}</button>`).join('')}<i></i></div><div class="track" aria-hidden="true"><i class="cs" data-row="${cat}"></i></div></nav>`;
@@ -133,7 +133,7 @@ addEventListener('resize', spread);
 const PATH = [
   ['UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
   ['Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs', 'recipeat', 'vaultea']],
-  ['Product Designer', 'Personal and concept projects', ['pixel-diary', 'mobicare']],
+  ['Product Designer', 'Personal and concept projects', ['bits-of-diary', 'mobicare']],
   ['Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
 /* the left wall turns the corner here: its floor line drops one pixel for every two across */
@@ -155,12 +155,12 @@ const outdoors = k => `    <i class="px back"></i>${k === 'summer' ? '<i class="
 const aboutPage = (S = Room.season) => `<article class="ab">
 <section class="meet ${S}${S === 'winter' ? '' : ' out'}" aria-labelledby="who">
   <div class="win mw"><h1 id="who" tabindex="-1">A bit about me</h1>
-    <p>I went from game design to graphic design to UX, and now I’m back to making a game. It’s called <a href="#pixel-diary">Pixel Diary</a>.</p>
+    <p>I went from game design to graphic design to UX, and now I’m back to making a game. It’s called <a href="#bits-of-diary">Bits of Diary</a>.</p>
     <p>When I’m not doing that, I’m outdoors, cooking, painting, singing, crafting, planting, 3D modeling and printing, or just enjoying&nbsp;life.</p>
     <p>I also have three cats. You’ll see them around.</p>
     <p class="acts"><a class="btn" href="https://www.linkedin.com/in/ggbaesy/">Message me on LinkedIn</a></p></div>
   <div class="hung">
-    ${hang('p1', 'about-photos/pixel-diary', 'Pixel Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Pixel Diary, a game I’m making')}
+    ${hang('p1', 'about-photos/bits-of-diary', 'Bits of Diary with its diary open: a plan for today, a short written page and a checklist, with the pixel house behind it', 'Bits of Diary, a game I’m making')}
     ${hang('p7', 'about-photos/me', 'Gloria in sunglasses and a pineapple shirt, making a peace sign', 'Me')}
     ${hang('p2', 'about-photos/keycap', 'Handmade keycap with a pink flamingo floating on blue resin', 'A keycap I made')}
     ${hang('p3', 'about-photos/3d-models', 'Three 3D models: a phone holder clamped to a pole, a photo box with a pink lid, and four stacked Polaroid boxes locked together with a flower key', '3D modeling/printing')}
@@ -264,7 +264,7 @@ function show(id) {
   page.querySelectorAll('.cats img').forEach(dots); meet();
 }
 function route() {
-  if (location.hash === '#ai-documents') return location.replace('#report-builder');   // old address
+  const moved = { '#ai-documents': '#report-builder', '#pixel-diary': '#bits-of-diary' }[location.hash]; if (moved) return location.replace(moved);   // old addresses
   const id = location.hash.slice(1), first = now === null; if (id === now) return; const key = i => byId(i) || i === 'about' || gameOf(i) ? i : 'work'; const same = !first && key(id) === key(now); now = id; if (same) return;
   if (first) return show(id); Moves.play(() => { const had = !booth.hidden; show(now); if (booth.hidden && !had) (page.querySelector('h1') || $('#main')).focus({ preventScroll: true }); });
 }
