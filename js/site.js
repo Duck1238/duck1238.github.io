@@ -132,7 +132,7 @@ addEventListener('resize', spread);
 /* ---------- about ---------- */
 const PATH = [
   ['UX/UI Designer', 'Main job, at Denso', ['fleet', 'report-builder', 'trend-newsletter']],
-  ['Product Designer', 'Open-source projects, outside my main job', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs', 'recipeat', 'vaultea']],
+  ['Product Designer', 'Open source, client work', ['receipt-wrangler', 'retrospect', 'nfc-linkerage', 'thumb-coast-customs', 'recipeat', 'vaultea']],
   ['Product Designer', 'Personal and concept projects', ['bits-of-diary', 'mobicare']],
   ['Graphic Designer', 'Freelance', [], [['Lansing Fresh Markets', 'Recipe listings for a recipe book'], ['PD Insurance agency', '']]]];
 const hang = (c, n, alt, t) => `<figure class="${c}"><button type="button" class="fr" data-zoom="${n}" aria-label="Enlarge: ${t}"><img src="${img(n)}" alt="${alt}"></button><figcaption>${t}</figcaption></figure>`;
