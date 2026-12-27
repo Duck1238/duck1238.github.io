@@ -55,7 +55,8 @@ function path(x, y, tx, ty, around) {
 
 /* ---------- people and cats ---------- */
 const mob = (set, x, y, o) => Object.assign({ set, x: (x + .5) * T, y: (y + .5) * T, dir: 0, path: [], mode: 'sit', t: 0, wait: 1 + Math.random() * 3, sp: 40 }, o);
-const me = mob(R.me, 4, 4, { me: true, sp: 74, mode: 'stand', wait: 9 });
+const me = mob(R.me, 4, 4, { me: true, mode: 'stand', wait: 9, dir: 2, to: 2, ph: .2, go: 0, tq: 0 });   // dir and to: which way I face, in eighths of a turn, starting toward +x
+let gait = R.me.walks[Object.keys(R.me.walks)[0]];
 const cats = [[1, 6], [11, 3], [4, 3]].map(([x, y], i) => mob(null, x, y, { cat: i, name: ['Rolly', 'Polly', 'Olly'][i], sp: [21, 20, 19][i], z: 0, ph: 0, dir: [3, 1, 3][i] }));
 const mobs = [me, ...cats];
 const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD - 1)], gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -76,12 +77,15 @@ function aside(dt) {
 function walk(m, dt, speed) {
   const [tx, ty] = m.path[0], dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), s = speed * dt;
   if (d <= s) { m.x = tx; m.y = ty; m.path.shift(); return !m.path.length; }
-  m.x += dx / d * s; m.y += dy / d * s; m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); return false;
+  m.x += dx / d * s; m.y += dy / d * s; if (!m.me) m.dir = Math.abs(dx) > Math.abs(dy) + .01 ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2); return false;
 }
+/* my steps follow the distance I cover, so my feet stay where they land. I set off and stop gently, hurry a little when it's far, and turn through the ways in between */
 function stepMe(m, dt) {
-  m.t += dt; aside(dt);
+  m.t += dt; aside(dt); m.tq -= dt; if (m.dir !== m.to && m.tq <= 0) { m.dir = (m.dir + ((m.to - m.dir + 8) % 8 > 4 ? 7 : 1)) % 8; m.tq = .06; }
   if (m.path.length) {
-    const n = m.path.length; if (walk(m, dt, m.sp)) { m.mode = 'stand'; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.dir = m.face; m.face = null; } }
+    const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 5 ? 1.25 : 1; m.go += clamp(want - m.go, -dt * 5, dt * 5);
+    const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
+    if (there) { m.mode = 'stand'; m.go = 0; m.ph = .2; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.to = m.face; m.face = null; } }
     else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
     return;
   }
@@ -205,7 +209,7 @@ function drawFrame(now) {
   for (const d of order(things ? [...solids, ...mobs, toy] : [...solids, ...mobs])) {
     if (d === toy) { const [px, py] = P(toy.x, toy.y), X = Math.round(px) - 6, Y = Math.round(py) - 9, n = ((Math.floor(toy.q) % 4) + 4) % 4; ctx.fillStyle = 'rgba(58,34,48,.22)'; ctx.fillRect(X + 1, Y + 10, 10, 3); ctx.drawImage(things, n * 12, SEASONS.indexOf(season) * 12, 12, 12, X, Y, 12, 12); drawn.push({ toy: 1, f: [0, 0, 12, 12], X, Y }); continue; }
     if (d.path) {
-      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), low = floorAt(d.x, d.y), [px, py] = P(gx, gy, (d.z || 0) + low), fr = d.me && (d.set[d.mode + d.dir] || d.set['stand' + d.dir]), f = d.me ? fr[Math.floor(d.t / .13) % fr.length] : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
+      const gx = d.x + (d.ox || 0), gy = d.y + (d.oy || 0), low = floorAt(d.x, d.y), [px, py] = P(gx, gy, (d.z || 0) + low), f = d.me ? (d.mode === 'wave' ? d.set.wave[Math.floor(d.t / .13) % 2] : d.path.length ? gait.f[d.dir][Math.floor(d.ph * gait.f[0].length) % gait.f[0].length] : d.set.still[d.dir]) : [pose(d) * 56, d.cat * 42, 56, 42, -28, -34], src = d.me ? atlas : right(d) ? kit : kitL;
       const X = Math.round(px) + f[4], Y = Math.round(py) + f[5]; if (!(d.z > 2)) { ctx.fillStyle = 'rgba(58,34,48,.22)'; const s = d.me ? 10 : 15; ctx.fillRect(Math.round(px) - s, Math.round((gx + gy) / 2 - low - R.Y0) - 2, s * 2, 4); ctx.fillRect(Math.round(px) - s + 3, Math.round((gx + gy) / 2 - low - R.Y0) - 3, s * 2 - 6, 6); }
       if (hotCat === d) halo(f, X, Y, src, right(d) ? 'r' : 'l'); ctx.drawImage(src, f[0], f[1], f[2], f[3], X, Y, f[2], f[3]); drawn.push({ m: d, f, X, Y });
     } else {
@@ -298,7 +302,7 @@ function tick(now) {
   requestAnimationFrame(tick); if (paused || !visible || !atlas) { last = now; return; }
   let dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (dt <= 0) return;
   for (let k = 0, n = Math.ceil(dt / .017), q = dt / n; k < n; k++) { cam.x.step(q); cam.y.step(q); cam.z.step(q); night.step(q); for (const g in lift) lift[g].step(q); }
-  if (!calm.matches) { stepMe(me, dt); cats.forEach(m => stepCat(m, dt)); stepToy(dt); } else if (me.path.length) { [me.x, me.y] = me.path.pop(); me.path = []; me.mode = 'stand'; }
+  if (!calm.matches) { stepMe(me, dt); cats.forEach(m => stepCat(m, dt)); stepToy(dt); } else { if (me.path.length) { [me.x, me.y] = me.path.pop(); me.path = []; me.mode = 'stand'; if (me.face != null) { me.to = me.face; me.face = null; } } me.dir = me.to; }
   for (const q of puffs) q.t += dt; while (puffs[0]?.t > 1.9) puffs.shift();
   drawFrame(calm.matches ? 0 : now); drawYard(); drawSwing(dt); petals(dt, now);
   stage.style.transform = `translate(-50%,-50%) translate3d(${cam.x.v.toFixed(2)}px,${cam.y.v.toFixed(2)}px,0) scale(${cam.z.v.toFixed(4)})`; placeTag();
@@ -346,11 +350,11 @@ cv.addEventListener('click', e => {
   if (drag?.on) return; const p = toRoom(e), d = pick(...p, e.pointerType === 'touch');
   if (d?.m && !d.m.me) return calm.matches ? love(...on(d.m, 36)) : pet(d.m);
   if (d?.toy) { if (calm.matches) return; const s = Math.random() < .5 ? 1 : -1, v = 80; toy.vx = s * v; toy.vy = -s * v; const c = [2, 1, 0].map(i => cats[i].mind).find(c => !c.a?.zz && !c.hold && busy !== c), q = c && setTimeout(() => { const p = c.home.play(); if (p) { c.m.path = []; c.plan = p; c.past.unshift('play'); Cats.next(c); } }, 900); return; }
-  if (d?.m?.me) { me.path = []; me.mode = 'wave'; me.dir = 0; me.wait = 2.4; setTimeout(() => { if (me.mode === 'wave') me.mode = 'stand'; }, 1700); return; }
+  if (d?.m?.me) { me.path = []; me.go = 0; me.mode = 'wave'; me.dir = me.to = 2; me.wait = 2.4; setTimeout(() => { if (me.mode === 'wave') me.mode = 'stand'; }, 1700); return; }
   if (d?.i?.lamp) return api.lights();
   if (d?.i?.go) return Room.onPick?.(d.i.go);
   if (open) return Room.onPick?.(null);
-  for (const down of PIT ? [0, PIT[4]] : [0]) { const sx = p[0] + R.X0, sy = p[1] + R.Y0 - down, x = Math.floor((sy * 2 + sx) / 2 / T), y = Math.floor((sy * 2 - sx) / 2 / T); if (x >= 0 && y >= 0 && x < R.RW && y < R.RD && inPit(mid(x), mid(y)) === !!down) { send(me, x, y); break; } }
+  for (const down of PIT ? [0, PIT[4]] : [0]) { const sx = p[0] + R.X0, sy = p[1] + R.Y0 - down, x = Math.floor((sy * 2 + sx) / 2 / T), y = Math.floor((sy * 2 - sx) / 2 / T); if (x >= 0 && y >= 0 && x < R.RW && y < R.RD && inPit(mid(x), mid(y)) === !!down) { me.face = null; send(me, x, y); break; } }
 });
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(world);
 addEventListener('resize', () => layout());
@@ -359,11 +363,12 @@ const api = {
   spot, zoomies, cats, me, season, month,
   pause: v => { paused = v; },
   walk: (x, y) => { me.wait = 9; send(me, x, y); },
+  gait: k => { gait = R.me.walks[k] || gait; },
   open(k) {
     open = k; setHot(null); if (!k) return home();
     focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
     for (let a = x - 1; a <= x + w; a++) for (let b = y - 1; b <= y + d; b++) if (free(a, b)) { const q = Math.hypot(a - x - w / 2 + .5 - .4, b - y - d / 2 + .5 - .4) - (a >= x + w || b >= y + d ? .6 : 0) + (inPit(mid(a), mid(b)) === inPit(mid(x), mid(y)) ? 0 : 9); if (q < bd) { bd = q; best = [a, b]; } }
-    if (best) { me.face = best[0] >= x + w ? 1 : best[1] >= y + d ? 2 : best[0] < x ? 3 : 0; send(me, ...best); if (!me.path.length) me.dir = me.face; }
+    if (best) { me.face = best[0] >= x + w ? 4 : best[1] >= y + d ? 6 : best[0] < x ? 0 : 2; send(me, ...best); if (!me.path.length) { me.to = me.face; me.face = null; } }
   },
   hot: k => setHot(k && !open ? k : null),
   lights(on) { const n = on ?? night.t < .5; night.t = n ? 1 : 0; world.classList.toggle('night', n); Room.onLight?.(n); },
