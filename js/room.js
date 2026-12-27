@@ -64,7 +64,7 @@ const tileOf = m => [clamp(m.x / T | 0, 0, R.RW - 1), clamp(m.y / T | 0, 0, R.RD
 function send(m, x, y) {
   const from = tileOf(m); m.goal = [x, y]; m.path = path(...from, x, y);
   if (m.me) { const sit = new Set(cats.filter(c => !c.path.length).map(c => at(...tileOf(c)))); sit.delete(at(...from)); if (m.path.some(([a, b]) => sit.has(at(a / T | 0, b / T | 0)))) { const p = path(...from, x, y, sit); if (p.d <= m.path.d + 1.5 && p.length <= m.path.length + 9) m.path = p; } }
-  if (m.path.length) m.mode = 'walk'; else if (m.me && m.mode === 'walk') m.mode = 'stand';
+  if (m.path.length) m.mode = 'walk'; else if (m.me) { if (m.mode === 'walk') m.mode = 'stand'; if (m.face != null) { m.to = m.face; m.face = null; } }
 }
 const anywhere = () => { for (let i = 0; i < 40; i++) { const x = Math.random() * R.RW | 0, y = Math.random() * R.RD | 0; if (free(x, y)) return [x, y]; } return [4, 4]; };
 /* on my own I only stroll a few steps away */
@@ -88,7 +88,7 @@ function stepMe(m, dt) {
     const n = m.path.length, x = m.x, y = m.y, [ex, ey] = m.path[n - 1], left = n > 1 ? 99 : Math.hypot(ex - x, ey - y), want = left < 9 ? .6 : n > 6 ? 1.25 : 1; m.go += clamp(want - m.go, -dt * 3, dt * 3);
     const there = walk(m, dt, gait.pace * Math.max(.25, m.go)), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); m.ph = (m.ph + d / gait.step) % 1; if (d > .01) { m.ux = dx / d; m.uy = dy / d; } if (d > .01) m.to = (Math.round(Math.atan2(dy, dx) / Math.PI * 4) + 8) % 8;
     if (there) { m.mode = 'stand'; m.go = 0; m.ph = .2; m.wait = 8 + Math.random() * 8; if (m.face != null) { m.to = m.face; m.face = null; } }
-    else if (m.path.length < n && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
+    else if (m.path.length < n && m.path.length > 1 && m.goal && m.path.some(([a, b]) => cats.some(c => !c.path.length && Math.abs(c.x - a) < 12 && Math.abs(c.y - b) < 12))) send(m, ...m.goal);   // a cat has sat down on my way since I set off
     return;
   }
   m.wait -= dt; if (m.wait > 0) return; if (!open) send(m, ...nearby(m)); m.wait = 9;
@@ -370,7 +370,7 @@ const api = {
     open = k; setHot(null); if (!k) return home();
     focusOn(k); const i = groups[k][0], [x, y, w, d] = i.tiles; let best = null, bd = 1e9;
     for (let a = x - 1; a <= x + w; a++) for (let b = y - 1; b <= y + d; b++) if (free(a, b)) { const q = Math.hypot(a - x - w / 2 + .5 - .4, b - y - d / 2 + .5 - .4) - (a >= x + w || b >= y + d ? .6 : 0) + (inPit(mid(a), mid(b)) === inPit(mid(x), mid(y)) ? 0 : 9); if (q < bd) { bd = q; best = [a, b]; } }
-    if (best) { me.face = best[0] >= x + w ? 4 : best[1] >= y + d ? 6 : best[0] < x ? 0 : 2; send(me, ...best); if (!me.path.length) { me.to = me.face; me.face = null; } }
+    if (best) { me.face = best[0] >= x + w ? 4 : best[1] >= y + d ? 6 : best[0] < x ? 0 : 2; send(me, ...best); }
   },
   hot: k => setHot(k && !open ? k : null),
   lights(on) { const n = on ?? night.t < .5; night.t = n ? 1 : 0; world.classList.toggle('night', n); Room.onLight?.(n); },
