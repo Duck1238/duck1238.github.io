@@ -6,7 +6,7 @@
 
 Hi, I’m Gloria. I’m a UX/UI designer in Michigan, focused on product. This is my portfolio. The home page is my room, and most of the things in it open a project. The cats are just cats.
 
-I designed the site and built it with Claude. It’s plain HTML, CSS and JavaScript.
+I designed the site and built it with Claude. It’s plain HTML, CSS and JavaScript. Visits are counted with Google Analytics.
 
 ## Pick a season
 

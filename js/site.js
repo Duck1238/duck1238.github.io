@@ -39,6 +39,7 @@ function cardHTML(k) {
 }
 function pick(k, from) {
   if (k === openKey) k = null;
+  if (k && k !== openKey) window.Count?.event('open_' + k.replace(/\W/g, '_'));
   openKey = k; world.classList.toggle('busy', !!k); card.hidden = !k; if (k) card.innerHTML = cardHTML(k); Room.open(k);
   $$('.slot').forEach(s => { const on = s.dataset.slot === k; s.classList.toggle('on', on); s.setAttribute('aria-expanded', on); if (on) dock.scrollTo?.({ left: s.offsetLeft - dock.clientWidth / 2 + 42, behavior: 'smooth' }); });
   if (k) { card.scrollTop = 0; if (from) { opener = from; card.querySelector('h2').focus({ preventScroll: true }); } } else if (opener) { opener.focus({ preventScroll: true }); opener = null; }
@@ -250,6 +251,7 @@ function runBar(t) {
 /* ---------- routing: #project-id, #about, anything else is home ---------- */
 function show(id) {
   const g = gameOf(id), at = id === 'about' ? 'about' : byId(id) ? id : 'work', over = g && under !== null, back = !g && !booth.hidden && at === under, was = booth.dataset.game;
+  queueMicrotask(() => window.Count?.page(g ? 'play-' + g : at));                                        // after the title has changed
   if (g && openKey) pick(null);                                                                  // the card has done its job; coming back shows the whole room
   if (g || !booth.hidden) { if (!over && !back) under = g ? 'work' : at; playing(g); }
   if (over || back) { document.title = g ? `${GAMES[g].name}, a game by Gloria Goh` : at === 'about' ? 'About Gloria Goh, UX/UI and product designer' : 'Gloria Goh, UX/UI and product designer'; if (back) [...document.querySelectorAll(`[href="#play-${was}"]`)].find(a => a.offsetParent && a.closest('.toys'))?.focus({ preventScroll: true }); return; }
